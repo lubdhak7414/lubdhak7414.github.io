@@ -2057,11 +2057,23 @@
 		top: 0.35em;
 		margin-left: 0.05em;
 	}
+	/* Double prime (Y''): KaTeX groups the two primes in an mrow, so draw the group the same way. */
+	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo) {
+		math-depth: 0;
+		font-size: inherit;
+		position: relative;
+		top: 0.35em;
+		margin-left: 0.05em;
+	}
 	/* Operators inside sub- and superscripts (t - 1): script spacing, as in print. Brackets and
 	   commas carry their own spacing (lspace, from rehypeMathSpacing) and are left alone, or the
 	   bracket of W^(l) ran into the W. */
 	.katex :is(msub, msup, msubsup) > :not(:first-child) mo:not([form='prefix'], [lspace]) {
 		margin-inline: -0.15em;
+	}
+	/* ...but not between the two primes of Y'', which must not overlap. */
+	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo) > mo {
+		margin-inline: 0 !important;
 	}
 	/* A script inside a script (q_phi under E): one script size, not a smaller second one. */
 	.katex math :is(msub, msup, msubsup) > .script2 {
