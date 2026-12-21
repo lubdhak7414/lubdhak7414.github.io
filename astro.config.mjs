@@ -86,6 +86,8 @@ const movedToProjects = [
 // https://astro.build/config
 export default defineConfig({
 	site: siteConfig.url,
+	// Astro 7 defaults to 'jsx', which drops the space between inline elements. Keep v6 output.
+	compressHTML: true,
 	// Load a page as soon as its link scrolls into view, so the click lands on a page that is
 	// already there. Phones have no hover, so 'hover' never fired there. Pages are a few KB, and
 	// Astro skips prefetching on data saver and slow connections. First-party script only.
