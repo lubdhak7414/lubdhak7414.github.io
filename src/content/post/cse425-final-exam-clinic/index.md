@@ -1,10 +1,10 @@
 ---
-title: "CSE 425 Final practice: CNN, VAE and attention problems"
-description: "Revision for the CSE 425 Final: a conv-pool size trace that breaks, then fifteen worked problems on CNNs, gated RNNs, VAEs and attention, answers checked."
+title: 'CSE 425 Final practice: CNN, VAE and attention problems'
+description: 'Revision for the CSE 425 Final: a conv-pool size trace that breaks, then fifteen worked problems on CNNs, gated RNNs, VAEs and attention, answers checked.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, exam-prep, cnn, vae, attention]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 10
 ---
 
@@ -13,6 +13,7 @@ A $128\times128$ image goes through conv and pool stages, and its size runs 128,
 Below are the kinds of calculation the Final series covered, each with new numbers, a checked answer and a link back to the note that teaches it. I've assumed you've read those notes. These are practice problems with fresh numbers, not copies of any paper, and they don't tell you what an exam will ask; check what your own instructor expects.
 
 > **Key Takeaways**
+>
 > - A size trace stops at the first layer whose window no longer fits; a flatten size needs every layer to run.
 > - Floor every division in the size formula before the $+1$: $61.5$ becomes $61$, so the size is $62$.
 > - A GRU has three weight blocks to an LSTM's four, so 75% of its size at the same sizes.

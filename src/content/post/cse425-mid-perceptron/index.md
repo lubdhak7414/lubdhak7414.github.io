@@ -1,16 +1,17 @@
 ---
-title: "Perceptron learning rule: AND by hand, and why not XOR"
-description: "The perceptron learning rule run by hand on AND from zero weights, how many Boolean functions one line can split, and a four-line proof that XOR is not one."
+title: 'Perceptron learning rule: AND by hand, and why not XOR'
+description: 'The perceptron learning rule run by hand on AND from zero weights, how many Boolean functions one line can split, and a four-line proof that XOR is not one.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, perceptron]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 1
 ---
 
 Is the point $(1, 3)$ a yes or a no under this rule: add $2x_1 - x_2 - 1$, and say yes if the total is positive? The total is $2 - 3 - 1 = -2$, so the answer is no. That rule is a perceptron: a weighted sum plus a bias, cut into yes or no. It gets a note of its own because it can also fix its weights each time it gets an example wrong.
 
 > **Key Takeaways**
+>
 > - A perceptron outputs 1 if its weighted sum plus bias is positive, else 0, so it draws one straight line.
 > - After a wrong answer it adds the input to its weights or subtracts it; a right answer changes nothing.
 > - One perceptron can learn AND, OR and NOT, but not XOR: its two 1s sit on opposite corners.
@@ -62,11 +63,11 @@ Now carry on. After epoch 1 the weights are $\mathbf w=(1,1)$ and $b=1$. In epoc
 Three corrections that pass. The same rule applies on the later passes, and the weights at the end of each one are:
 
 | Pass | End weights | End bias | Corrections |
-|---|---|---|---|
-| 3 | $(2,1)$ | $-1$ | 3 |
-| 4 | $(2,2)$ | $-1$ | 2 |
-| 5 | $(2,1)$ | $-2$ | 1 |
-| 6 | $(2,1)$ | $-2$ | 0 |
+| ---- | ----------- | -------- | ----------- |
+| 3    | $(2,1)$     | $-1$     | 3           |
+| 4    | $(2,2)$     | $-1$     | 2           |
+| 5    | $(2,1)$     | $-2$     | 1           |
+| 6    | $(2,1)$     | $-2$     | 0           |
 
 Redoing pass 3 from the end of pass 2 is a good test of whether you have the rule. Pass 6 changes nothing, so training stops with $\mathbf w=(2,1)$ and $b=-2$. Check all four inputs: $z(11)=2+1-2=1>0$ fires, $z(10)=0$, $z(01)=-1$ and $z(00)=-2$ do not. Only $11$ fires, which is AND.
 
@@ -97,12 +98,12 @@ The same trick works for three inputs. For a function with $f(010)=f(101)=1$ and
 There are $2^{2^n}$ Boolean functions of $n$ inputs, since a truth table has $2^n$ rows and each can be 0 or 1. The linearly separable ones are far fewer:
 
 | $n$ | functions $2^{2^n}$ | separable | not separable |
-|---|---|---|---|
-| 1 | 4 | 4 | 0 |
-| 2 | 16 | 14 | 2 |
-| 3 | 256 | 104 | 152 |
-| 4 | 65536 | 1882 | 63654 |
-| 5 | 4294967296 | 94572 | 4294872724 |
+| --- | ------------------- | --------- | ------------- |
+| 1   | 4                   | 4         | 0             |
+| 2   | 16                  | 14        | 2             |
+| 3   | 256                 | 104       | 152           |
+| 4   | 65536               | 1882      | 63654         |
+| 5   | 4294967296          | 94572     | 4294872724    |
 
 Not separable is $2^{2^n}$ minus separable. The separable counts are the published sequence [A000609](https://oeis.org/A000609), which gives 4, 14, 104, 1882 and 94572 for $n=1$ to 5. For $n=2$ the two failures are XOR and XNOR. At $n=5$ the separable ones are under 95,000 out of more than four billion, so for almost every function one neuron is not enough.
 

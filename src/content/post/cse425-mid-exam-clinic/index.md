@@ -1,10 +1,10 @@
 ---
-title: "CSE 425 Mid practice: worked neural network problems"
-description: "Revision for the CSE 425 Mid: how to read a question, then thirteen worked problems on perceptrons, backprop, RNNs, LSTMs, GRUs and batch norm, answers checked."
+title: 'CSE 425 Mid practice: worked neural network problems'
+description: 'Revision for the CSE 425 Mid: how to read a question, then thirteen worked problems on perceptrons, backprop, RNNs, LSTMs, GRUs and batch norm, answers checked.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, exam-prep, perceptron, backprop, rnn, lstm, gru]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 12
 ---
 
@@ -13,6 +13,7 @@ A function like $F = A \oplus C + BC'$ looks enough like XOR that it's tempting 
 This is revision for the whole Mid series: how to read a question, then thirteen worked patterns with fresh numbers, each pointing to the note that teaches the idea. They're practice problems, not copies of past papers, and they don't tell you what a paper will ask. Check what your own instructor expects.
 
 > **Key Takeaways**
+>
 > - The command word (design, compare, derive, explain) sets how much working the answer needs.
 > - The formula comes before the substitution, because a right formula with a wrong number is easy to fix.
 > - For Boolean designs, list all the truth-table rows first and test the finished network on them.
@@ -148,12 +149,12 @@ See [Batch normalisation by hand: training and test time](/blog/cse425-mid-batch
 
 Taught in [MLP forward pass by hand: XOR and activation functions](/blog/cse425-mid-mlp-activations/). Values and derivatives at $z = -1.5$ and $z = 2$, with leaky ReLU using slope 0.1:
 
-| Function | $f(-1.5)$ | $f(2)$ | $f'(-1.5)$ | $f'(2)$ |
-|---|---|---|---|---|
-| Sigmoid | 0.1824 | 0.8808 | 0.1491 | 0.1050 |
-| Tanh | $-0.9051$ | 0.9640 | 0.1807 | 0.0707 |
-| ReLU | 0 | 2 | 0 | 1 |
-| Leaky ReLU (0.1) | $-0.15$ | 2 | 0.1 | 1 |
+| Function         | $f(-1.5)$ | $f(2)$ | $f'(-1.5)$ | $f'(2)$ |
+| ---------------- | --------- | ------ | ---------- | ------- |
+| Sigmoid          | 0.1824    | 0.8808 | 0.1491     | 0.1050  |
+| Tanh             | $-0.9051$ | 0.9640 | 0.1807     | 0.0707  |
+| ReLU             | 0         | 2      | 0          | 1       |
+| Leaky ReLU (0.1) | $-0.15$   | 2      | 0.1        | 1       |
 
 ## Last-night checklist
 

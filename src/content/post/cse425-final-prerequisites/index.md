@@ -1,10 +1,10 @@
 ---
-title: "Neural network maths: entropy, KL divergence and softmax"
-description: "Entropy, cross-entropy and KL divergence from surprise, softmax by hand, the Gaussian KL formula, convolution sizes and matrix shapes for the Final notes."
+title: 'Neural network maths: entropy, KL divergence and softmax'
+description: 'Entropy, cross-entropy and KL divergence from surprise, softmax by hand, the Gaussian KL formula, convolution sizes and matrix shapes for the Final notes.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, probability, kl-divergence, softmax, convolution]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 0
 ---
 
@@ -13,6 +13,7 @@ The later Final notes lean on five small pieces of maths: the Gaussian and its a
 The note assumes you know $z=\mathbf w\cdot\mathbf x+b$, a sigmoid and a loss from the [Mid series](/blog/cse425-mid-prerequisites/).
 
 > **Key Takeaways**
+>
 > - A Gaussian is fixed by its mean $\mu$ and variance $\sigma^2$, and $\mathbb{E}[z^2]=\sigma^2+\mu^2$.
 > - KL divergence is the extra surprise from using the wrong distribution: never negative, zero only when they match, not symmetric.
 > - Against $N(0,1)$, $KL=\tfrac12(\mu^2+\sigma^2-1-\ln\sigma^2)$ per dimension, and the dimensions add.

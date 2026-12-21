@@ -1,10 +1,10 @@
 ---
-title: "Autoencoder worked example and LSTM autoencoder shapes"
-description: "An autoencoder run by hand, its parameter count, why its latent space has gaps a VAE closes, denoising, and an LSTM autoencoder traced shape by shape."
+title: 'Autoencoder worked example and LSTM autoencoder shapes'
+description: 'An autoencoder run by hand, its parameter count, why its latent space has gaps a VAE closes, denoising, and an LSTM autoencoder traced shape by shape.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, autoencoder, lstm]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 3
 ---
 
@@ -13,6 +13,7 @@ If a network has to rebuild a 784-pixel digit from only 2 numbers, those 2 numbe
 There are no labels anywhere, so this is unsupervised learning: the input is its own target.
 
 > **Key Takeaways**
+>
 > - An autoencoder squeezes the input to a narrow code and rebuilds it; a denoising one is scored against the clean input.
 > - A dense layer has $mn+n$ parameters, and an LSTM layer with input size $m$ and hidden size $H$ has $4(mH+H^2+H)$.
 > - After training you usually keep the encoder, whose code works as a feature vector, and drop the decoder.
@@ -86,11 +87,11 @@ The code space, also called the latent space, is the set of all possible codes $
 
 Each variant below changes one thing about the setup or the training. The [autoencoder article on Wikipedia](https://en.wikipedia.org/wiki/Autoencoder) describes more of them.
 
-| Variant | Change | Use |
-|---|---|---|
-| Denoising | Corrupt the input, score against the clean target | Remove noise |
-| Sparse | Hidden layer may be wider than the input, and an L1 penalty (the sum of absolute activations) keeps most units at zero | Useful features without a narrow bottleneck |
-| Anomaly detection | Train on normal data only | A large reconstruction error flags something unusual |
+| Variant           | Change                                                                                                                 | Use                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Denoising         | Corrupt the input, score against the clean target                                                                      | Remove noise                                         |
+| Sparse            | Hidden layer may be wider than the input, and an L1 penalty (the sum of absolute activations) keeps most units at zero | Useful features without a narrow bottleneck          |
+| Anomaly detection | Train on normal data only                                                                                              | A large reconstruction error flags something unusual |
 
 ## LSTM autoencoders for sequences
 
@@ -98,13 +99,13 @@ For sequences, the dense layers are replaced by LSTMs. An LSTM reads one step at
 
 For an input of 50 steps with 2 features and 100 units in each LSTM, the shapes go like this:
 
-| Stage | Shape |
-|---|---|
-| input | (batch, 50, 2) |
-| encoder LSTM, last state $\mathbf z$ | (batch, 100) |
-| RepeatVector | (batch, 50, 100) |
-| decoder LSTM, every step | (batch, 50, 100) |
-| TimeDistributed Dense | (batch, 50, 2) |
+| Stage                                | Shape            |
+| ------------------------------------ | ---------------- |
+| input                                | (batch, 50, 2)   |
+| encoder LSTM, last state $\mathbf z$ | (batch, 100)     |
+| RepeatVector                         | (batch, 50, 100) |
+| decoder LSTM, every step             | (batch, 50, 100) |
+| TimeDistributed Dense                | (batch, 50, 2)   |
 
 ![LSTM autoencoder unrolled: encoder cells read x_1 to x_50 of shape (batch, 2), h_50 becomes z of shape (batch, 100), RepeatVector feeds a copy of z to each decoder step, and one shared Dense layer turns each (batch, 100) state into (batch, 2)](img/autoencoders-lstm-ae-unrolled.svg)
 

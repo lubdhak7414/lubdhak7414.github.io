@@ -4,7 +4,7 @@ description: 'Auditing an old PHP and CodeIgniter 3 backend behind a mobile app 
 publishDate: '29 May 2026'
 coverImage:
   src: './cover.webp'
-  alt: 'Three panels: the installed app can''t be forced to update, the frozen API contract keeps the same keys, types and status codes with new fields additive only, and the server gets session login, upload checks, SMTP mail and CodeIgniter 3.1.13'
+  alt: "Three panels: the installed app can't be forced to update, the frozen API contract keeps the same keys, types and status codes with new fields additive only, and the server gets session login, upload checks, SMTP mail and CodeIgniter 3.1.13"
 tags: ['php', 'security', 'codeigniter', 'incident-response', 'legacy-code']
 ---
 

@@ -1,10 +1,10 @@
 ---
-title: "Computation graph backpropagation, worked by hand"
-description: "A neuron drawn as a graph of small operations: every value filled in going forward and every gradient read off going backward, on a ReLU and a logistic neuron."
+title: 'Computation graph backpropagation, worked by hand'
+description: 'A neuron drawn as a graph of small operations: every value filled in going forward and every gradient read off going backward, on a ReLU and a logistic neuron.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, backprop, computation-graph]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 5
 ---
 
@@ -13,6 +13,7 @@ With $x=2$, $w=3$, $b=-1$ and a target of $y=5$, a ReLU neuron outputs $\max(0,\
 A computation graph is a formula drawn so that every single operation gets its own box. Backprop on a big network is the chain rule applied hundreds of times, and the graph turns that into a routine with one small derivative per arrow. PyTorch and TensorFlow compute your gradients the same way.
 
 > **Key Takeaways**
+>
 > - Forward, store a value at every node. Backward, start at the loss with gradient 1 and multiply by each arrow's local derivative.
 > - If a value feeds two later nodes, the gradients arriving from both routes add.
 > - An add node copies the gradient, a multiply node swaps its two inputs, and a ReLU passes it only if $z>0$.
@@ -52,13 +53,13 @@ Answer: $\partial L/\partial w=8$, $\partial L/\partial b=4$ and $\partial L/\pa
 
 The local derivative of one operation is its derivative with respect to one input. When an operation takes vectors in or gives vectors out, the table of all those derivatives is called its Jacobian. Every node in this note holds a single number, so each Jacobian is just one number per arrow, written $\partial v/\partial u$ for an arrow from node $u$ into node $v$. For the neuron above:
 
-| Arrow | Relation | Local derivative |
-|---|---|---|
-| $\widehat{y}\to L$ | $L=\tfrac12(\widehat{y}-y)^2$ | $\widehat{y}-y$ |
-| $z\to\widehat{y}$ | $\widehat{y}=\max(0,z)$ | 1 if $z>0$, else 0 |
-| $b\to z$ and $p\to z$ | $z=p+b$ | 1 |
-| $w\to p$ | $p=wx$ | $x$ |
-| $x\to p$ | $p=wx$ | $w$ |
+| Arrow                 | Relation                      | Local derivative   |
+| --------------------- | ----------------------------- | ------------------ |
+| $\widehat{y}\to L$    | $L=\tfrac12(\widehat{y}-y)^2$ | $\widehat{y}-y$    |
+| $z\to\widehat{y}$     | $\widehat{y}=\max(0,z)$       | 1 if $z>0$, else 0 |
+| $b\to z$ and $p\to z$ | $z=p+b$                       | 1                  |
+| $w\to p$              | $p=wx$                        | $x$                |
+| $x\to p$              | $p=wx$                        | $w$                |
 
 The backward rule is one line. For any node $u$ with children $v$ (the nodes it feeds):
 

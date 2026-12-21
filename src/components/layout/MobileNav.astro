@@ -9,7 +9,10 @@ interface Props {
 
 const { page } = Astro.props
 const here = Astro.url.pathname
-const counts = { work: (await getAllProjects()).length, writing: writingItems(sortByPublishDate(await getAllPosts())).length }
+const counts = {
+	work: (await getAllProjects()).length,
+	writing: writingItems(sortByPublishDate(await getAllPosts())).length
+}
 const links = [
 	{ href: '/', label: 'Home', on: page === 'home' },
 	{ href: '/projects/', label: 'Projects', n: counts.work, on: page === 'work' },

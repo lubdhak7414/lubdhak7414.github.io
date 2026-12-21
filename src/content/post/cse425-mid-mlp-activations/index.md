@@ -1,10 +1,10 @@
 ---
-title: "MLP forward pass by hand: XOR and activation functions"
-description: "How two hidden neurons solve XOR, a sigmoid forward pass in matrix form with its parameter count, and why ReLU keeps a slope of 1 where sigmoid and tanh fade."
+title: 'MLP forward pass by hand: XOR and activation functions'
+description: 'How two hidden neurons solve XOR, a sigmoid forward pass in matrix form with its parameter count, and why ReLU keeps a slope of 1 where sigmoid and tanh fade.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, mlp, activations]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 2
 ---
 
@@ -13,6 +13,7 @@ No single perceptron gets all four XOR rows right. Put two neurons in front of i
 A multilayer perceptron (MLP) is that idea made general. It's layers of neurons where each layer feeds the next one and nothing flows backwards.
 
 > **Key Takeaways**
+>
 > - A layer is a matrix multiply plus a bias, followed by an activation function applied to each number separately.
 > - Without a nonlinear activation, any stack of layers collapses into a single layer.
 > - A layer with $n_l$ neurons fed by $n_{l-1}$ numbers has $n_l(n_{l-1}+1)$ parameters.
@@ -23,11 +24,11 @@ A multilayer perceptron (MLP) is that idea made general. It's layers of neurons 
 Let the first hidden neuron fire when $x_1-x_2-0.5>0$, which is true only for the input $(1,0)$, and the second when $-x_1+x_2-0.5>0$, true only for $(0,1)$. The output neuron fires when $h_1+h_2-0.5>0$, that is, when at least one of the two hidden neurons fired. Tracing the four inputs:
 
 | $x_1$ | $x_2$ | $h_1$ | $h_2$ | output |
-|---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 0 |
-| 0 | 1 | 0 | 1 | 1 |
-| 1 | 0 | 1 | 0 | 1 |
-| 1 | 1 | 0 | 0 | 0 |
+| ----- | ----- | ----- | ----- | ------ |
+| 0     | 0     | 0     | 0     | 0      |
+| 0     | 1     | 0     | 1     | 1      |
+| 1     | 0     | 1     | 0     | 1      |
+| 1     | 1     | 0     | 0     | 0      |
 
 That is XOR. Each hidden neuron cuts off one corner of the input square, and the output fires in either corner and stays 0 in the band between the two lines. The layer between the inputs and the output is called a hidden layer, because you never see its values in the data.
 
@@ -97,11 +98,11 @@ Stack a hundred of them and you still get one matrix. The XOR network above only
 
 Training adjusts the weights using slopes, so you need to know each activation's slope as well as its shape. The three common choices are below, and the [d2l.ai chapter on multilayer perceptrons](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) plots each of them with its slope.
 
-| | formula | range | slope |
-|---|---|---|---|
-| sigmoid | $\sigma(z)=\dfrac1{1+e^{-z}}$ | $(0,1)$ | $\sigma(1-\sigma)\le0.25$ |
-| tanh | $\dfrac{e^z-e^{-z}}{e^z+e^{-z}}$ | $(-1,1)$ | $1-\tanh^2z\le1$ |
-| ReLU | $\max(0,z)$ | $[0,\infty)$ | 1 if $z>0$, 0 if $z<0$ |
+|         | formula                          | range        | slope                     |
+| ------- | -------------------------------- | ------------ | ------------------------- |
+| sigmoid | $\sigma(z)=\dfrac1{1+e^{-z}}$    | $(0,1)$      | $\sigma(1-\sigma)\le0.25$ |
+| tanh    | $\dfrac{e^z-e^{-z}}{e^z+e^{-z}}$ | $(-1,1)$     | $1-\tanh^2z\le1$          |
+| ReLU    | $\max(0,z)$                      | $[0,\infty)$ | 1 if $z>0$, 0 if $z<0$    |
 
 - Sigmoid: flat tails, not zero-centred.
 - Tanh: zero-centred, still flat tails.
@@ -119,11 +120,11 @@ Some lecture versions give the sigmoid a steepness $a$, as $\varphi(v)=1/(1+e^{-
 
 Values at three inputs:
 
-| $z$ | ReLU | $\sigma$ | $\sigma'$ | tanh | $\tanh'$ |
-|---|---|---|---|---|---|
-| $-2$ | 0 | 0.1192 | 0.105 | $-0.964$ | 0.0707 |
-| $0$ | 0 | 0.5 | 0.25 | 0 | 1 |
-| $3$ | 3 | 0.9526 | 0.0452 | 0.9951 | 0.0099 |
+| $z$  | ReLU | $\sigma$ | $\sigma'$ | tanh     | $\tanh'$ |
+| ---- | ---- | -------- | --------- | -------- | -------- |
+| $-2$ | 0    | 0.1192   | 0.105     | $-0.964$ | 0.0707   |
+| $0$  | 0    | 0.5      | 0.25      | 0        | 1        |
+| $3$  | 3    | 0.9526   | 0.0452    | 0.9951   | 0.0099   |
 
 ## Vanishing gradients and dead units
 

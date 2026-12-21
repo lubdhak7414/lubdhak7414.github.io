@@ -1,18 +1,19 @@
 ---
-title: "RNN forward pass by hand: unrolling and parameter count"
-description: "A recurrent network run by hand step by step: hidden state, shapes, a parameter count that ignores sequence length, input-output patterns and teacher forcing."
+title: 'RNN forward pass by hand: unrolling and parameter count'
+description: 'A recurrent network run by hand step by step: hidden state, shapes, a parameter count that ignores sequence length, input-output patterns and teacher forcing.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, rnn]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 8
 ---
 
 An RNN that reads 50 words has exactly as many weights as one that reads 5. Its weights do not grow with the length of the sequence, because the same few matrices are used again at every step. Once you see that, parameter-counting questions get quick, since the sequence length never enters the count.
 
-The reason to want one at all is that an ordinary network (an MLP) takes a fixed-size input and has no memory. Show it the numbers 5, 10, 15, 20 one at a time and ask for the next number: when it sees 20, it has no idea what came before. A sentence like "I moved to France years ago, so I need to speak ___" has the same problem, because the answer depends on a word far back. A recurrent network fixes this by feeding its own previous hidden state back in as an extra input at the next step. The hidden state is the network's memory of everything so far, squeezed into $H$ numbers.
+The reason to want one at all is that an ordinary network (an MLP) takes a fixed-size input and has no memory. Show it the numbers 5, 10, 15, 20 one at a time and ask for the next number: when it sees 20, it has no idea what came before. A sentence like "I moved to France years ago, so I need to speak \_\_\_" has the same problem, because the answer depends on a word far back. A recurrent network fixes this by feeding its own previous hidden state back in as an extra input at the next step. The hidden state is the network's memory of everything so far, squeezed into $H$ numbers.
 
 > **Key Takeaways**
+>
 > - An RNN reuses the same weight matrices at every step, so its parameter count does not depend on the sequence length $T$.
 > - The hidden state $\mathbf h_t$ comes from the current input and $\mathbf h_{t-1}$, which is how earlier steps reach later ones.
 > - With one-hot inputs, multiplying by $W_{xh}$ picks out one column of it.

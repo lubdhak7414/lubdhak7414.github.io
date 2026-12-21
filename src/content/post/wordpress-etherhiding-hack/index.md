@@ -4,7 +4,7 @@ description: 'An EtherHiding infection on a WooCommerce site: blockchain-loaded 
 publishDate: '17 October 2026'
 coverImage:
   src: './cover.webp'
-  alt: 'Four steps of the EtherHiding loader: wp-config.php adds a base64 script to every page, the visitor''s browser makes an eth_call to a BNB Chain testnet node, a smart contract hands back the payload, and eval() runs whatever came back'
+  alt: "Four steps of the EtherHiding loader: wp-config.php adds a base64 script to every page, the visitor's browser makes an eth_call to a BNB Chain testnet node, a smart contract hands back the payload, and eval() runs whatever came back"
 tags: ['wordpress', 'security', 'malware', 'incident-response', 'woocommerce']
 ---
 

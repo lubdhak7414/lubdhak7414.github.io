@@ -1,10 +1,10 @@
 ---
-title: "Pooling gradients, receptive field and skip connections"
+title: 'Pooling gradients, receptive field and skip connections'
 description: "Max and average pooling by hand, where their gradients go, a shape trace until a layer won't fit, receptive field sizes, conv backprop and skip connections."
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, cnn, pooling, resnet]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 2
 ---
 
@@ -13,6 +13,7 @@ part: 2
 The other reason to care is size. A $28\times28$ digit goes through a $3\times3$ conv with 25 filters and comes out as $26\times26\times25$, which is 16,900 numbers from 784 inputs. Without pooling, the next few layers keep that count high.
 
 > **Key Takeaways**
+>
 > - A $2\times2$ pool with stride 2 halves height and width, leaves the channels alone and has no parameters.
 > - Max pooling sends the whole gradient to the cell that won; average pooling splits it equally.
 > - A shape trace stops at the first layer that no longer fits. A second conv's filters are as deep as the first layer's output.

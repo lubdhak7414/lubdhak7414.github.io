@@ -1,10 +1,10 @@
 ---
-title: "GNN message passing: a GCN layer worked by hand"
-description: "One graph convolution layer worked by hand on a 3-node graph, why node order must not matter, and how GCN, GraphSAGE-mean and GAT differ in their equations."
+title: 'GNN message passing: a GCN layer worked by hand'
+description: 'One graph convolution layer worked by hand on a 3-node graph, why node order must not matter, and how GCN, GraphSAGE-mean and GAT differ in their equations.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, gnn, graph-convolution]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 8
 ---
 
@@ -13,6 +13,7 @@ Nine atoms can be written down in 9! = 362,880 different orders, and a molecule 
 Graph neural networks (GNNs) are built so the order cannot matter. A graph is a set of nodes joined by edges, like atoms and bonds, or people and friendships. There's no first node and no fixed number of neighbours, so a plain dense layer or a fixed-size kernel does not fit. GNNs borrow the idea of a convolution. Each node looks at its neighbours, combines what it sees with an order-free operation such as a sum or a mean, and updates its own vector.
 
 > **Key Takeaways**
+>
 > - A GNN layer gathers neighbour vectors, combines them with an order-free function, then applies weights and a nonlinearity.
 > - Relabelling the nodes only relabels the output rows (equivariance), and a mean, sum or max readout ignores order.
 > - GCN normalises with $\tilde D^{-1/2}\tilde A\,\tilde D^{-1/2}$, GraphSAGE-mean weights the node's own vector separately, and GAT learns a weight per neighbour.

@@ -1,10 +1,10 @@
 ---
-title: "Neural network maths: chain rule and sigmoid derivative"
-description: "One sigmoid neuron worked by hand: dot products, matrix shapes, the chain rule, the sigmoid derivative and one gradient descent step, plus the notation."
+title: 'Neural network maths: chain rule and sigmoid derivative'
+description: 'One sigmoid neuron worked by hand: dot products, matrix shapes, the chain rule, the sigmoid derivative and one gradient descent step, plus the notation.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, prerequisites, notation]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 0
 ---
 
@@ -13,6 +13,7 @@ A single sigmoid neuron with input 2, weight 0.5 and bias 0 gives an output of 0
 This note collects the few maths tools that calculation uses, and fixes the symbols so that every later note reads the same way. It needs school algebra and one idea from calculus.
 
 > **Key Takeaways**
+>
 > - A neuron multiplies each input by a weight, adds a bias, and passes the total through a squashing function.
 > - Training moves each weight a small step in the direction that lowers the loss, over and over.
 > - The chain rule says slopes multiply along a chain, and backprop is that rule applied layer by layer.
@@ -91,13 +92,13 @@ $$\sigma'(z)=\sigma(z)\,\big(1-\sigma(z)\big)$$
 
 The slope is at most 0.25, reached at $z=0$, and it flattens out in both tails:
 
-| $z$ | $\sigma(z)$ | $\sigma'(z)$ |
-|---|---|---|
-| $-4$ | 0.0180 | 0.0177 |
-| $-2$ | 0.1192 | 0.1050 |
-| $0$ | 0.5000 | 0.2500 |
-| $2$ | 0.8808 | 0.1050 |
-| $4$ | 0.9820 | 0.0177 |
+| $z$  | $\sigma(z)$ | $\sigma'(z)$ |
+| ---- | ----------- | ------------ |
+| $-4$ | 0.0180      | 0.0177       |
+| $-2$ | 0.1192      | 0.1050       |
+| $0$  | 0.5000      | 0.2500       |
+| $2$  | 0.8808      | 0.1050       |
+| $4$  | 0.9820      | 0.0177       |
 
 That 0.25 ceiling returns in the RNN notes, where many small slopes multiplied together shrink a gradient to almost nothing.
 
@@ -136,10 +137,10 @@ As a check, rerun the neuron with the new weight. Now $z=0.5529\times2=1.1058$, 
 A second case shows the step rule on its own. Minimise $L=(w-3)^2$ from $w=0$ with $\eta=0.1$. The gradient is $2(w-3)$.
 
 | Step | Gradient | New $w$ |
-|---|---|---|
-| 1 | $-6$ | 0.6 |
-| 2 | $-4.8$ | 1.08 |
-| 3 | $-3.84$ | 1.464 |
+| ---- | -------- | ------- |
+| 1    | $-6$     | 0.6     |
+| 2    | $-4.8$   | 1.08    |
+| 3    | $-3.84$  | 1.464   |
 
 Each step closes 20% of the remaining gap to 3. Nobody shrinks the step size here; it shrinks because the slope gets flatter near the minimum.
 

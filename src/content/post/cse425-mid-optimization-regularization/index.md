@@ -1,10 +1,10 @@
 ---
-title: "Learning rate, momentum, Adam and dropout by hand"
-description: "Learning rate, momentum and Adam worked on one weight, then weight decay, early stopping and dropout for a network scoring 99% on train and 62% on validation."
+title: 'Learning rate, momentum, Adam and dropout by hand'
+description: 'Learning rate, momentum and Adam worked on one weight, then weight decay, early stopping and dropout for a network scoring 99% on train and 62% on validation.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, optimization, regularization, dropout]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 7
 ---
 
@@ -13,6 +13,7 @@ Gradient descent on a loss with a single weight, $L=(w-3)^2$, started at $w=0$, 
 Getting to a low training loss quickly and without blowing up is optimisation, and it's the first half of this note. The second half starts from a different symptom. A network scores 99% on its training data and 62% on validation data. The code is fine and the network has memorised the training set. Regularisation is the set of ways to make a low training loss carry over to data the network has not seen.
 
 > **Key Takeaways**
+>
 > - Gradient descent steps by $-\eta\,g$; on $L=(w-3)^2$ a small $\eta$ crawls and one above 1 diverges.
 > - Momentum adds up past gradients, so a steady direction speeds up and steps that flip sign cancel.
 > - Adam divides a smoothed gradient by a smoothed gradient size, and corrects both for starting at zero.
@@ -36,12 +37,12 @@ Push it to $\eta=1.1$ and the weight goes 6.6, $-1.32$, 8.184, $-3.221$, landing
 
 Forgetting the minus sign in the update sends you uphill. In practice $g$ comes from a small random batch of examples (mini-batch SGD) instead of the whole training set. That makes it a noisy estimate of the full gradient, but you get many cheap updates, and the noise can shake the weights off flat spots. The full-batch gradient is exact but costs more memory per update and gives fewer updates.
 
-| Symptom | Likely cause | What to try |
-|---|---|---|
-| Loss jumps up and down, or becomes NaN | Learning rate too high | Lower $\eta$, clip gradients, lower momentum |
-| Loss barely moves | Learning rate too low, or a plateau | Raise $\eta$, add momentum or Adam |
-| Train 99%, validation 62% | Overfitting (high variance) | More data, L2, dropout, early stopping |
-| Both poor | Underfitting (high bias) | Bigger model, train longer |
+| Symptom                                | Likely cause                        | What to try                                  |
+| -------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| Loss jumps up and down, or becomes NaN | Learning rate too high              | Lower $\eta$, clip gradients, lower momentum |
+| Loss barely moves                      | Learning rate too low, or a plateau | Raise $\eta$, add momentum or Adam           |
+| Train 99%, validation 62%              | Overfitting (high variance)         | More data, L2, dropout, early stopping       |
+| Both poor                              | Underfitting (high bias)            | Bigger model, train longer                   |
 
 The [Stanford CS231n notes on training](https://cs231n.github.io/neural-networks-3/) go through these checks in practice.
 

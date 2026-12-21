@@ -1,10 +1,10 @@
 ---
-title: "Transformer encoder and decoder blocks, step by step"
-description: "How data moves through an encoder and a decoder block, the Add and Norm update, a parameter count, one decoder step by hand, and how BERT and GPT differ."
+title: 'Transformer encoder and decoder blocks, step by step'
+description: 'How data moves through an encoder and a decoder block, the Add and Norm update, a parameter count, one decoder step by hand, and how BERT and GPT differ.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, transformer, bert, gpt]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 7
 ---
 
@@ -13,6 +13,7 @@ A common first picture of a Transformer is a tall stack of attention layers and 
 The original model uses 6 blocks as an encoder and 6 as a decoder. Most of this note is the inside of one block; BERT and GPT come at the end, since each keeps only one half. It assumes [Scaled dot-product attention: Q, K and V by hand](/blog/cse425-final-attention/), where queries, keys and values and the mask were built up from numbers. To keep symbols few, $T_k$ is the number of source tokens and $T_q$ the number of target tokens, the same names as in cross-attention, and $n_h$ is the number of heads.
 
 > **Key Takeaways**
+>
 > - Attention mixes tokens and the feed-forward layer works on each token alone. An encoder block has two sublayers, a decoder block three.
 > - Every sublayer is wrapped as $\mathrm{LN}(x+\mathrm{sublayer}(x))$, so its output must have the same width as its input.
 > - Heads add no parameters: 8 heads of width 64 use as many weights as one head of width 512.
@@ -152,23 +153,23 @@ $$+\,2048\cdot512+512=2{,}099{,}712$$
 
 Each layer norm has $2\cdot512=1024$ (a $\gamma$ and a $\beta$ per feature).
 
-| Piece | Parameters |
-|---|---|
-| Encoder layer (1 attention, FFN, 2 norms) | 3,152,384 |
-| Decoder layer (2 attentions, FFN, 3 norms) | 4,204,032 |
-| 6 encoder layers | 18,914,304 |
-| 6 decoder layers | 25,224,192 |
-| Both stacks | 44,138,496 |
+| Piece                                      | Parameters |
+| ------------------------------------------ | ---------- |
+| Encoder layer (1 attention, FFN, 2 norms)  | 3,152,384  |
+| Decoder layer (2 attentions, FFN, 3 norms) | 4,204,032  |
+| 6 encoder layers                           | 18,914,304 |
+| 6 decoder layers                           | 25,224,192 |
+| Both stacks                                | 44,138,496 |
 
 Embedding tables and the output layer come on top. A vocabulary of 50,000 at width 512 is 25,600,000 for the table alone.
 
 ## BERT and GPT
 
-| Model | Stack | Attention | Trained to |
-|---|---|---|---|
-| Transformer | Encoder + decoder | Encoder both ways, decoder causal | Predict target tokens (translation) |
-| BERT | Encoder | Both ways | Predict masked tokens, plus next-sentence prediction |
-| GPT | Decoder | Causal, left only | Predict the next token |
+| Model       | Stack             | Attention                         | Trained to                                           |
+| ----------- | ----------------- | --------------------------------- | ---------------------------------------------------- |
+| Transformer | Encoder + decoder | Encoder both ways, decoder causal | Predict target tokens (translation)                  |
+| BERT        | Encoder           | Both ways                         | Predict masked tokens, plus next-sentence prediction |
+| GPT         | Decoder           | Causal, left only                 | Predict the next token                               |
 
 BERT base has 12 layers, 12 heads and about 110 million parameters. It learns its position embeddings instead of using fixed sinusoids. In its masked-token task, 15% of tokens are picked, and of those 80% become a mask symbol, 10% a random word and 10% stay unchanged. For fine-tuning on a classification task, the final state of the first token (a special [CLS] token) feeds one extra output layer. BERT is used for understanding tasks such as classification; GPT is used for generation. GPT reads only leftwards, so for a task that needs the whole sentence at once it sees less of the context than BERT does.
 

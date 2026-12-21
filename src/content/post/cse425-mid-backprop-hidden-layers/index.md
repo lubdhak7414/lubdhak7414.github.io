@@ -1,10 +1,10 @@
 ---
-title: "Backpropagation worked example: hidden layer deltas"
-description: "One full forward pass, backward pass and weight update on a 2-2-1 sigmoid network, where each hidden delta comes from, and a finite-difference check."
+title: 'Backpropagation worked example: hidden layer deltas'
+description: 'One full forward pass, backward pass and weight update on a 2-2-1 sigmoid network, where each hidden delta comes from, and a finite-difference check.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, backprop]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 4
 ---
 
@@ -13,6 +13,7 @@ A hidden neuron gets no target from the training data, so it cannot measure its 
 Below, that report becomes a rule, and then one complete training step runs on a small network. It picks up from [the output layer](/blog/cse425-mid-backprop-output-layer/), which defined the delta and found it for the last layer.
 
 > **Key Takeaways**
+>
 > - A hidden neuron's delta is $\delta_j=f'(z_j)\sum_k\delta_k\,w_{kj}$, summed over the neurons it feeds.
 > - Deltas run from the last layer back to the first, and weights update only after all of them are known.
 > - A weight whose incoming signal is 0 does not move in that step.
@@ -22,11 +23,11 @@ Below, that report becomes a rule, and then one complete training step runs on a
 
 The network has 2 inputs, 2 hidden neurons and 1 output, with a sigmoid on every neuron. The input is $\mathbf x=(1,0)$, the target is $y=1$ and $\eta=0.5$. The weights are
 
-| Neuron | weights from its inputs | bias |
-|---|---|---|
-| hidden 1 | $w_{11}=0.5,\ w_{12}=-0.4$ | $b_1=0.1$ |
-| hidden 2 | $w_{21}=0.3,\ w_{22}=0.8$ | $b_2=-0.2$ |
-| output | $w_{o1}=0.6,\ w_{o2}=-0.7$ | $b_o=0.2$ |
+| Neuron   | weights from its inputs    | bias       |
+| -------- | -------------------------- | ---------- |
+| hidden 1 | $w_{11}=0.5,\ w_{12}=-0.4$ | $b_1=0.1$  |
+| hidden 2 | $w_{21}=0.3,\ w_{22}=0.8$  | $b_2=-0.2$ |
+| output   | $w_{o1}=0.6,\ w_{o2}=-0.7$ | $b_o=0.2$  |
 
 Here $w_{ji}$ goes from input $i$ into hidden neuron $j$, and $w_{o1}$ and $w_{o2}$ come from the two hidden neurons. The forward pass computes and stores every pre-activation $z$ and every output $a=f(z)$:
 
@@ -90,17 +91,17 @@ Training has two phases. The forward pass computes and stores every $z$ and $a$.
 
 With $\eta=0.5$:
 
-| Update | New value |
-|---|---|
-| $w_{o1}=0.6-0.5(-0.10998)(0.64566)$ | 0.63550 |
-| $w_{o2}=-0.7-0.5(-0.10998)(0.52498)$ | −0.67113 |
-| $b_o=0.2-0.5(-0.10998)$ | 0.25499 |
-| $w_{11}=0.5-0.5(-0.015096)(1)$ | 0.50755 |
-| $w_{12}$: input is 0, so no change | −0.4 |
-| $b_1=0.1-0.5(-0.015096)$ | 0.10755 |
-| $w_{21}=0.3-0.5(0.019198)(1)$ | 0.29040 |
-| $w_{22}$: input is 0, so no change | 0.8 |
-| $b_2=-0.2-0.5(0.019198)$ | −0.20960 |
+| Update                               | New value |
+| ------------------------------------ | --------- |
+| $w_{o1}=0.6-0.5(-0.10998)(0.64566)$  | 0.63550   |
+| $w_{o2}=-0.7-0.5(-0.10998)(0.52498)$ | −0.67113  |
+| $b_o=0.2-0.5(-0.10998)$              | 0.25499   |
+| $w_{11}=0.5-0.5(-0.015096)(1)$       | 0.50755   |
+| $w_{12}$: input is 0, so no change   | −0.4      |
+| $b_1=0.1-0.5(-0.015096)$             | 0.10755   |
+| $w_{21}=0.3-0.5(0.019198)(1)$        | 0.29040   |
+| $w_{22}$: input is 0, so no change   | 0.8       |
+| $b_2=-0.2-0.5(0.019198)$             | −0.20960  |
 
 A weight on an input of 0 never moves in this step, because its gradient $\delta\,a$ is multiplied by that 0.
 

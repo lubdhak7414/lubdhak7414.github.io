@@ -1,10 +1,10 @@
 ---
-title: "Kohonen SOM worked example: winner and neighbour update"
-description: "A Kohonen self-organising map worked by hand on a 3 × 3 grid: find the best matching unit, move it and its neighbours towards the input, then shrink the radius."
+title: 'Kohonen SOM worked example: winner and neighbour update'
+description: 'A Kohonen self-organising map worked by hand on a 3 × 3 grid: find the best matching unit, move it and its neighbours towards the input, then shrink the radius.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, som, kohonen, unsupervised]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 9
 ---
 
@@ -13,6 +13,7 @@ What do you do with data that has no labels and ten columns, when you can't plot
 By hand, one step of a SOM takes nine distances to find a winner, then four small updates: the winner and its three grid neighbours.
 
 > **Key Takeaways**
+>
 > - The best matching unit (BMU) is the node whose weight vector is closest to the input.
 > - A node has a fixed place on the grid and a weight vector that learning moves.
 > - The update $\mathbf w\leftarrow\mathbf w+\eta\,h\,(\mathbf x-\mathbf w)$ is a weighted average of the old weight and the input.
@@ -41,8 +42,8 @@ flowchart TD
 
 Here is a $3\times3$ map, with nodes written as (row, column) and weights as (first number, second number):
 
-| | col 1 | col 2 | col 3 |
-|---|---|---|---|
+|       | col 1      | col 2      | col 3      |
+| ----- | ---------- | ---------- | ---------- |
 | row 1 | (0.5, 0.2) | (0.1, 0.3) | (0.3, 0.4) |
 | row 2 | (0.6, 0.5) | (0.4, 0.2) | (0.7, 0.3) |
 | row 3 | (0.8, 0.6) | (0.5, 0.4) | (0.9, 0.7) |
@@ -57,8 +58,8 @@ $$=0.1225+0.0025=0.125$$
 
 I'm leaving out the square root. The node with the smallest squared distance also has the smallest distance, so the square root can wait until the end. Here are all nine squared distances, laid out like the map:
 
-| | col 1 | col 2 | col 3 |
-|---|---|---|---|
+|       | col 1 | col 2 | col 3 |
+| ----- | ----- | ----- | ----- |
 | row 1 | 0.025 | 0.125 | 0.025 |
 | row 2 | 0.045 | 0.025 | 0.065 |
 | row 3 | 0.185 | 0.005 | 0.325 |

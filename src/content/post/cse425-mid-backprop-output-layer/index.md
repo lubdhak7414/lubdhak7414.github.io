@@ -1,10 +1,10 @@
 ---
-title: "Backpropagation output layer delta, worked example"
+title: 'Backpropagation output layer delta, worked example'
 description: "The output neuron's delta as error times sigmoid slope, the weight and bias updates worked with numbers, and a nudge test that checks the formula."
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, backprop]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 3
 ---
 
@@ -13,6 +13,7 @@ Predicting 0.55 for a target of 1 leaves a network 0.45 short. That single numbe
 The last layer is the easy case, since its weights touch the error directly. This note does the last layer, and the [next one](/blog/cse425-mid-backprop-hidden-layers/) passes the result back through the hidden layers.
 
 > **Key Takeaways**
+>
 > - A neuron's delta is $\delta=\partial L/\partial z$: how much the loss moves per unit nudge of its weighted sum.
 > - For an output neuron, $\delta=e\,f'(z)$, where $e=\widehat{y}-y$ is the error and $f'$ is the activation's slope.
 > - Each weight changes by $-\eta\,\delta$ times the signal that arrived on it, and the bias by $-\eta\,\delta$.

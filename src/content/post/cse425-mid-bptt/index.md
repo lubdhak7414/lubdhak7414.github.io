@@ -1,10 +1,10 @@
 ---
-title: "Backpropagation through time: a worked RNN example"
-description: "BPTT worked by hand on a three-step RNN, why the weight gradient is a sum over time steps, why it vanishes or explodes, and what clipping and truncation do."
+title: 'Backpropagation through time: a worked RNN example'
+description: 'BPTT worked by hand on a three-step RNN, why the weight gradient is a sum over time steps, why it vanishes or explodes, and what clipping and truncation do.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, rnn, bptt]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 9
 ---
 
@@ -13,6 +13,7 @@ Say a network reads three words in a row and only the last one gets graded. The 
 Backpropagation through time (BPTT) is ordinary backprop applied to the [unrolled RNN](/blog/cse425-mid-rnn-basics/). The only new facts are that one weight is used many times, and that the error passes through that weight again and again on its way back.
 
 > **Key Takeaways**
+>
 > - On a one-unit, three-step RNN, every forward value, delta and shared-weight gradient fits on paper.
 > - A shared weight's gradient is a sum of one term per step, while the error travelling back is multiplied once per step.
 > - A per-step factor below 1 vanishes and one above 1 explodes: $0.9^{20}\approx0.12$ against $1.1^{20}\approx6.7$.
@@ -119,11 +120,11 @@ $$\Big\|\frac{\partial \mathbf h_t}{\partial \mathbf h_i}\Big\|\le(\sigma_{\max}
 where a $\sigma_{\max}$ below 1 pulls the bound towards 0 and one above 1 lets it grow. In the scalar case, leaving out the slopes, the factor is just $u^k$ after $k$ steps:
 
 | $k$ | $0.9^k$ | $1.1^k$ |
-|---|---|---|
-| 5 | 0.5905 | 1.6105 |
-| 10 | 0.3487 | 2.5937 |
-| 20 | 0.1216 | 6.7275 |
-| 50 | 0.0052 | 117.39 |
+| --- | ------- | ------- |
+| 5   | 0.5905  | 1.6105  |
+| 10  | 0.3487  | 2.5937  |
+| 20  | 0.1216  | 6.7275  |
+| 50  | 0.0052  | 117.39  |
 
 Real tanh slopes are below 1, which makes shrinking worse: with a slope of 0.7, ten steps back gives $(0.9\times0.7)^{10}=0.0098$.
 

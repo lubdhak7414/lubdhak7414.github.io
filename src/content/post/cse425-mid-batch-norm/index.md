@@ -1,10 +1,10 @@
 ---
-title: "Batch normalisation by hand: training and test time"
-description: "Batch norm worked by hand on 2, 4, 6, 8: mean, variance, scale and shift, the gradients for gamma and beta, and what changes at test time with running averages."
+title: 'Batch normalisation by hand: training and test time'
+description: 'Batch norm worked by hand on 2, 4, 6, 8: mean, variance, scale and shift, the gradients for gamma and beta, and what changes at test time with running averages.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, batch-norm, normalization]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 6
 ---
 
@@ -13,6 +13,7 @@ Suppose a layer hands the next one numbers like 80 and 90. A sigmoid squeezes bo
 Big numbers are one version of the problem. Another is that the numbers a layer receives keep drifting as the layers before it change during training, so each layer is aiming at a target that moves. The original paper calls this internal covariate shift. Later work ([Santurkar and colleagues](https://arxiv.org/abs/1805.11604)) argues that the smoother loss surface matters more than the drift. Either way, keeping each layer's inputs on a steady scale lets you use larger learning rates.
 
 > **Key Takeaways**
+>
 > - Batch norm takes one feature across a mini-batch, subtracts the batch mean and divides by the standard deviation.
 > - It then applies a learnable scale $\gamma$ and shift $\beta$, so the network can undo the normalising if that helps.
 > - $\partial L/\partial\beta=\sum_i\delta_i$ and $\partial L/\partial\gamma=\sum_i\delta_i\bar x_i$, with $\delta_i=\partial L/\partial o_i$.
@@ -24,8 +25,8 @@ The numbers batch norm works on are pre-activations: the value $z=\mathbf w\cdot
 
 A sigmoid has slope $\sigma(z)(1-\sigma(z))$, and the slope is what carries learning signal backwards. At these four values:
 
-| $z$ | 2 | 4 | 6 | 8 |
-|---|---|---|---|---|
+| $z$   | 2      | 4      | 6      | 8      |
+| ----- | ------ | ------ | ------ | ------ |
 | slope | 0.1050 | 0.0177 | 0.0025 | 0.0003 |
 
 Already at 8 the slope is a third of a thousandth, and at 80 it would be zero for practical purposes. Centring the batch (its mean is 5) and dividing by its spread (2.236, worked out below) turns the values into $-1.342,\ -0.447,\ 0.447,\ 1.342$ and the slopes become 0.164, 0.238, 0.238, 0.164. Even the smallest is hundreds of times the 0.0003 we had at 8.

@@ -1,10 +1,10 @@
 ---
-title: "Scaled dot-product attention: Q, K and V by hand"
-description: "Scaled dot-product attention worked by hand with two keys, why scores are divided by the square root of the key size, then heads, masks and cross-attention."
+title: 'Scaled dot-product attention: Q, K and V by hand'
+description: 'Scaled dot-product attention worked by hand with two keys, why scores are divided by the square root of the key size, then heads, masks and cross-attention.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, attention, transformer]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 6
 ---
 
@@ -13,6 +13,7 @@ In "The animal didn't cross the street because it was too tired", the word "it" 
 Attention skips the squeeze. Each word scores every other word in a single matrix product, turns the scores into percentages, and builds its new vector as a weighted average of the others. "it" can put most of its weight on "animal" and only a little elsewhere. Nothing waits for the previous step, so all words are processed at once.
 
 > **Key Takeaways**
+>
 > - Each token makes a query (what it looks for), a key (what it offers) and a value (what gets mixed in).
 > - The output is $\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V$, a weighted sum of the value rows.
 > - Dividing by $\sqrt{d_k}$ keeps the scores small enough for softmax to spread its weight.
@@ -140,10 +141,10 @@ $$X=X_{tok}+PE$$
 For $d_{model}=4$, position $pos$ and channels 0 to 3, the values to four places are
 
 | pos | channel 0 | channel 1 | channel 2 | channel 3 |
-|---|---|---|---|---|
-| 0 | 0 | 1 | 0 | 1 |
-| 1 | 0.8415 | 0.5403 | 0.0100 | 1.0000 |
-| 2 | 0.9093 | −0.4161 | 0.0200 | 0.9998 |
+| --- | --------- | --------- | --------- | --------- |
+| 0   | 0         | 1         | 0         | 1         |
+| 1   | 0.8415    | 0.5403    | 0.0100    | 1.0000    |
+| 2   | 0.9093    | −0.4161   | 0.0200    | 0.9998    |
 
 Channels 0 and 1 use divisor $10000^0=1$, and channels 2 and 3 use $10000^{2/4}=100$, so those change slowly. The encoding is added, not concatenated, so $X$ keeps width $d_{model}$ and no extra parameters are needed. The sine and cosine form can also produce encodings for positions longer than any seen in training.
 

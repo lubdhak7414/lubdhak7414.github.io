@@ -1,16 +1,17 @@
 ---
-title: "Convolution output size, stride and padding, by hand"
-description: "A convolution worked by hand, the output size formula with stride and padding, parameter counts per layer, and a vertical-edge filter you design yourself."
+title: 'Convolution output size, stride and padding, by hand'
+description: 'A convolution worked by hand, the output size formula with stride and padding, parameter counts per layer, and a vertical-edge filter you design yourself.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, cnn, convolution, parameter-counting]
-series: "CSE 425"
-section: "Final"
+series: 'CSE 425'
+section: 'Final'
 part: 1
 ---
 
 A dense layer that turns a $225\times225$ greyscale photo into a $225\times225$ map connects every input pixel to every output pixel, so it needs $225^2\times225^2=2{,}562{,}890{,}625$ weights, about 2.6 billion. A convolution layer doing a similar job with a $3\times3$ kernel needs 9 weights and one bias.
 
 > **Key Takeaways**
+>
 > - A kernel is a small grid of weights that slides over the input, multiplying and adding at each position.
 > - One kernel is reused everywhere, so the parameter count depends on the kernel and channels, not the image size.
 > - A conv layer's output has $\lfloor(n+2p-k)/s\rfloor+1$ cells per side and one channel per filter.

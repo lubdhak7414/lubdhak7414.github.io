@@ -1,10 +1,10 @@
 ---
-title: "GRU by hand: update and reset gates, LSTM vs GRU"
-description: "One GRU step by hand with the update and reset gates, the general equations, why the gradient survives, and a gate-by-gate LSTM vs GRU comparison."
+title: 'GRU by hand: update and reset gates, LSTM vs GRU'
+description: 'One GRU step by hand with the update and reset gates, the general equations, why the gradient survives, and a gate-by-gate LSTM vs GRU comparison.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, rnn, gru, lstm]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 11
 ---
 
@@ -13,6 +13,7 @@ A GRU is an LSTM with the cell state folded into the hidden state and the three 
 The reset gate is the part that gets mixed up with the LSTM's forget gate, though the two act in different places. This note assumes the [LSTM](/blog/cse425-mid-lstm/) note, in particular what a gate is: a set of numbers between 0 and 1 that multiply something, where 0 keeps none of it and 1 keeps all of it.
 
 > **Key Takeaways**
+>
 > - A GRU has no cell state, only $h_t$, and two gates: the update gate $z_t$ and the reset gate $r_t$.
 > - The new state is $h_t=z_t\odot\tilde h_t+(1-z_t)\odot h_{t-1}$, a blend whose two weights add to 1.
 > - The reset gate scales only $h_{t-1}$ inside the candidate, never the input.
@@ -72,16 +73,16 @@ When one step is differentiated, $\partial h_t/\partial h_{t-1}$ contains the te
 
 Parameter counts, with $D$ inputs and $H$ hidden units and one bias per block: a plain RNN has $H(H+D)+H$, a GRU three times that and an LSTM four times. For $D=10$, $H=20$: RNN $20\cdot30+20=620$, GRU $1860$, LSTM $2480$. For $D=100$, $H=64$: RNN 10560, GRU 31680, LSTM 42240.
 
-| | LSTM | GRU |
-|---|---|---|
-| Gates | 3: forget, input, output | 2: update, reset |
-| Separate cell state $c_t$ | yes | no, only $h_t$ |
-| State blend | two separate gates, $f$ on the old cell and $i$ on the candidate | one gate, $1-z$ on the old state and $z$ on the candidate, weights add to 1 |
-| Output gate | yes, $o$ scales $\tanh(c_t)$ | none, $h_t$ is exposed fully |
-| Where the past is suppressed | forget gate scales the old cell state directly | reset gate scales the old state only inside the candidate |
-| Weight blocks per step | 4 | 3 |
-| Speed per step | slower, four blocks | faster, three blocks |
-| Variant | peephole: gates also see $c$ | none, there is no cell to peek at |
+|                              | LSTM                                                             | GRU                                                                         |
+| ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Gates                        | 3: forget, input, output                                         | 2: update, reset                                                            |
+| Separate cell state $c_t$    | yes                                                              | no, only $h_t$                                                              |
+| State blend                  | two separate gates, $f$ on the old cell and $i$ on the candidate | one gate, $1-z$ on the old state and $z$ on the candidate, weights add to 1 |
+| Output gate                  | yes, $o$ scales $\tanh(c_t)$                                     | none, $h_t$ is exposed fully                                                |
+| Where the past is suppressed | forget gate scales the old cell state directly                   | reset gate scales the old state only inside the candidate                   |
+| Weight blocks per step       | 4                                                                | 3                                                                           |
+| Speed per step               | slower, four blocks                                              | faster, three blocks                                                        |
+| Variant                      | peephole: gates also see $c$                                     | none, there is no cell to peek at                                           |
 
 The update gate is roughly the forget and input gates merged: $1-z$ plays the part of forget and $z$ the part of input. Nothing in a GRU matches the output gate. Reset looks like forget, but forget acts on the memory itself, while reset only changes what feeds the candidate.
 

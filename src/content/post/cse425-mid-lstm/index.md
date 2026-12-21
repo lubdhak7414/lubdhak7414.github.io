@@ -1,10 +1,10 @@
 ---
-title: "LSTM gates worked example: one step by hand"
-description: "The forget, input and output gate equations, one LSTM step traced with numbers, peephole LSTMs, parameter counts, and why the cell state keeps gradients alive."
+title: 'LSTM gates worked example: one step by hand'
+description: 'The forget, input and output gate equations, one LSTM step traced with numbers, peephole LSTMs, parameter counts, and why the cell state keeps gradients alive.'
 publishDate: '2026-11-02'
 tags: [neural-networks, cse425, rnn, lstm]
-series: "CSE 425"
-section: "Mid"
+series: 'CSE 425'
+section: 'Mid'
 part: 10
 ---
 
@@ -13,6 +13,7 @@ After 45 steps, a signal that halves at every step is down to $2.8\times10^{-14}
 It does this by adding a second memory line, the cell state $c_t$, which runs through time next to the hidden state $h_t$. The cell state is changed only by an entry-by-entry multiply and an entry-by-entry add. Three gates control that line. A gate is a set of numbers between 0 and 1 that multiply something: 0 keeps none of it, 1 keeps all of it, and 0.65 keeps 65%.
 
 > **Key Takeaways**
+>
 > - The cell state changes only by $c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t$: one multiply and one add.
 > - Three sigmoid gates (forget, input, output) and one tanh candidate all read $[h_{t-1},x_t]$.
 > - Four weight blocks give $4H(H+D+1)$ parameters; a GRU of the same size has 75% of that.
