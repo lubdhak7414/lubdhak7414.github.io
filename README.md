@@ -1,6 +1,6 @@
 # saf1.me
 
-Personal portfolio, resume, and blog built with [Astro 6](https://astro.build/) + [Tailwind CSS 4](https://tailwindcss.com/). Deployed on [Cloudflare Pages](https://pages.cloudflare.com/).
+Personal portfolio, resume, and blog built with [Astro 7](https://astro.build/) + [Tailwind CSS 4](https://tailwindcss.com/). Deployed on [Cloudflare Pages](https://pages.cloudflare.com/).
 
 Forked from [astro-resume](https://github.com/srleom/astro-resume) by srleom.
 
@@ -15,7 +15,7 @@ npm run lint      # prettier + eslint
 
 ## Stack
 
-- Astro 6 (static, Content Layer API)
+- Astro 7 (static, Content Layer API)
 - Tailwind CSS 4 (CSS-first config)
 - ESLint 9 (flat config)
 - MDX + Expressive Code
