@@ -118,12 +118,12 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 <link href='/sitemap-index.xml' rel='sitemap' />
 
 {
-	/* AI/agent discovery — /llms.txt covers this; a separate schemamap.xml was removed
+	/* AI/agent discovery: /llms.txt covers this; a separate schemamap.xml was removed
      because it duplicated sitemap-index.xml with no structural difference. If richer
      per-post metadata (title, tags, reading time) is ever needed for AI crawlers,
      a JSON entity map would be the right form, not another <urlset> clone. */
 }
-{/* rel='llms-txt' is non-standard (emerging llms.txt spec) — browsers ignore unknown rel values */}
+{/* rel='llms-txt' is non-standard (emerging llms.txt spec); browsers ignore unknown rel values */}
 <link href='/llms.txt' rel='llms-txt' />
 
 {/* RSS auto-discovery */}

@@ -21,7 +21,7 @@ import { rehypeMermaidBreaks } from './src/utils/rehypeMermaidBreaks.ts'
 import { readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 
-// TEMPORARY series preview: playwright 1.64 wants a newer Chromium than the one cached locally,
+// Playwright 1.64 wants a newer Chromium than the one cached locally,
 // so point rehype-mermaid at the cached headless shell (undefined = playwright's own).
 function cachedChrome() {
 	try {
