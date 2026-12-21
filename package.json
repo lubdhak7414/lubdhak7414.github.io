@@ -18,7 +18,7 @@
 		"dev": "astro check --watch & astro dev",
 		"start": "astro dev",
 		"check": "astro check",
-		"prebuild": "[ -z \"$CF_PAGES\" ] || playwright install --with-deps chromium-headless-shell || playwright install chromium-headless-shell || true",
+		"prebuild": "[ -z \"$CF_PAGES$GITHUB_ACTIONS\" ] || playwright install --with-deps chromium-headless-shell || playwright install chromium-headless-shell || true",
 		"build": "astro check && astro build",
 		"preview": "astro preview",
 		"astro": "astro",
