@@ -1,170 +1,42 @@
+/* eslint-disable no-undef, @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
-/* lubdhak — every animation on the site lives here, computed live in the browser (no video, no build step). */
+// The orbit home page: every animation is computed live here, no library, no video.
+// Started from the "expand the universe" handoff (branch orbit/4-nav-springy); see ORBIT.md.
+import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from './sky.js'
+
 ;(function () {
-	// ======================= dummy projects =======================
-	const PROJECTS = [
-		{
-			id: 'tidewatch',
-			px: 195.2,
-			py: 328.6,
-			r: 4.41,
-			shipped: 'mar 2025',
-			name: 'tidewatch',
-			line: 'a tiny app that tells you when the tide is low enough to walk to the island.',
-			glance: [
-				'checks the tide tables every morning and sends one notification: go, or don’t.',
-				'built for one beach first, then opened up to forty more.',
-				'works offline, because the island has no signal.'
-			],
-			stack: ['swift', 'swiftui', 'tide api', 'core location'],
-			sections: [
-				{
-					h: 'the problem',
-					p: 'the island near town is only reachable at low tide, and the tide tables are a wall of numbers nobody reads.'
-				},
-				{ h: 'the idea', p: 'one question, one answer: can i walk there today, and until when?' },
-				{
-					h: 'how it’s built',
-					p: 'a small swift app that pulls tide predictions once a day, keeps them on the phone, and works the answer out offline.',
-					spectrum: true
-				},
-				{
-					h: 'the result',
-					p: 'used by a few thousand walkers in its first summer. (dummy numbers.)'
-				},
-				{
-					h: 'what’s next',
-					p: 'more beaches, and a home-screen widget that shows the walking window at a glance.'
-				}
-			]
-		},
-		{
-			id: 'paper-planets',
-			px: 168.4,
-			py: 122.9,
-			r: 4.48,
-			shipped: 'aug 2024',
-			name: 'paper planets',
-			line: 'generative posters of planets that never existed, printed on paper.',
-			glance: [
-				'every poster grows from a single number you type in.',
-				'the same number always gives the same planet.',
-				'the first run of fifty prints sold out. (dummy numbers.)'
-			],
-			stack: ['p5.js', 'svg', 'risograph'],
-			sections: [
-				{ h: 'the problem', p: 'generative art usually lives and dies on a screen.' },
-				{
-					h: 'the idea',
-					p: 'treat each number as a seed for a planet, and make the planet something you can hold.'
-				},
-				{
-					h: 'how it’s built',
-					p: 'a p5.js sketch draws the planet as clean svg layers, one per ink colour, ready for the risograph.',
-					spectrum: true
-				},
-				{
-					h: 'the result',
-					p: 'a small shop, a stack of prints, and people sending in their birthdays as seeds.'
-				},
-				{ h: 'what’s next', p: 'moons, rings, and a second run on darker paper.' }
-			]
-		},
-		{
-			id: 'quiet-hours',
-			px: 71.3,
-			py: 429.8,
-			r: 4.3,
-			shipped: 'jan 2026',
-			name: 'quiet hours',
-			line: 'a browser extension that dims the internet after 10pm.',
-			glance: [
-				'slowly lowers contrast and hides feeds as the night goes on.',
-				'one switch, no settings page.',
-				'free and open source.'
-			],
-			stack: ['typescript', 'extensions api', 'css filters'],
-			sections: [
-				{ h: 'the problem', p: 'the internet is just as loud at midnight as it is at noon.' },
-				{ h: 'the idea', p: 'let the web get sleepy with you instead of blocking it outright.' },
-				{
-					h: 'how it’s built',
-					p: 'a content script fades pages with css filters on a schedule and quietly collapses infinite feeds.',
-					spectrum: true
-				},
-				{
-					h: 'the result',
-					p: 'a calmer last hour of the day, for me and a few hundred others. (dummy numbers.)'
-				},
-				{ h: 'what’s next', p: 'a gentle morning mode that brings the colour back.' }
-			]
-		}
-	]
-	// four more dummy projects, so every planet of the poster is a project
-	const dummy = (id, px, py, r, name, line, stack, shipped) => ({
-		id,
-		px,
-		py,
-		r,
-		name,
-		line,
-		stack,
-		shipped,
-		glance: [
-			'[what it does, in one line.]',
-			'[who it is for, or what makes it different.]',
-			'[one result, a number or a quote.]'
+	// ======================= the content (written into the page by src/pages/index.astro) =======================
+	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
+	// the poster's seven planets, then two more on the same orbits; the three inner ones are close
+	// together, so they take the shortest names
+	const SLOTS = {
+		outer: [
+			[195.2, 328.6, 4.41],
+			[168.4, 122.9, 4.48],
+			[71.3, 429.8, 4.3],
+			[355.5, 518.3, 4.15],
+			[464.5, 397, 3.6],
+			[352, 141.5, 3.6]
 		],
-		sections: [
-			{ h: 'the problem', p: '[what was wrong, or missing, before this existed.]' },
-			{ h: 'the idea', p: '[the one idea the project hangs on.]' },
-			{ h: 'how it’s built', p: '[the build, in two plain sentences.]', spectrum: true },
-			{ h: 'the result', p: '[what happened once it shipped.]' },
-			{ h: 'what’s next', p: '[where it goes from here.]' }
+		inner: [
+			[316.5, 284.0, 3.09],
+			[378.5, 237.5, 2.76],
+			[436.5, 245.5, 2.76]
 		]
-	})
-	PROJECTS.push(
-		dummy(
-			'night-shift',
-			355.5,
-			518.3,
-			4.15,
-			'night shift',
-			'a dummy project on the outer orbit.',
-			['[tool]', '[tool]', '[tool]'],
-			'2025'
-		),
-		dummy(
-			'small-maps',
-			316.5,
-			284.0,
-			3.09,
-			'small maps',
-			'a dummy project close to the star.',
-			['[tool]', '[tool]'],
-			'2026'
-		),
-		dummy(
-			'loop-studio',
-			378.5,
-			237.5,
-			2.76,
-			'loop studio',
-			'a dummy project on the second ring.',
-			['[tool]', '[tool]', '[tool]'],
-			'2024'
-		),
-		dummy(
-			'field-notes',
-			436.5,
-			245.5,
-			2.76,
-			'field notes',
-			'a dummy project on the fourth ring.',
-			['[tool]', '[tool]'],
-			'2023'
-		)
-	)
+	}
+	// the first project always gets the first outer planet; anything past nine stays in the list only
+	const PROJECTS = DATA.projects.slice(0, 9)
+	const shortest = PROJECTS.slice(1)
+		.sort((a, b) => a.name.length - b.name.length)
+		.slice(0, Math.max(0, Math.min(3, PROJECTS.length - 4)))
+	{
+		let o = 0,
+			i = 0
+		PROJECTS.forEach((p) => {
+			const s = shortest.includes(p) ? SLOTS.inner[i++] : SLOTS.outer[o++]
+			;[p.px, p.py, p.r] = s
+		})
+	}
 	// poster px -> sky units (1 unit = 250 poster px), centred on the star
 	const POSTER = { sx: 347.3, sy: 289.5, unit: 250 }
 	PROJECTS.forEach((p) => {
@@ -187,8 +59,22 @@
 		hour: 'numeric',
 		minute: '2-digit'
 	})
+	const clockTime = (ms) => clockFmt.format(new Date(ms)).toLowerCase()
 	const tickClock = () => {
-		$('sTime').textContent = clockFmt.format(new Date()).toLowerCase()
+		$('sTime').textContent = clockTime(Date.now())
+		const s = sirius(),
+			rise = s.alt > 0 ? null : siriusRise()
+		const line =
+			s.alt > 0
+				? Math.max(1, Math.round(s.alt)) + '° up now, ' + compass(s.az)
+				: 'below the horizon' + (rise ? ', up at ' + clockTime(rise) : '')
+		const el = $('sStar')
+		if (el.dataset.line !== line) {
+			el.dataset.line = line
+			const w = el.querySelector('.ri')
+			if (w) w.textContent = line
+			else el.textContent = line
+		}
 	}
 	tickClock()
 	setInterval(tickClock, 10000)
@@ -196,7 +82,9 @@
 		sideEl.querySelector('.s-pick'),
 		...sideEl.querySelectorAll('.s-proj'),
 		sideEl.querySelector('.s-time'),
-		sideEl.querySelector('.s-sub')
+		sideEl.querySelector('.s-sub'),
+		sideEl.querySelector('.s-star'),
+		...sideEl.querySelectorAll('.s-link')
 	]
 	const nameParts = () => [$('nm'), $('what')] // the name, then what he does one line later
 	function showSide(delay) {
@@ -224,8 +112,6 @@
 	const lerp = (a, b, t) => a + (b - a) * t
 	const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 	const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-	const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t))
-	const dist = (x, y) => Math.sqrt(x * x + y * y)
 
 	// a cubic-bezier ease, like an After Effects keyframe curve
 	function bezier(x1, y1, x2, y2) {
@@ -291,6 +177,39 @@
 		birth: 1800 + i * 160
 	}))
 	const orbitLines = rings.concat(ellipses)
+	// each planet sits on one of those lines: find it, so the planet can drift along its own path
+	const onLine = (o, a) => {
+		const r = (o.rot * Math.PI) / 180,
+			x = o.rx * Math.cos(a),
+			y = o.ry * Math.sin(a)
+		return [o.x + x * Math.cos(r) - y * Math.sin(r), o.y + x * Math.sin(r) + y * Math.cos(r)]
+	}
+	PROJECTS.forEach((p, i) => {
+		let best = null
+		orbitLines.forEach((o) => {
+			for (let k = 0; k < 720; k++) {
+				const a = (k * Math.PI) / 360,
+					q = onLine(o, a),
+					d = Math.hypot(q[0] - p.x, q[1] - p.y)
+				if (!best || d < best.d) best = { d, o, a }
+			}
+		})
+		const amp = P2U(9) / Math.max(best.o.rx, best.o.ry) // about nine poster px each way: alive, never a chase
+		p.drift = { o: best.o, a: best.a, amp, w: (2 * Math.PI) / (38000 + i * 5300) }
+		;[p.x, p.y] = onLine(best.o, best.a)
+	})
+	let driftT = 0,
+		driftLast = 0 // only runs while the sky is at rest, so a planet never moves under the camera
+	function driftTick(now) {
+		const dt = Math.min(64, now - driftLast)
+		driftLast = now
+		if (RM || mode !== 'sky') return
+		driftT += dt
+		PROJECTS.forEach((p) => {
+			const d = p.drift
+			;[p.x, p.y] = onLine(d.o, d.a + d.amp * Math.sin(driftT * d.w))
+		})
+	}
 	const STAR_R = 5.64 // poster px
 	const moon = { x: P2U(353 - POSTER.sx), y: P2U(305 - POSTER.sy), r: 1.8 } // Sirius B: the tiny dot on the first ring
 	// the whole composition (orbits + title) is centred on screen, not the star
@@ -312,14 +231,26 @@
 			alpha: rr(0.1, 0.26),
 			birth: 2700 + rand() * 900
 		})
+	const nightStars = []
+	for (let i = 0; i < 150; i++)
+		nightStars.push({
+			x: rr(-4.2, 4),
+			y: rr(-2.6, 2.6),
+			size: rr(0.4, 1.25),
+			alpha: rr(0.14, 0.7),
+			birth: 300 + rand() * 2600,
+			w: rr(0.0006, 0.0022),
+			ph: rr(0, 6.28)
+		})
 	let whiteMode = false
 	function setWhite(on) {
 		whiteMode = on
 		document.documentElement.classList.toggle('white', on)
 	}
-	// what the telescope / page code still expects
-	const companion = moon
-	const HOME_SY = 0.5
+	// Night in Dhaka: the page stays black and the stars are out. Day: a white bubble grows out of the star
+	// and turns everything under it (canvas, text, buttons) into its negative (.day in orbit.css).
+	const skyParam = new URLSearchParams(location.search).get('sky')
+	let night = skyParam === 'night' || (skyParam !== 'day' && sunAltitude() < -4)
 	let homeX = 0,
 		homeY = 0
 
@@ -337,9 +268,10 @@
 		H = window.innerHeight
 		// the composition takes ~60% of the height (or 72% of the width), leaving plenty of empty space
 		const narrow = W < 980
-		U = Math.min(((narrow ? 0.5 : 0.6) * H) / COMP.h, (0.72 * W) / COMP.w)
+		U = Math.min(((narrow ? (W < 700 ? 0.42 : 0.5) : 0.6) * H) / COMP.h, (0.72 * W) / COMP.w)
 		homeX = W / 2 - COMP.cx * U
-		homeY = H / 2 - COMP.cy * U // where the star sits at rest
+		homeY = H / 2 - COMP.cy * U
+		if (narrow) homeY = Math.min(homeY, 84 - P2U(17 - POSTER.sy) * U) // the top of the orbits, just under the menu      // where the star sits at rest
 		HOME_CAM.sx = homeX / W
 		HOME_CAM.sy = homeY / H
 		if (mode === 'intro' || mode === 'reveal' || mode === 'sky' || mode === 'work')
@@ -352,10 +284,13 @@
 			layoutAbout()
 			cam.jump(aboutCam())
 		}
+		if (mode === 'writing') {
+			layoutFar()
+			cam.jump(farCam())
+		}
 		PROJECTS.forEach((p) => {
 			p.size = (p.r * U) / POSTER.unit
 		})
-		placeLabels()
 		lc.width = canvas.width = Math.round(W * dpr)
 		lc.height = canvas.height = Math.round(H * dpr)
 		lctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -370,11 +305,12 @@
 		if (narrow || sideLeft < 24) {
 			Object.assign(sideEl.style, {
 				left: '50%',
-				top: homeY + TITLE.barY * U + Math.max(40, 0.2 * U) + 24 + 30 + 'px'
+				top: homeY + TITLE.barY * U + Math.max(40, 0.2 * U) + 44 + 'px'
 			}) // +30: the "what he does" line
 		} else {
 			Object.assign(sideEl.style, { left: sideLeft + 'px', top: diagTop - 14 + 'px' })
 		}
+		placeLabels()
 		startBtn.style.top = hit.style.top = homeY + 'px'
 		startBtn.style.left = hit.style.left = homeX + 'px'
 		canvas.width = Math.round(W * dpr)
@@ -404,9 +340,7 @@
 				width: 'auto'
 			})
 		}
-		if (mode !== 'sky' && mode !== 'intro') {
-			cam.set(lensCam(focus), 1)
-		}
+		if (focus) cam.set(lensCam(focus), 1)
 	}
 
 	// ---- planet names: below the planet, or above, right or left when that spot would cover another planet,
@@ -424,16 +358,21 @@
 		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
 		try {
 			ctx.letterSpacing = '0.2em'
-		} catch (e) {}
+		} catch {
+			/* not available here */
+		}
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
 		const dots = PROJECTS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
 			{ x: homeX, y: homeY, r: STAR_R * k + 5 },
 			{ ...at(moon), r: moon.r * k + 4 }
 		])
+		const listEdge = sideEl.classList.contains('stacked')
+			? 10
+			: homeX + P2U(22 - POSTER.sx) * U - 72 + 16 // names keep off the list beside the orbits
 		// how bad a spot is: off screen, then each name it runs into (text on text cannot be read), then each planet or star it covers
 		const hits = (b, boxes, p) =>
-			(b.x < 10 || b.x + b.w > W - 10 ? 100 : 0) +
+			(b.x < listEdge || b.x + b.w > W - 10 ? 100 : 0) +
 			10 *
 				dots.filter(
 					(d) =>
@@ -490,7 +429,9 @@
 		})
 		try {
 			ctx.letterSpacing = '0px'
-		} catch (e) {}
+		} catch {
+			/* not available here */
+		}
 	}
 
 	// tweens
@@ -582,6 +523,100 @@
 	const pageDim = new Tween(0) // dims the sky behind the page
 	const details = new Tween(1) // ticks, crosshair, star rings: only shown at rest
 
+	// ---- day and night ----
+	const flip = new Tween(0),
+		dayEl = $('day'),
+		skyBtn = $('skyBtn') // 0 = night, 1 = day
+	const cornerBtns = [skyBtn, replayBtn],
+		plainLink = $('plain')
+	const corner = (on) => [...cornerBtns, plainLink].forEach((b) => b.classList.toggle('on', on))
+	let flipShown = -1
+	function flipTick(now) {
+		flip.update(now)
+		if (flip.v === flipShown) return
+		flipShown = flip.v
+		const x = homeX,
+			y = homeY,
+			r = flip.v * (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 4)
+		dayEl.style.display = flip.v > 0 ? 'block' : 'none'
+		dayEl.style.clipPath =
+			flip.v >= 1
+				? 'none'
+				: 'circle(' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
+		if (flip.v >= 1 !== whiteMode) setWhite(flip.v >= 1)
+	}
+	function skyLabel() {
+		skyBtn.textContent = night ? 'day' : 'night'
+		delete skyBtn.dataset.split
+		skyBtn.setAttribute('aria-label', 'switch the sky to ' + (night ? 'day' : 'night'))
+	}
+	skyLabel()
+	skyBtn.addEventListener('click', () => {
+		if (mode !== 'sky' || flip.moving) return
+		night = !night
+		flip.set(night ? 0 : 1, 1100, easeInOutCubic)
+		skyLabel()
+		riseIn([skyBtn], 0)
+	})
+
+	// ---- one address per place: /#writing, /#pacioli. Back and forward move the camera ----
+	let wanted = null
+	function setHash(h) {
+		if (wanted !== null || location.hash.slice(1) === h) return
+		history.pushState(null, '', h ? '#' + h : location.pathname + location.search)
+	}
+	const PLACES = { writing: 'writing', contact: 'work', about: 'about' }
+	const placeHash = () =>
+		focus ? focus.id : Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
+	window.addEventListener('popstate', () => {
+		wanted = location.hash.slice(1)
+	})
+	function routeTick() {
+		if (wanted === null || mode === 'intro' || navMoving()) return
+		if (wanted === placeHash()) {
+			wanted = null
+			return
+		}
+		if (mode === 'page') closePage(true)
+		else if (mode === 'lens') closeLens()
+		else if (place !== 'projects') go('projects')
+		else {
+			const p = PROJECTS.find((q) => q.id === wanted)
+			if (p) openLens(p)
+			else if (PLACES[wanted]) go(PLACES[wanted])
+			else wanted = null
+		}
+	}
+
+	// ---- leaving for a real page (a case study, a post): a white bubble opens from the click, onto that white page ----
+	const veil = $('veil')
+	function leaveTo(href, x, y) {
+		veil.style.setProperty('--x', x + 'px')
+		veil.style.setProperty('--y', y + 'px')
+		veil.classList.add('on')
+		setTimeout(() => {
+			location.href = href
+		}, D(620))
+	}
+	document.addEventListener('click', (e) => {
+		const a = e.target.closest && e.target.closest('a[data-fly]')
+		if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+			return
+		e.preventDefault()
+		const star = far.stars.find((s) => s.post && s.post.el === a),
+			r = a.getBoundingClientRect()
+		if (star && mode === 'writing') leaveTo(a.href, star.at.x, star.at.y)
+		else
+			leaveTo(
+				a.href,
+				e.detail ? e.clientX : r.left + r.width / 2,
+				e.detail ? e.clientY : r.top + r.height / 2
+			)
+	})
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) veil.classList.remove('on')
+	})
+
 	// ======================= state =======================
 	let mode = 'intro' // intro | reveal | sky | toLens | lens | splitting | page | merging | toSky
 	let t0 = 0,
@@ -613,31 +648,27 @@
 		$('pbtns').appendChild(b)
 		return b
 	})
-	// the same projects as a plain list in the side block, in the order they sit around the star (from 12 o'clock,
-	// clockwise). A name opens its planet exactly like a click on the planet; hovering one lights the other.
-	PROJECTS.slice()
-		.sort(
-			(a, b) =>
-				((Math.atan2(a.x, -a.y) + 2 * Math.PI) % (2 * Math.PI)) -
-				((Math.atan2(b.x, -b.y) + 2 * Math.PI) % (2 * Math.PI))
-		)
-		.forEach((p) => {
-			const li = document.createElement('li'),
-				b = document.createElement('button')
-			b.type = 'button'
-			b.className = 's-proj'
-			b.textContent = p.name
-			b.addEventListener('click', () => openLens(p))
+	// the same projects as a plain list in the side block: links to the case studies in the page's HTML, which
+	// here open the telescope instead. A name lights its planet and the planet lights its name.
+	$('sList')
+		.querySelectorAll('.s-proj')
+		.forEach((b) => {
+			const p = PROJECTS.find((q) => q.id === b.dataset.id)
+			if (!p) return
+			b.addEventListener('click', (e) => {
+				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+				e.preventDefault()
+				openLens(p)
+			})
 			b.addEventListener('mouseenter', () => setHover(p, true))
 			b.addEventListener('mouseleave', () => setHover(p, false))
 			b.addEventListener('focus', () => setHover(p, true))
 			b.addEventListener('blur', () => setHover(p, false))
 			p.listBtn = b
-			li.appendChild(b)
-			$('sList').appendChild(li)
 		})
 	function setHover(p, on) {
 		p.hovering = on
+		if (on) loadShot(p)
 		if (p.listBtn) p.listBtn.classList.toggle('lit', on)
 	}
 
@@ -648,49 +679,66 @@
 		t0 = performance.now() - (RM ? 9000 : 0)
 		startBtn.classList.add('gone')
 		hit.classList.add('gone')
+		if (!night) flip.set(1, 1000, easeInOutCubic)
+		try {
+			sessionStorage.setItem('orbit', '1')
+		} catch {
+			/* not available here */
+		}
 		beginReveal()
 	}
 	// the star system builds itself: from the black opening, and again after a launch (already white)
+	let quick = false // someone who has seen the opening gets a short one
 	function beginReveal() {
 		mode = 'reveal'
-		t0 = performance.now() - (RM ? 9000 : 0)
+		t0 = performance.now() - (RM ? 9000 : quick ? 1900 : 0)
+		const lead = quick ? 1900 : 0
+		quick = false
 		cam.jump(HOME_CAM)
 		parK.v = parK.from = parK.to = 1
 		parK.moving = false
 		;[nameEl, sideEl, replayBtn].forEach((el) =>
 			el.querySelectorAll('.ri').forEach((r) => r.classList.remove('go', 'out'))
 		)
-		replayBtn.classList.remove('go', 'out')
+		cornerBtns.forEach((b) => b.classList.remove('go', 'out'))
 		nameEl.classList.add('snap')
 		sideEl.classList.add('snap') // gone at once: no fading bar
 		nameEl.classList.remove('on', 'dim')
 		sideEl.classList.remove('on', 'dim')
-		replayBtn.classList.remove('on')
+		corner(false)
 		void nameEl.offsetWidth
 		nameEl.classList.remove('snap')
 		sideEl.classList.remove('snap')
 		pbtns.forEach((b) => b.classList.remove('on'))
 		navPlaceNow('projects')
-		setTimeout(() => {
-			nameEl.classList.add('on')
-			riseIn(nameParts(), 0)
-			showSide(180)
-			navEl.classList.add('on')
-			setCur()
-		}, D(3300))
-		setTimeout(() => {
-			replayBtn.classList.add('on')
-			riseIn([replayBtn], 0)
-			mode = 'sky'
-			pbtns.forEach((b) => b.classList.add('on'))
-		}, D(3900))
+		setTimeout(
+			() => {
+				nameEl.classList.add('on')
+				riseIn(nameParts(), 0)
+				showSide(180)
+				navEl.classList.add('on')
+				setCur()
+			},
+			D(3300 - lead)
+		)
+		setTimeout(
+			() => {
+				corner(true)
+				riseIn(cornerBtns, 0)
+				mode = 'sky'
+				pbtns.forEach((b) => b.classList.add('on'))
+			},
+			D(3900 - lead)
+		)
 	}
 	function replay() {
 		if (mode !== 'sky') return
 		mode = 'intro'
-		setWhite(false)
+		flip.v = flip.from = flip.to = 0
+		flip.moving = false
 		nameEl.classList.remove('on')
-		replayBtn.classList.remove('on')
+		corner(false)
+		plainLink.classList.add('on')
 		sideEl.classList.remove('on')
 		navEl.classList.remove('on')
 		closeNav()
@@ -742,7 +790,7 @@
 		els.forEach((el) => {
 			if (!el) return
 			if (
-				(el.tagName === 'BUTTON' && el.classList.contains('btn')) ||
+				el.classList.contains('btn') ||
 				el.classList.contains('spectrum') ||
 				el.hasAttribute('data-unit')
 			) {
@@ -846,6 +894,80 @@
 		$('closeLens')
 	]
 
+	// ---- what the telescope sees: the project's own screenshot. It comes in out of focus and sharpens, and the
+	// mouse looks around in it. The day layer shows everything as its negative, so by day the picture is
+	// drawn as a negative first and comes out right.
+	const pic = new Tween(0),
+		focusPull = new Tween(0)
+	function loadShot(p) {
+		if (p.img) return
+		p.img = new Image()
+		p.img.src = p.shot.src
+	}
+	function shotLayers(p) {
+		if (!p.img || !p.img.complete || !p.img.naturalWidth) return null
+		if (p.layers && p.layersWhite === whiteMode) return p.layers
+		const w = p.img.naturalWidth,
+			h = p.img.naturalHeight
+		// three copies: sharp, soft and very soft (a small copy stretched back up is a cheap blur)
+		p.layers = [1, 1 / 16, 1 / 44].map((s) => {
+			const c = document.createElement('canvas')
+			c.width = Math.max(2, Math.round(w * s))
+			c.height = Math.max(2, Math.round(h * s))
+			const g = c.getContext('2d')
+			g.imageSmoothingQuality = 'high'
+			g.fillStyle = '#fff'
+			g.fillRect(0, 0, c.width, c.height)
+			g.drawImage(p.img, 0, 0, c.width, c.height)
+			if (whiteMode) {
+				g.globalCompositeOperation = 'difference'
+				g.fillStyle = '#fff'
+				g.fillRect(0, 0, c.width, c.height)
+			}
+			return c
+		})
+		p.layersWhite = whiteMode
+		return p.layers
+	}
+	const COARSE = window.matchMedia && window.matchMedia('(hover: none)').matches
+	function drawShot(x, y, r, now) {
+		const layers = shotLayers(focus)
+		if (!layers) return
+		if (mode === 'lens' && pic.to === 0) {
+			pic.set(1, 700, easeInOutCubic)
+			focusPull.v = 0
+			focusPull.set(1, 1500, easeInOutCubic)
+		}
+		if (pic.v < 0.004) return
+		const iw = layers[0].width,
+			ih = layers[0].height,
+			k = (2 * r * 1.42) / iw,
+			w = iw * k,
+			h = ih * k,
+			kb = Math.max((2.1 * r) / iw, (2.1 * r) / ih) // the whole width is a short look away
+		const lookX = COARSE && !RM ? 0.32 * Math.sin(now / 5200) : mx,
+			lookY = COARSE ? 0 : my
+		const dx = x - w / 2 - clamp1(lookX * 2.2) * (w / 2 - r * 0.72),
+			dy = y - h / 2 - clamp1(lookY * 2.2) * Math.max(0, h / 2 - r * 0.72)
+		ctx.save()
+		ctx.beginPath()
+		ctx.arc(x, y, r, 0, Math.PI * 2)
+		ctx.clip()
+		ctx.imageSmoothingQuality = 'high'
+		const f = focusPull.v,
+			mid = clamp((1 - f) * 2)
+		ctx.globalAlpha = pic.v * 0.35
+		ctx.drawImage(layers[2], x - (iw * kb) / 2, y - (ih * kb) / 2, iw * kb, ih * kb)
+		ctx.globalAlpha = pic.v * clamp(f * 3)
+		ctx.drawImage(layers[0], dx, dy, w, h)
+		if (mid > 0) {
+			ctx.globalAlpha = pic.v * mid * clamp(f * 3)
+			ctx.drawImage(layers[1], dx, dy, w, h)
+		}
+		ctx.restore()
+	}
+	const clamp1 = (v) => Math.max(-1, Math.min(1, v))
+
 	function writeGlance(p) {
 		$('gName').textContent = p.name
 		$('gLine').textContent = p.line
@@ -856,7 +978,7 @@
 			li.textContent = g
 			list.appendChild(li)
 		})
-		$('gMeta').textContent = p.stack.join(' · ') + '\nshipped ' + p.shipped
+		$('gMeta').textContent = p.stack.join(' · ')
 		$('gMeta').style.whiteSpace = 'pre-line'
 		;['gName', 'gLine', 'gMeta'].forEach((id) => {
 			$(id).dataset.split = ''
@@ -872,8 +994,10 @@
 		details.to = 1
 		details.moving = false
 		setHover(p, false)
+		loadShot(p)
+		setHash(p.id)
 		nameEl.classList.add('dim')
-		replayBtn.classList.remove('on')
+		corner(false)
 		sideEl.classList.add('dim')
 		setNavPlace(p.name)
 		pbtns.forEach((b) => b.classList.remove('on'))
@@ -902,6 +1026,8 @@
 		if (mode !== 'lens') return
 		typingToken++
 		mode = 'toSky'
+		setHash('')
+		pic.set(0, 260, easeOutCubic)
 		const outMs = riseOut(glanceParts())
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		cam.set(anchoredHome(focus), CAMERA_MS, CAMERA_EASE)
@@ -912,8 +1038,8 @@
 				cam.jump(HOME_CAM)
 				mode = 'sky'
 				nameEl.classList.remove('dim')
-				replayBtn.classList.add('on')
-				riseIn([...nameParts(), replayBtn], 0)
+				corner(true)
+				riseIn([...nameParts(), ...cornerBtns], 0)
 				showSide(120)
 				navEl.classList.add('on')
 				pbtns.forEach((b) => b.classList.add('on'))
@@ -930,39 +1056,59 @@
 		)
 	}
 
+	// the project page: five pieces of the star, five things worth knowing, all from the case study's own frontmatter
 	function buildPage(p) {
-		const esc = (s) =>
-			String(s).replace(
-				/[&<>"]/g,
-				(c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]
-			)
 		const secs = p.sections
-			.map((s, i) => {
-				let spectrum = ''
-				if (s.spectrum) {
-					const n = p.stack.length
-					const pos = p.stack.map((_, k) => 12 + (76 * k) / Math.max(1, n - 1))
-					spectrum =
-						'<div class="spectrum" aria-hidden="true">' +
-						pos.map((x) => '<span class="ln" style="left:' + x + '%"></span>').join('') +
-						'</div>' +
-						'<div class="spec-labels">' +
+			.map((s) => {
+				const n = p.stack.length
+				const spectrum = s.spectrum
+					? '<div class="spectrum" aria-hidden="true">' +
 						p.stack
-							.map((t, k) => '<span style="left:' + pos[k] + '%">' + esc(t) + '</span>')
+							.map(
+								(_, k) =>
+									'<span class="ln" style="left:' +
+									(12 + (76 * k) / Math.max(1, n - 1)) +
+									'%"></span>'
+							)
 							.join('') +
 						'</div>'
-				}
+					: ''
+				const body = s.p ? '<p class="body">' + esc(s.p) + '</p>' : ''
+				const list = s.list
+					? '<ul class="p-list">' + s.list.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+					: ''
+				const shot = s.shot
+					? '<div class="p-shot" data-unit><img class="keep" src="' +
+						esc(p.shot.src) +
+						'" alt="' +
+						esc(p.shot.alt) +
+						'" width="' +
+						p.shot.width +
+						'" height="' +
+						p.shot.height +
+						'"></div>'
+					: ''
 				return (
-					'<li class="sec"><span class="node" aria-hidden="true"><i></i></span><div>' +
-					'<h2>' +
+					'<li class="sec"><span class="node" aria-hidden="true"><i></i></span><div><h2>' +
 					esc(s.h) +
-					'</h2><p class="body">' +
-					esc(s.p) +
-					'</p>' +
+					'</h2>' +
+					body +
+					list +
 					spectrum +
+					shot +
 					'</div></li>'
 				)
 			})
+			.join('')
+		const links = p.links
+			.map(
+				(l) =>
+					'<a class="btn line" href="' +
+					esc(l.url) +
+					'" target="_blank" rel="noopener noreferrer">' +
+					esc(l.label) +
+					'</a>'
+			)
 			.join('')
 		pageEl.innerHTML =
 			'<div class="page-inner">' +
@@ -974,18 +1120,18 @@
 			'<p class="p-lede">' +
 			esc(p.line) +
 			'</p>' +
-			'<ol class="sections"><span class="spine" aria-hidden="true"></span>' +
+			'<ol class="sections"><li class="spine" aria-hidden="true"></li>' +
 			secs +
 			'</ol>' +
-			'<div class="p-foot"><button class="btn solid" type="button" data-act="visit">visit the project</button></div>' +
+			'<div class="p-foot"><a class="btn solid" data-fly href="' +
+			esc(p.href) +
+			'">read the case study</a>' +
+			links +
+			'</div>' +
 			'</div>'
-		pageEl.querySelectorAll('[data-act]').forEach((b) =>
-			b.addEventListener('click', () => {
-				const a = b.getAttribute('data-act')
-				if (a === 'back') closePage(false)
-				if (a === 'sky') closePage(true)
-			})
-		)
+		pageEl
+			.querySelectorAll('[data-act]')
+			.forEach((b) => b.addEventListener('click', () => closePage(b.dataset.act === 'sky')))
 	}
 
 	function layoutSpine() {
@@ -1041,6 +1187,7 @@
 		const outMs = riseOut(glanceParts())
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		details.set(0, 180, easeOutCubic)
+		pic.set(0, 180, easeOutCubic)
 		// 2) while the pieces fly, nothing else is on screen: only the star, one ring and the streaks
 		startFx('split')
 		pageDim.set(1, 1100, easeInOutCubic)
@@ -1056,7 +1203,7 @@
 			const q = (root, sel) => [...root.querySelectorAll(sel)]
 			const blocks = [q(pageEl, '.page-top .btn, .p-title, .p-lede')]
 			q(pageEl, '.sec').forEach((sec) =>
-				blocks.push(q(sec, 'h2, p.body, .spectrum, .spec-labels span'))
+				blocks.push(q(sec, 'h2, p.body, .p-list li, .spectrum, .p-shot'))
 			)
 			blocks.push(q(pageEl, '.p-foot .btn'))
 			riseBlocks(blocks, 0)
@@ -1207,6 +1354,15 @@
 		}
 	}
 
+	// the gate opens to any key, click, tap or scroll, and by itself after a few seconds; it is shown once per visit
+	const anyStart = (e) => {
+		if (mode === 'intro' && !(e && e.target.closest && e.target.closest('a'))) start()
+	}
+	window.addEventListener('wheel', anyStart, { passive: true })
+	window.addEventListener('pointerup', anyStart)
+	window.addEventListener('keydown', (e) => {
+		if (!['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) anyStart(e)
+	})
 	startBtn.addEventListener('click', start)
 	riseIn([startBtn], 400) // the very first text on screen
 	hit.addEventListener('click', start)
@@ -1222,7 +1378,7 @@
 		}
 		if (mode === 'page') closePage(false)
 		else if (mode === 'lens') closeLens()
-		else if (mode === 'work' || mode === 'about') go('projects')
+		else if (mode === 'work' || mode === 'about' || mode === 'writing') go('projects')
 	})
 
 	// ======================= the menu, work and about =======================
@@ -1254,7 +1410,6 @@
 		if (!el.hasAttribute('data-unit')) splitWords(el)
 		else wrapUnit(el)
 	})
-	$('abWork').addEventListener('click', () => go('projects')) // "work" on the about page: back to the projects
 
 	// ---- the menu: a floating island, after ke1ev.dev's (timings and sources in docs/14) ----
 	// Every moving part (size, radius, press, each word, the marker's two edges, its pop, the place word)
@@ -1300,7 +1455,9 @@
 		try {
 			const q = new URLSearchParams(location.search).get('spring')
 			if (q !== null && q.trim() !== '' && Number.isFinite(Number(q))) g = Number(q)
-		} catch (e) {}
+		} catch {
+			/* not available here */
+		}
 		return Number.isFinite(g) ? Math.min(Math.max(g, 0), 5) : 1
 	})()
 	const NAV_OS_MAX = 0.6
@@ -1604,6 +1761,7 @@
 	}
 	function navMoving() {
 		return !(
+			mode === 'writing' ||
 			mode === 'sky' ||
 			mode === 'lens' ||
 			mode === 'page' ||
@@ -1900,7 +2058,7 @@
 	navLinksWrap.inert = true
 	navPlaceNow('projects')
 
-	let pendingGo = null
+	var pendingGo = null
 	function go(target) {
 		// from the telescope or a project page: back to the sky first, then on to the pick
 		if (mode === 'lens' || mode === 'page') {
@@ -1909,30 +2067,39 @@
 			else closeLens()
 			return
 		}
-		if (target === place || !(mode === 'sky' || mode === 'work' || mode === 'about')) return
+		if (
+			target === place ||
+			!(mode === 'sky' || mode === 'work' || mode === 'about' || mode === 'writing')
+		)
+			return
 		if (place === 'work') {
-			fromWork(() => {
-				if (target === 'about') toAbout()
-			})
+			fromWork(() => enter(target))
 			return
 		}
 		if (place === 'about') {
-			fromAbout(() => {
-				if (target === 'work') toWork()
-			})
+			fromAbout(() => enter(target))
 			return
 		}
+		if (place === 'writing') {
+			fromWriting(() => enter(target))
+			return
+		}
+		enter(target)
+	}
+	function enter(target) {
 		if (target === 'work') toWork()
 		else if (target === 'about') toAbout()
+		else if (target === 'writing') toWriting()
 	}
 	function leaveSky() {
+		if (pbtns.includes(document.activeElement)) document.activeElement.blur()
 		pbtns.forEach((b) => b.classList.remove('on'))
 		PROJECTS.forEach((p) => setHover(p, false))
-		replayBtn.classList.remove('on')
+		corner(false)
 	}
 	function enterSky() {
 		pbtns.forEach((b) => b.classList.add('on'))
-		replayBtn.classList.add('on')
+		corner(true)
 	}
 
 	// ---- work: the whole page slides sideways on one heavy curve; the text writes in as it settles ----
@@ -1940,6 +2107,7 @@
 		mode = 'toWork'
 		leaveSky()
 		place = 'work'
+		setHash('contact')
 		setCur()
 		setNavPlace('work with me')
 		pan.set(W, WORK_MS, WORK_EASE)
@@ -1951,6 +2119,7 @@
 	function fromWork(cb) {
 		mode = 'fromWork'
 		place = 'projects'
+		setHash('')
 		setCur()
 		setNavPlace('projects')
 		const out = fcLeave()
@@ -1970,7 +2139,7 @@
 	// Five questions = five checks. Each check flies the camera to a part of the rocket
 	// (zoom + spin + tilt on the one shared curve), sweeps a scan ring over it and calls it "go".
 	// The last button launches: countdown, ignition, lift-off, white, and the star system is born again.
-	const LUBDHAK_MAIL = 'hello@lubdhak.dev' // placeholder: put his real address here
+	const LUBDHAK_MAIL = DATA.email
 	const rkCanvas = $('rk'),
 		rk = rkCanvas.getContext('2d')
 	let rkW = 1,
@@ -2568,6 +2737,19 @@
 				rk.lineTo(b[0], b[1])
 			})
 		)
+		for (let i = 0; i < sil.length - 1; i++)
+			if (sil[i].length === 2 && sil[i + 1].length === 2 && PROF[i + 1][1] >= 0.28)
+				sil[i].forEach(([, b, m]) => {
+					const n = sil[i + 1]
+						.map(([a]) => a)
+						.reduce((p, q) =>
+							Math.hypot(q[0] - b[0], q[1] - b[1]) < Math.hypot(p[0] - b[0], p[1] - b[1]) ? q : p
+						)
+					if (Math.hypot(n[0] - b[0], n[1] - b[1]) < 0.12 * base * c.zoom && !finHit(m, -1)) {
+						rk.moveTo(b[0], b[1])
+						rk.lineTo(n[0], n[1])
+					}
+				})
 		rk.stroke()
 		// edge rings: the visible part only
 		rk.lineWidth = 0.9
@@ -2748,8 +2930,8 @@
 		fcKick = $('fcKick'),
 		fcCount = $('fcCount')
 	const FC_STEPS = ['what for', 'the details', 'when', 'your note', 'you']
-	const FC_NAME = 'lubdhak, launch it',
-		FC_MAIL = 'lubdhak@the.launchit.com' // pre-filled, so he can just press send
+	const FC_NAME = '',
+		FC_MAIL = ''
 	const fc = {
 		cur: 0,
 		reached: 0,
@@ -2836,7 +3018,7 @@
 					)
 					.join('') +
 				'</div>' +
-				pills(['something else'], a[0])
+				pills(['fix or move my site', 'something else'], a[0])
 		} else if (i === 1) {
 			if (a[0] === 'i wanna hire you')
 				h +=
@@ -2845,7 +3027,11 @@
 			else if (a[0] === 'i want a website')
 				h +=
 					'<p class="fc-q">what kind of site?</p>' +
-					pills(['portfolio', 'product / startup', 'store', 'not sure yet'], a[1])
+					pills(['small business', 'store', 'web application', 'not sure yet'], a[1])
+			else if (a[0] === 'fix or move my site')
+				h +=
+					'<p class="fc-q">what happened?</p>' +
+					pills(['it got hacked', 'it is broken', 'new host or email', 'not sure yet'], a[1])
 			else
 				h +=
 					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" autocomplete="off" placeholder="i have an idea about…" value="' +
@@ -2857,7 +3043,7 @@
 				pills(['asap', 'this month', 'in a few months', 'no rush'], a[2])
 		} else if (i === 3) {
 			h +=
-				'<p class="fc-q">anything he should know?</p><div class="fc-field" data-unit><textarea class="fc-in" id="fcNote" rows="3" placeholder="links, budget, a feeling…">' +
+				'<p class="fc-q">anything i should know?</p><div class="fc-field" data-unit><textarea class="fc-in" id="fcNote" rows="3" placeholder="your site, links, what you need…" aria-label="your note">' +
 				esc(a[3] || '') +
 				'</textarea></div><button type="button" class="btn line" id="fcNext">' +
 				(a[3] ? 'next' : 'skip') +
@@ -2868,9 +3054,7 @@
 				'<div class="fc-field" data-unit><label class="fc-lab" for="fcName">name</label><input class="fc-in" id="fcName" type="text" autocomplete="name" value="' +
 				esc(fc.name) +
 				'"></div>' +
-				'<div class="fc-field" data-unit><label class="fc-lab" for="fcMail">email</label><input class="fc-in" id="fcMail" type="email" autocomplete="email" placeholder="' +
-				FC_MAIL +
-				'" value="' +
+				'<div class="fc-field" data-unit><label class="fc-lab" for="fcMail">email</label><input class="fc-in" id="fcMail" type="email" autocomplete="email" placeholder="so i can write back" value="' +
 				esc(fc.email) +
 				'"></div>' +
 				'<button type="button" class="btn solid fc-go" id="fcLaunch">send</button><p class="fc-hint" id="fcHint"></p>'
@@ -3103,7 +3287,18 @@
 		maskK.moving = false
 		place = 'projects'
 		setCur()
+		setHash('')
 		beginReveal()
+		// a mail app may not open, so the address stays on screen too
+		setTimeout(() => {
+			const s = $('sent')
+			s.classList.add('on')
+			riseIn([...s.children], 0)
+			setTimeout(() => {
+				riseOut([...s.children])
+				setTimeout(() => s.classList.remove('on'), 500)
+			}, 25000)
+		}, D(4800))
 		setTimeout(() => {
 			const l = document.createElement('a')
 			l.href = href
@@ -3221,6 +3416,7 @@
 		mode = 'toAbout'
 		leaveSky()
 		place = 'about'
+		setHash('about')
 		setCur()
 		setNavPlace('about')
 		nameEl.classList.add('dim')
@@ -3247,6 +3443,7 @@
 	function fromAbout(cb) {
 		mode = 'fromAbout'
 		place = 'projects'
+		setHash('')
 		setCur()
 		setNavPlace('projects')
 		aboutEl.classList.add('leaving')
@@ -3277,9 +3474,224 @@
 		)
 	}
 
+	// ---- writing: the camera pulls back until this whole system is one star, Sirius, in its constellation.
+	// The other stars of Canis Major, at their real places, are the posts (newest on the brightest).
+	const FAR_ZOOM = 0.03,
+		FAR_MS = 2200
+	const farK = new Tween(0) // 0 = home, 1 = pulled back; same curve as the zoom
+	var far = {
+		deg: 1,
+		sx: 0.5,
+		sy: 0.5,
+		stars: constellation.map((s, i) => ({
+			...s,
+			hover: 0,
+			at: { x: 0, y: 0 },
+			post: DATA.posts[i] ? { ...DATA.posts[i] } : null
+		}))
+	}
+	const wrEl = $('writing')
+	const wrParts = () => [...wrEl.querySelectorAll('.w-head, .w-link, .w-all')]
+	wrEl.querySelectorAll('.w-link').forEach((a, i) => {
+		const s = far.stars[i]
+		if (!s || !s.post) return
+		s.post.el = a
+		const light = (on) => {
+			s.lit = on
+			a.classList.toggle('lit', on)
+		}
+		s.light = light
+		a.addEventListener('mouseenter', () => light(true))
+		a.addEventListener('mouseleave', () => light(false))
+		a.addEventListener('focus', () => light(true))
+		a.addEventListener('blur', () => light(false))
+	})
+	// the stars can be pointed at too (the list holds the real links, so these stay out of the tab order)
+	const nearestStar = (e) => {
+		let b = null
+		far.stars.forEach((s) => {
+			const d = Math.hypot(e.clientX - s.at.x, e.clientY - s.at.y)
+			if (s.post && d < 26 && (!b || d < b.d)) b = { s, d }
+		})
+		return b && b.s
+	}
+	let farHover = null
+	canvas.addEventListener('pointermove', (e) => {
+		const s = mode === 'writing' ? nearestStar(e) : null
+		if (s === farHover) return
+		if (farHover) farHover.light(false)
+		farHover = s
+		if (s) s.light(true)
+		canvas.style.cursor = s ? 'pointer' : ''
+	})
+	canvas.addEventListener('click', (e) => {
+		const s = mode === 'writing' ? nearestStar(e) : null
+		if (s) leaveTo(s.post.el.href, s.at.x, s.at.y)
+	})
+	;[...wrParts()].forEach(splitWords)
+	function layoutFar() {
+		const narrow = W < 900,
+			xs = constellation.map((s) => s.dx).concat(0),
+			ys = constellation.map((s) => s.dy).concat(0)
+		const x0 = Math.min(...xs),
+			x1 = Math.max(...xs),
+			y0 = Math.min(...ys),
+			y1 = Math.max(...ys)
+		const box = narrow
+			? { x: 0.12 * W, y: 92, w: 0.76 * W, h: 0.34 * H }
+			: { x: 0.5 * W, y: 0.16 * H, w: 0.4 * W, h: 0.7 * H }
+		const px = Math.min(box.w / (x1 - x0), box.h / (y1 - y0)) // screen px per degree of sky
+		far.deg = px / (U * FAR_ZOOM)
+		far.sx = (box.x + box.w / 2 - ((x0 + x1) / 2) * px) / W
+		far.sy = (box.y + box.h / 2 - ((y0 + y1) / 2) * px) / H
+		wrEl.classList.toggle('narrow', narrow)
+	}
+	const farCam = () => ({ fx: 0, fy: 0, zoom: FAR_ZOOM, sx: far.sx, sy: far.sy })
+	function toWriting() {
+		mode = 'toWriting'
+		leaveSky()
+		place = 'writing'
+		setCur()
+		setNavPlace('writing')
+		setHash('writing')
+		nameEl.classList.add('dim')
+		sideEl.classList.add('dim')
+		layoutFar()
+		cam.jump(HOME_CAM)
+		cam.set(farCam(), FAR_MS, CAMERA_EASE)
+		farK.set(1, FAR_MS, CAMERA_EASE)
+		setTimeout(
+			() => {
+				wrEl.inert = false
+				wrEl.classList.add('on')
+				riseBlocks(
+					wrParts()
+						.map((el) => [el])
+						.reduce((g, el, i) => {
+							;(g[Math.floor(i / 2)] ||= []).push(...el)
+							return g
+						}, []),
+					0
+				)
+			},
+			D(FAR_MS * 0.7)
+		)
+		setTimeout(() => {
+			mode = 'writing'
+		}, D(FAR_MS))
+	}
+	function fromWriting(cb) {
+		mode = 'fromWriting'
+		place = 'projects'
+		setCur()
+		setNavPlace('projects')
+		setHash('')
+		if (farHover) {
+			farHover.light(false)
+			farHover = null
+			canvas.style.cursor = ''
+		}
+		wrEl.inert = true
+		const out = riseOut(wrParts())
+		setTimeout(() => wrEl.classList.remove('on'), D(out))
+		setTimeout(
+			() => {
+				cam.set(HOME_CAM, FAR_MS, CAMERA_EASE)
+				farK.set(0, FAR_MS, CAMERA_EASE)
+			},
+			D(out * 0.5)
+		)
+		setTimeout(
+			() => {
+				cam.jump(HOME_CAM)
+				mode = 'sky'
+				nameEl.classList.remove('dim')
+				riseIn(nameParts(), 0)
+				showSide(120)
+				enterSky()
+				if (cb) cb()
+			},
+			D(Math.max(out, out * 0.5 + FAR_MS) + 30)
+		)
+	}
+	function drawFar(S, now) {
+		const a = clamp((farK.v - 0.35) / 0.65)
+		if (a <= 0) return
+		const c = S(0, 0, 0.5),
+			at = { sirius: c }
+		far.stars.forEach((s) => {
+			s.at = at[s.name] = S(s.dx * far.deg, s.dy * far.deg, 0.5)
+			s.hover += ((s.lit ? 1 : 0) - s.hover) * 0.14
+		})
+		ctx.lineWidth = 0.8
+		ctx.strokeStyle = 'rgba(232,232,228,' + (0.34 * a).toFixed(3) + ')'
+		figure.forEach(([p, q]) => {
+			// the lines stop short of the stars
+			const A = at[p],
+				B = at[q],
+				d = Math.hypot(B.x - A.x, B.y - A.y) || 1,
+				g = 13,
+				ux = (B.x - A.x) / d,
+				uy = (B.y - A.y) / d
+			if (d < 2 * g) return
+			ctx.beginPath()
+			ctx.moveTo(A.x + ux * g, A.y + uy * g)
+			ctx.lineTo(B.x - ux * g, B.y - uy * g)
+			ctx.stroke()
+		})
+		far.stars.forEach((s, i) => {
+			const r = (1.4 + (4.7 - s.mag) * 1.05) * (s.post ? 1 : 0.7),
+				tw = RM || whiteMode ? 1 : 0.88 + 0.12 * Math.sin(now / 700 + i * 2.1)
+			glow(s.at.x, s.at.y, r, 0.7 * a * tw, 5)
+			dot(s.at.x, s.at.y, r, (s.post ? 1 : 0.4) * a * tw)
+			if (s.hover > 0.01) ring(s.at.x, s.at.y, r + 6 + 3 * s.hover, 0.7 * s.hover * a, 0.8)
+		})
+		// Sirius itself: the four thin rays of a star too bright for the lens, and its other name
+		const len = 26 * a
+		ctx.strokeStyle = 'rgba(232,232,228,' + (0.6 * a).toFixed(3) + ')'
+		;[
+			[1, 0],
+			[-1, 0],
+			[0, 1],
+			[0, -1]
+		].forEach(([x, y]) => {
+			ctx.beginPath()
+			ctx.moveTo(c.x + x * 11, c.y + y * 11)
+			ctx.lineTo(c.x + x * (11 + len), c.y + y * (11 + len))
+			ctx.stroke()
+		})
+		ctx.font = '500 12px Montserrat, system-ui, sans-serif'
+		ctx.textAlign = 'left'
+		try {
+			ctx.letterSpacing = '0.2em'
+		} catch {
+			/* not available here */
+		}
+		ctx.fillStyle = 'rgba(232,232,228,' + (0.8 * a).toFixed(3) + ')'
+		ctx.fillText('LUBDHAK', c.x + 20, c.y - 16)
+		try {
+			ctx.letterSpacing = '0px'
+		} catch {
+			/* not available here */
+		}
+		// the title of the star under the pointer, when the list is not beside it
+		const h = far.stars.find((s) => s.hover > 0.02 && s === farHover)
+		if (h) {
+			ctx.font = '500 14px Montserrat, system-ui, sans-serif'
+			ctx.textAlign = 'center'
+			const w = ctx.measureText(h.post.title).width,
+				x = Math.max(w / 2 + 16, Math.min(W - w / 2 - 16, h.at.x)),
+				y = h.at.y + 34
+			ctx.fillStyle = 'rgba(0,0,0,' + 0.85 * h.hover + ')'
+			ctx.fillRect(x - w / 2 - 8, y - 16, w + 16, 24)
+			ctx.fillStyle = 'rgba(240,240,236,' + h.hover.toFixed(3) + ')'
+			ctx.fillText(h.post.title, x, y)
+		}
+	}
+
 	// ======================= drawing =======================
 	function glow(x, y, size, a, spread) {
-		if (whiteMode) return // no glows in white mode: inverted, a glow becomes a dark smudge
+		if (flip.v > 0) return // no glows by day: inverted, a glow becomes a dark smudge
 		const r = size * (spread || 4.5)
 		const g = ctx.createRadialGradient(x, y, 0, x, y, r)
 		g.addColorStop(0, 'rgba(255,255,255,' + 0.32 * a + ')')
@@ -3315,6 +3727,9 @@
 
 	function frame(now) {
 		navTick(now)
+		flipTick(now)
+		driftTick(now)
+		routeTick()
 		// on the flight check the sky has slid fully away: freeze it (its last frame stays put) and draw only the rocket
 		if (pan.v >= W - 0.5 && !pan.moving && (mode === 'work' || mode === 'launch')) {
 			if (launching && now - launching.t0 > 7000) finishLaunch()
@@ -3350,6 +3765,9 @@
 		split.update(now)
 		pageDim.update(now)
 		details.update(now)
+		pic.update(now)
+		focusPull.update(now)
+		farK.update(now)
 		pan.update(now)
 		parK.update(now)
 		stageEl.style.transform = pan.v ? 'translateX(' + (-pan.v).toFixed(2) + 'px)' : ''
@@ -3394,29 +3812,29 @@
 		})
 		const dim = 1 - pageDim.v * 0.75
 
-		// ---- the opening: a white bubble grows from the star until the whole screen is white ----
-		const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 4
-		const WHITE_MS = 1000
-		const rw = maxR * easeInOutCubic(clamp(t / WHITE_MS))
-		if (!whiteMode && t >= WHITE_MS) setWhite(true) // the screen is fully white: from now on, white mode
-
 		// ---- text and the telescope rim: lines stay clear of them ----
-		const holes = []
+		const holes = [],
+			near = clamp(1 - farK.v / 0.55) // near: the system itself, fading as it shrinks to a point
 		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
 		try {
 			ctx.letterSpacing = '0.2em'
-		} catch (e) {}
+		} catch {
+			/* not available here */
+		}
 		const projPos = PROJECTS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
 			const label = p.name.toUpperCase()
 			const lw = ctx.measureText(label).width
 			const at = labelAt(p.side, sp, p, lw, zs),
-				lx = Math.max(lw / 2 + 14, Math.min(W - lw / 2 - 14, at[0])),
+				lx = Math.max(lw / 2 + 14 - pan.v, Math.min(W - lw / 2 - 14 - pan.v, at[0])),
 				ly = at[1]
 			// every name is shown at rest (readable grey), and full on hover
 			const la =
-				Math.max(LABEL_REST, p.hover) * easeOutCubic(clamp((t - p.birth) / 700)) * (1 - lens.v)
+				Math.max(W < 700 ? 0 : LABEL_REST, p.hover) *
+				easeOutCubic(clamp((t - p.birth) / 700)) *
+				(1 - lens.v) *
+				near
 			if (la > 0.02) holes.push({ x: lx - lw / 2 - 10, y: ly - 15, w: lw + 20, h: 22, own: p })
 			return { sp, label, lx, ly, la }
 		})
@@ -3457,19 +3875,35 @@
 		const ce = S(0, 0)
 
 		// ---- faint background stars ----
-		if (whiteMode)
-			bgStars.forEach((b) => {
-				const a = easeOutCubic(clamp((t - b.birth) / 1200))
-				if (a <= 0) return
-				const p = S(b.x, b.y, 0.4)
-				if (behindText(p)) return
-				dot(p.x, p.y, b.size, b.alpha * a * dim)
-			})
+		const day = flip.v,
+			zb = zoom >= 1 ? zoom : Math.pow(zoom, 0.12) // pulled back, the far stars barely move
+		const B = (b, d) => {
+			const f = farK.v
+			return f > 0
+				? {
+						x: cam.sx.v * W + b.x * U * zb - mx * 14 * d * par,
+						y: cam.sy.v * H + b.y * U * zb - my * 14 * d * par
+					}
+				: S(b.x, b.y, d)
+		}
+		const drawStars = (list, k) => {
+			if (k > 0.01)
+				list.forEach((b) => {
+					const a = easeOutCubic(clamp((t - b.birth) / 1200))
+					if (a <= 0) return
+					const p = B(b, 0.4)
+					if (p.x < -4 || p.x > W + 4 || p.y < -4 || p.y > H + 4 || behindText(p)) return
+					const tw = b.w && !RM ? 0.7 + 0.3 * Math.sin(now * b.w + b.ph) : 1
+					dot(p.x, p.y, b.size, b.alpha * a * dim * k * tw)
+				})
+		}
+		drawStars(bgStars, day)
+		drawStars(nightStars, 1 - day)
 
 		// ---- the lines: four rings and four orbits, thin, drawing themselves in ----
 		lctx.clearRect(0, 0, W, H)
 		lctx.lineWidth = 0.8
-		lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * dim * lerp(1, 0.12, lens.v) + ')' // faint inside the telescope
+		lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * dim * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
 		orbitLines.forEach((o) => {
 			const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
 			if (prog <= 0) return
@@ -3509,18 +3943,22 @@
 		// ---- the star, its tiny moon (Sirius B), and the planets (the projects) ----
 		const k = (U / POSTER.unit) * zs
 		const se = easeOutCubic(clamp((t - 1200) / 700))
-		dot(ce.x, ce.y, STAR_R * k * (0.4 + 0.6 * se), se * dim)
+		drawFar(S, now)
+		const starR = STAR_R * k * (0.4 + 0.6 * se) + 5.5 * farK.v // pulled back, it is still the brightest star there is
+		if (mode !== 'toAbout' && mode !== 'about' && mode !== 'fromAbout')
+			glow(ce.x, ce.y, starR, se * dim * (1 - lens.v), 5)
+		dot(ce.x, ce.y, starR, se * dim)
 		const me = easeOutCubic(clamp((t - 1700) / 700))
 		if (me > 0) {
 			const mp = S(moon.x, moon.y)
-			dot(mp.x, mp.y, moon.r * k, me * dim)
+			dot(mp.x, mp.y, moon.r * k, me * dim * near)
 		}
 		PROJECTS.forEach((p, i) => {
 			const { sp, label, lx, ly, la } = projPos[i]
 			pbtns[i].style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px)'
 			const e = easeOutCubic(clamp((t - p.birth) / 700))
 			if (e <= 0 || p === focus || behindText(sp, true)) return // a planet is never hidden by a name
-			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * dim)
+			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * dim * near)
 			// on hover: a thin ring; the project's name is always there
 			if (p.hover > 0.01)
 				ring(sp.x, sp.y, (p.size + 6 + 3 * p.hover) * zs, 0.6 * p.hover * dim, 0.8)
@@ -3532,14 +3970,8 @@
 		})
 		try {
 			ctx.letterSpacing = '0px'
-		} catch (e) {}
-
-		// ---- the white bubble (drawn only until the switch to white mode) ----
-		if (!whiteMode) {
-			ctx.fillStyle = '#fff'
-			ctx.beginPath()
-			ctx.arc(cx, cy, rw, 0, Math.PI * 2)
-			ctx.fill()
+		} catch {
+			/* not available here */
 		}
 
 		// ===== the telescope's opening and the hits =====
@@ -3587,6 +4019,7 @@
 				ctx.arc(lx, ly, holeR + 1, 0, Math.PI * 2)
 				ctx.fill()
 			}
+			if (settled || mode === 'toSky') drawShot(lx, ly, r - 1, now)
 			// eyepiece: rings, ticks and a crosshair (the ticks fill in as the telescope opens)
 			const fi = clamp(open / 0.35)
 			const ra = L * fi * fi * (3 - 2 * fi) * (1 - pageDim.v * 0.7) // fades in over the first third
@@ -3622,9 +4055,10 @@
 			const open = settled ? openAmt : 1
 			const base = focus.size * zs * (1 + L * 0.9)
 			const core = base * Math.pow(Math.max(0, open), 0.75) // size follows the bell, never the hits
-			glow(s.x, s.y, core, Math.min(1.25, 0.55 + 0.45 * open + 0.35 * flash), 5) // hits: a small brightness flick
-			dot(s.x, s.y, core, 1)
-			if (det > 0.01) ring(s.x, s.y, core * 2.2, 0.32 * L * open * det, 1)
+			glow(s.x, s.y, core, Math.min(1.25, 0.55 + 0.45 * open + 0.35 * flash) * (1 - pic.v), 5) // hits: a small brightness flick
+			const bare = 1 - pic.v // the planet gives way to the picture of it
+			dot(s.x, s.y, core, bare)
+			if (det > 0.01) ring(s.x, s.y, core * 2.2, 0.32 * L * open * det * bare, 1)
 			const n = focus.sections.length
 			const orbitR = core * 2.2 + 14
 			let flying = false // is any piece still travelling?
@@ -3643,7 +4077,7 @@
 					const ang = (i / n) * Math.PI * 2 + now / 9000
 					const ox = s.x + Math.cos(ang) * orbitR,
 						oy = s.y + Math.sin(ang) * orbitR
-					dot(ox, oy, 1.6, 0.85 * L * det * (flying ? 0 : 1))
+					dot(ox, oy, 1.6, 0.85 * L * det * bare * (flying ? 0 : 1))
 				}
 			}
 
@@ -3717,4 +4151,17 @@
 		requestAnimationFrame(frame)
 	}
 	requestAnimationFrame(frame)
+	// someone coming back in the same visit, or following a link to one place, does not see the gate again
+	let seen = false
+	try {
+		seen = !!sessionStorage.getItem('orbit')
+	} catch {
+		/* not available here */
+	}
+	const deep = location.hash.slice(1)
+	if (deep) wanted = deep
+	if (seen || deep) {
+		quick = true
+		start()
+	} else setTimeout(anyStart, 6000)
 })()

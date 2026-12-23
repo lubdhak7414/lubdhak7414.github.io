@@ -1,10 +1,11 @@
 ---
-import ShellLayout from '@/layouts/ShellLayout.astro'
-import PostRow from '@/components/blog/PostRow.astro'
-import SeriesRow from '@/components/blog/SeriesRow.astro'
-import WorkRow from '@/components/project/WorkRow.astro'
+import { getImage, Image } from 'astro:assets'
+import { render } from 'astro:content'
 
+import avatar from '@/assets/face.png'
+import HeadMeta from '@/components/HeadMeta.astro'
 import {
+	entryHref,
 	getAllPosts,
 	getAllProjects,
 	jsonLdScript,
@@ -14,55 +15,287 @@ import {
 	writingItems
 } from '@/utils'
 import { siteConfig } from '@/site-config'
+import '@/styles/orbit.css'
 
-// Already in homepage order (homePageIdx, then newest); don't re-sort.
-const projects = await getAllProjects()
-const posts = writingItems(sortByPublishDate(await getAllPosts()))
-const latest = posts.slice(0, 4)
+/* The orbit home page: the whole site as one sky (see ORBIT.md). Everything a visitor can read
+here comes from the content collections and the site config; the engine only moves it. Without
+JavaScript the same HTML reads as a plain page with working links. */
+const { email, github, linkedin } = siteConfig.socials
 
-const homeDescription = `${siteConfig.author}: ${siteConfig.bio}`
+const projects = await Promise.all(
+	(await getAllProjects()).map(async (entry) => {
+		const { data } = entry
+		const { remarkPluginFrontmatter } = await render(entry)
+		const picture = data.shot ?? data.coverImage
+		const shot =
+			picture && (await getImage({ src: picture.src, width: 1400, format: 'webp', quality: 82 }))
+		// The takeaways are inline HTML; here they are set as plain text.
+		const takeaways = ((remarkPluginFrontmatter.takeaways ?? []) as string[]).map((html) =>
+			html
+				.replace(/<[^>]+>/g, '')
+				.replace(/&lt;/g, '<')
+				.replace(/&gt;/g, '>')
+				.replace(/&quot;/g, '"')
+				.replace(/&amp;/g, '&')
+		)
+		const { status, license, client, stack = [] } = data.facts
+		return {
+			id: entry.id,
+			href: entryHref(entry),
+			name: data.name ?? data.title,
+			line: data.glance.does ?? data.description,
+			glance: [data.glance.did, takeaways[0] ?? (status && `${status}.`)].filter(Boolean),
+			stack,
+			links: data.links.map(({ label, url }) => ({ label, url })),
+			shot: {
+				src: shot?.src ?? '',
+				alt: picture?.alt ?? '',
+				width: shot?.attributes.width ?? 1400,
+				height: shot?.attributes.height ?? 875
+			},
+			sections: [
+				{ h: 'what it is', p: data.description, shot: true },
+				data.glance.did && { h: 'my part', p: data.glance.did },
+				takeaways.length > 0 && { h: 'worth knowing', list: takeaways },
+				stack.length > 0 && { h: 'built with', p: stack.join(' · '), spectrum: true },
+				status && {
+					h: 'where it stands',
+					list: [status, client && `Client: ${client}`, license && `License: ${license}`].filter(
+						Boolean
+					)
+				}
+			].filter(Boolean)
+		}
+	})
+)
+const posts = writingItems(sortByPublishDate(await getAllPosts())).map((item) =>
+	item.kind === 'series'
+		? { title: item.series.title, href: `/series/${item.series.slug}/` }
+		: { title: item.entry.data.title, href: entryHref(item.entry) }
+)
+const data = JSON.stringify({ email, projects, posts }).replace(/</g, '\\u003c')
+const description = `${siteConfig.author}: ${siteConfig.bio}`
 ---
 
-<ShellLayout meta={{ title: 'Full stack developer', description: homeDescription }} page='home'>
-	<Fragment slot='head'>
+<html lang={siteConfig.lang}>
+	<head>
+		<HeadMeta title={siteConfig.role} description={description} />
+		<link
+			rel='preload'
+			href='/fonts/montserrat-latin-500-normal.woff2'
+			as='font'
+			type='font/woff2'
+			crossorigin
+		/>
 		<script type='application/ld+json' set:html={jsonLdScript(personSchema)} is:inline />
 		<script type='application/ld+json' set:html={jsonLdScript(websiteSchema)} is:inline />
-	</Fragment>
+		<script is:inline>
+			document.documentElement.classList.add('js')
+		</script>
+	</head>
+	<body>
+		<!--email_off-->
+		<canvas id='sky' aria-hidden='true'></canvas>
+		<div class='hit' id='hit' aria-hidden='true'></div>
+		<button class='start' id='start' type='button'>expand the universe</button>
 
-	{
-		projects.length > 0 && (
-			<section id='work' aria-labelledby='work-h'>
-				<div class='sec'>
-					<h2 id='work-h'>Projects</h2>
-					<span class='sec-note'>{`${projects.length} projects`}</span>
+		<h1 class='name' id='name'>
+			<span class='nm' id='nm'>lubdhak</span>
+			<span class='what' id='what'>{siteConfig.author}, {siteConfig.role.toLowerCase()}</span>
+		</h1>
+		<aside class='side' id='side' aria-label='projects and links'>
+			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
+			<ul class='s-list' id='sList' aria-label='projects'>
+				{
+					projects.map((p) => (
+						<li>
+							<a class='s-proj' href={p.href} data-id={p.id} set:text={p.name} />
+						</li>
+					))
+				}
+			</ul>
+			<p class='s-time' data-unit><span id='sTime'></span> in dhaka</p>
+			<p class='s-sub'>lubdhak is bengali for sirius:</p>
+			<p class='s-sub s-star' id='sStar'></p>
+			<p class='s-links'>
+				<a class='s-link' data-unit href={`mailto:${email}`}>email</a>
+				<a class='s-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
+					>github</a
+				>
+				<a class='s-link' data-unit href={linkedin} target='_blank' rel='noopener noreferrer'
+					>linkedin</a
+				>
+			</p>
+		</aside>
+		<div id='pbtns'></div>
+
+		<nav class='nav' id='nav' aria-label='pages'>
+			<div class='nav-head'>
+				<span class='nav-crumb' id='navCrumb'>
+					<button class='nav-home' id='navHome' type='button' aria-label='lubdhak, back to the sky'
+						><svg class='mark' viewBox='-6 -6 12 12' aria-hidden='true'
+							><circle r='2.6' fill='currentColor'></circle><circle
+								r='5.2'
+								fill='none'
+								stroke='currentColor'
+								stroke-width='1'
+								opacity='.55'></circle></svg
+						>lubdhak</button
+					>
+					<span class='nav-sep' id='navSep' aria-hidden='true'><span></span></span>
+					<button
+						class='nav-toggle'
+						id='navToggle'
+						type='button'
+						aria-expanded='false'
+						aria-controls='navList'
+						><span class='nav-slot' id='navSlot'
+							><span class='nav-word' id='navWord'>projects</span></span
+						><svg class='nav-caret' id='navCaret' viewBox='0 0 8 5' aria-hidden='true'
+							><path d='M0 0h8L4 5z'></path></svg
+						></button
+					>
+				</span>
+			</div>
+			<div class='nav-links'>
+				<div class='nav-row' id='navRow'>
+					<ul class='nav-list' id='navList'>
+						{
+							[
+								['projects', 'projects'],
+								['writing', 'writing'],
+								['work', 'work with me'],
+								['about', 'about']
+							].map(([go, label], i) => (
+								<li>
+									<button class='nav-it' type='button' data-go={go}>
+										<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
+									</button>
+								</li>
+							))
+						}
+					</ul>
+					<div class='nav-marker' aria-hidden='true'></div>
+					<ul class='nav-ink' aria-hidden='true' inert>
+						{
+							['projects', 'writing', 'work with me', 'about'].map((label, i) => (
+								<li>
+									<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
+								</li>
+							))
+						}
+					</ul>
 				</div>
-				<ul class='prows'>
-					{projects.map((project) => (
-						<WorkRow project={project} />
-					))}
-				</ul>
-			</section>
-		)
-	}
-	{
-		latest.length > 0 && (
-			<section id='writing' aria-labelledby='writing-h'>
-				<div class='sec'>
-					<h2 id='writing-h'>Writing</h2>
-					<a class='sec-note' href='/blog/'>
-						All {posts.length} posts →
-					</a>
+			</div>
+		</nav>
+
+		<div class='stage' id='stage'>
+			<section class='work' id='work' aria-label='work with me'>
+				<canvas id='rk' aria-hidden='true'></canvas>
+				<p class='fc-kick' id='fcKick'>flight check</p>
+				<ol class='fc-list' id='fcList' aria-label='flight checks'></ol>
+				<div class='fc-stage' id='fcStage' aria-live='polite'></div>
+				<div class='fc-count' id='fcCount' aria-live='polite'>
+					<p class='fc-num' id='fcNum'></p>
 				</div>
-				<ul class='rows'>
-					{latest.map((item) =>
-						item.kind === 'series' ? (
-							<SeriesRow series={item.series} />
-						) : (
-							<PostRow entry={item.entry} />
-						)
-					)}
-				</ul>
 			</section>
-		)
-	}
-</ShellLayout>
+		</div>
+
+		<section class='writing' id='writing' aria-label='writing' inert>
+			<h2 class='w-head'>pick a star</h2>
+			<ul class='w-list'>
+				{
+					posts.map((post) => (
+						<li>
+							<a class='w-link' data-fly href={post.href} set:text={post.title} />
+						</li>
+					))
+				}
+			</ul>
+			<p class='w-foot'>
+				<a class='w-all' data-unit data-fly href='/blog/'>all writing, by date</a>
+			</p>
+		</section>
+
+		<section class='about' id='about' aria-label='about lubdhak'>
+			<div class='ab-col ab-left' id='abLeft'>
+				<div class='ab-shape' id='abShapeL'></div>
+				<p class='ab-k'>i build</p>
+				<p class='ab-build'>web applications · WordPress sites</p>
+				<p class='ab-build'>Linux desktop tools</p>
+				<p class='ab-k'>mostly with</p>
+				<p class='ab-build'>Python · FastAPI · PHP · MySQL</p>
+				<p class='ab-build'>JavaScript · React · Astro · QML</p>
+			</div>
+			<div class='ab-col ab-right' id='abRight'>
+				<div class='ab-shape' id='abShapeR'></div>
+				<p class='ab-avline'>
+					<span class='ab-avatar' data-unit
+						><Image
+							class='keep'
+							src={avatar}
+							alt=''
+							width={168}
+							height={168}
+							loading='eager'
+						/></span
+					>
+				</p>
+				<p class='ab-name'>{siteConfig.author}</p>
+				<p class='ab-role'>{siteConfig.role} · Dhaka</p>
+				<p class='ab-bio'>
+					I work on web apps at Metaora, a software company in Atlanta, and since 2019 I’ve built
+					and fixed WordPress sites for small businesses.
+				</p>
+				<p class='ab-bio'>Outside work I write small open-source tools for the Linux desktop.</p>
+				<p class='ab-bio'>
+					Lubdhak is the Bengali name for Sirius, the brightest star in the night sky. You are
+					inside it.
+				</p>
+				<p class='ab-k'>education</p>
+				<p class='ab-edu'>BSc in Computer Science and Engineering, BRAC University</p>
+				<p class='ab-links'>
+					<a class='ab-link' data-unit data-fly href='/about/'>experience and skills</a>
+					<a class='ab-link' data-unit href={`mailto:${email}`}>email</a>
+					<a class='ab-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
+						>github</a
+					>
+					<a class='ab-link' data-unit href={linkedin} target='_blank' rel='noopener noreferrer'
+						>linkedin</a
+					>
+				</p>
+			</div>
+		</section>
+
+		<section class='glance' id='glance' aria-live='polite'>
+			<h2 class='g-name' id='gName'></h2>
+			<p class='g-line' id='gLine'></p>
+			<ul class='g-list' id='gList'></ul>
+			<p class='g-meta' id='gMeta'></p>
+			<div class='g-actions'>
+				<button class='btn solid' id='seeMore' type='button'>see more</button>
+				<button class='btn line' id='closeLens' type='button'>back to the sky</button>
+			</div>
+		</section>
+
+		<div class='page' id='page' role='dialog' aria-modal='true' aria-labelledby='pTitle'></div>
+
+		<div class='sent' id='sent' role='status'>
+			<p>your mail app should be open with the note ready to send.</p>
+			<p>if it is not: {email}</p>
+		</div>
+
+		<div class='corner'>
+			<button class='replay' id='skyBtn' type='button'></button>
+			<button class='replay' id='replay' type='button'>replay</button>
+			<a class='replay on' id='plain' href='/plain/'>plain version</a>
+		</div>
+		<div class='day' id='day' aria-hidden='true'></div>
+		<div class='veil' id='veil' aria-hidden='true'></div>
+		<!--/email_off-->
+		<script type='application/json' id='orbit-data' set:html={data} is:inline />
+		<script>
+			import '@/scripts/orbit/engine.js'
+		</script>
+	</body>
+</html>

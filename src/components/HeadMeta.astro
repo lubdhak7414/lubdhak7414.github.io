@@ -1,0 +1,112 @@
+---
+// The document's metadata alone, with no stylesheet, so a page with its own look (the orbit
+// home) can use it without app.css. Every other page goes through BaseHead.
+import type { SiteMeta } from '@/types'
+import { siteConfig } from '@/site-config'
+import { getCrawlerSafeOgImage } from '@/utils'
+import socialCard from '@/assets/social-card.png'
+
+type Props = SiteMeta
+
+const {
+	description,
+	ogImage,
+	ogImageWidth,
+	ogImageHeight,
+	publishDate,
+	modifiedDate,
+	noIndex,
+	tags = [],
+	title
+} = Astro.props
+
+const titleSeparator = '•'
+const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+
+// The default card is emitted crawler-safe (PNG, not WebP); see getCrawlerSafeOgImage.
+const defaultCard = ogImage ? null : await getCrawlerSafeOgImage(socialCard, 'png')
+const socialImageURL = defaultCard
+	? new URL(defaultCard.src, Astro.site).href
+	: new URL(ogImage!, Astro.site).href
+const ogWidth = defaultCard ? defaultCard.width : ogImageWidth
+const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
+---
+
+<meta charset='utf-8' />
+<meta content='width=device-width, initial-scale=1.0, shrink-to-fit=no' name='viewport' />
+<title>{siteTitle}</title>
+
+<link rel='apple-touch-icon' sizes='180x180' href='/favicon/apple-touch-icon.png' />
+<link rel='icon' type='image/png' sizes='32x32' href='/favicon/favicon-32x32.png' />
+<link rel='icon' type='image/png' sizes='16x16' href='/favicon/favicon-16x16.png' />
+<link rel='manifest' href='/favicon/site.webmanifest' />
+
+{/* Robots */}
+{
+	noIndex ? (
+		<meta content='noindex, nofollow' name='robots' />
+	) : (
+		<meta content='max-snippet:-1, max-image-preview:large, max-video-preview:-1' name='robots' />
+	)
+}
+
+{/* Canonical URL */}
+{!noIndex && <link rel='canonical' href={canonicalURL} />}
+
+{/* Primary Meta Tags */}
+<meta content={siteTitle} name='title' />
+<meta content={description} name='description' />
+<meta content={siteConfig.author} name='author' />
+
+{/* Theme Colour */}
+<meta content='#FFFFFF' name='theme-color' />
+<meta content='light' name='color-scheme' />
+
+{/* Open Graph / Facebook */}
+<meta content={publishDate ? 'article' : 'website'} property='og:type' />
+<meta content={title} property='og:title' />
+<meta content={description} property='og:description' />
+<meta content={canonicalURL} property='og:url' />
+<meta content={siteConfig.title} property='og:site_name' />
+<meta content={siteConfig.ogLocale} property='og:locale' />
+<meta content={socialImageURL} property='og:image' />
+{ogWidth && <meta content={String(ogWidth)} property='og:image:width' />}
+{ogHeight && <meta content={String(ogHeight)} property='og:image:height' />}
+{
+	publishDate && (
+		<>
+			<meta content={siteConfig.author} property='article:author' />
+			<meta content={publishDate} property='article:published_time' />
+			{modifiedDate && <meta content={modifiedDate} property='article:modified_time' />}
+			{tags.map((tag) => (
+				<meta content={tag} property='article:tag' />
+			))}
+		</>
+	)
+}
+
+{/* Twitter */}
+<meta content='summary_large_image' name='twitter:card' />
+<meta content={canonicalURL} name='twitter:url' />
+<meta content={title} name='twitter:title' />
+<meta content={description} name='twitter:description' />
+<meta content={socialImageURL} name='twitter:image' />
+
+{/* Sitemap */}
+<link href='/sitemap-index.xml' rel='sitemap' />
+
+{
+	/* AI/agent discovery: /llms.txt covers this; a separate schemamap.xml was removed
+     because it duplicated sitemap-index.xml with no structural difference. If richer
+     per-post metadata (title, tags, reading time) is ever needed for AI crawlers,
+     a JSON entity map would be the right form, not another <urlset> clone. */
+}
+{/* rel='llms-txt' is non-standard (emerging llms.txt spec); browsers ignore unknown rel values */}
+<link href='/llms.txt' rel='llms-txt' />
+
+{/* RSS auto-discovery */}
+<link href='/rss.xml' rel='alternate' title={siteConfig.title} type='application/rss+xml' />
+
+<meta content='4b4b588afe303c5582bde3939866b70a' name='ocs-site-verification' />
+{/* For opendesktop.org */}
