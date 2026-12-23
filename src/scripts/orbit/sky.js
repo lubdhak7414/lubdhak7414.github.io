@@ -1,7 +1,6 @@
-/* eslint-disable no-undef, @typescript-eslint/ban-ts-comment */
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
-// Where the real sky is over Dhaka right now: the sun (day or night) and Sirius, the star called
-// Lubdhak in Bengali. Low-precision formulas (good to well under a degree), no network.
+// Where Sirius stands over Dhaka right now (good to well under a degree, no network), and its constellation.
 
 const LAT = 23.8103
 const LON = 90.4125
@@ -22,40 +21,7 @@ function altAz(ra, dec, ms) {
 	return { alt, az: ((az % 360) + 360) % 360 }
 }
 
-export function sunAltitude(ms = Date.now()) {
-	const d = daysSinceJ2000(ms)
-	const g = 357.528 + 0.9856003 * d
-	const lon = 280.46 + 0.9856474 * d + 1.915 * sin(g) + 0.02 * sin(2 * g)
-	const tilt = 23.439
-	const ra = Math.atan2(cos(tilt) * sin(lon), cos(lon)) / RAD
-	const dec = Math.asin(sin(tilt) * sin(lon)) / RAD
-	return altAz(ra, dec, ms).alt
-}
-
 export const sirius = (ms = Date.now()) => altAz(SIRIUS.ra, SIRIUS.dec, ms)
-
-/** The next time Sirius comes over the Dhaka horizon, to the minute. */
-export function siriusRise(from = Date.now()) {
-	const step = 60000
-	for (let t = from, was = sirius(from).alt; t < from + 25 * 3600000; t += step) {
-		const now = sirius(t + step).alt
-		if (was < 0 && now >= 0) return t + step
-		was = now
-	}
-	return null
-}
-
-const POINTS = [
-	'north',
-	'northeast',
-	'east',
-	'southeast',
-	'south',
-	'southwest',
-	'west',
-	'northwest'
-]
-export const compass = (az) => POINTS[Math.round(az / 45) % 8]
 
 // The figure of Canis Major around Sirius: right ascension and declination in degrees, magnitude.
 // Brightest first, so the newest writing sits on the brightest stars.

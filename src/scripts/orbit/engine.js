@@ -1,7 +1,7 @@
 /* eslint-disable no-undef, @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 // The orbit home page: every animation is computed live here, no library, no video.
-// Started from the "expand the universe" handoff (branch orbit/4-nav-springy); see ORBIT.md.
+// Started from the "expand the universe" handoff (branch orbit/4-nav-springy).
 import { sirius, constellation, figure } from './sky.js'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
@@ -227,14 +227,13 @@ import { sirius, constellation, figure } from './sky.js'
 	const moon = { x: P2U(30.4 * 0.62), y: P2U(30.4 * 0.785), r: 1.8 } // Sirius B: the tiny dot on the first ring
 	// the whole composition (orbits + title) is centred on screen, not the star
 	const COMP = { cx: P2U(250 - POSTER.sx), cy: P2U(367 - POSTER.sy), w: P2U(470), h: P2U(650) }
-	const TITLE = { barY: P2U(612 - POSTER.sy), barW: P2U(141), textY: P2U(626 - POSTER.sy) }
+	const TITLE = { barY: P2U(612 - POSTER.sy) }
 	PROJECTS.forEach((p, i) => {
 		p.birth = 2300 + i * 110
 		p.hover = 0
 	})
-	// planet names at rest: the readable grey (.62) with a mouse, a step brighter on touch, where there is no hover (docs/12, 3 and 8)
+	// planet names at rest: the readable grey (.62) with a mouse, a step brighter on touch, where there is no hover
 	const LABEL_REST = window.matchMedia && window.matchMedia('(hover: none)').matches ? 0.78 : 0.62
-	// a few very faint stars scattered across the whole sheet (minimal; dark on white)
 	// ---- the rays of Sirius: one star, every place shows it at another size ----
 	// 2048 directions, thinned out by halves as the star gets smaller, so at any size the lines stay fine
 	// and never clot: an asterisk in the poster, a burst at the opening, the fringe of a sun on the about page.
@@ -284,6 +283,7 @@ import { sirius, constellation, figure } from './sky.js'
 			ctx.stroke()
 		}
 	}
+	// a few very faint stars scattered across the whole sheet (minimal; dark on white)
 	const bgStars = []
 	for (let i = 0; i < 44; i++)
 		bgStars.push({
@@ -310,8 +310,7 @@ import { sirius, constellation, figure } from './sky.js'
 		document.documentElement.classList.toggle('white', on)
 	}
 	// The page is white: a white bubble grows out of the star and turns everything under it (canvas, text,
-	// buttons) into its negative (.day in orbit.css). ?sky=night leaves it black.
-	const night = new URLSearchParams(location.search).get('sky') === 'night'
+	// buttons) into its negative (.day in orbit.css).
 	let homeX = 0,
 		homeY = 0
 
@@ -363,7 +362,7 @@ import { sirius, constellation, figure } from './sky.js'
 		lctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 		nameEl.style.top = homeY + TITLE.barY * U + 'px'
 		nameEl.style.setProperty('--u', U.toFixed(2))
-		// the side block: left of the orbits, its top a little above theirs (mirrors ke1ev's)
+		// the side block: left of the orbits, its top a little above theirs
 		const diagLeft = homeX + P2U(22 - POSTER.sx) * U,
 			diagTop = homeY + P2U(45 - POSTER.sy) * U
 		const sideLeft = diagLeft - (short ? 40 : 72) - (short ? 240 : 280)
@@ -383,8 +382,6 @@ import { sirius, constellation, figure } from './sky.js'
 		placeLabels()
 		startBtn.style.top = hit.style.top = homeY + 'px'
 		startBtn.style.left = hit.style.left = homeX + 'px'
-		canvas.width = Math.round(W * dpr)
-		canvas.height = Math.round(H * dpr)
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 		if (W >= 860) {
 			layout.R = Math.min(W * 0.2, H * 0.34)
@@ -678,7 +675,8 @@ import { sirius, constellation, figure } from './sky.js'
 	})
 
 	// ======================= state =======================
-	let mode = 'intro' // intro | reveal | sky | toLens | lens | splitting | page | merging | toSky
+	let mode = 'intro' // intro | reveal | sky | toLens | lens | splitting | page | merging | toSky,
+	// and to/from and at each place: work, about, writing; launch
 	let t0 = 0,
 		focus = null,
 		targets = []
@@ -730,7 +728,7 @@ import { sirius, constellation, figure } from './sky.js'
 		t0 = performance.now() - (RM ? 9000 : 0)
 		startBtn.classList.add('gone')
 		hit.classList.add('gone')
-		if (!night) flip.set(1, 1000, easeInOutCubic)
+		flip.set(1, 1000, easeInOutCubic)
 		try {
 			sessionStorage.setItem('orbit', '1')
 		} catch {
@@ -803,8 +801,6 @@ import { sirius, constellation, figure } from './sky.js'
 		riseIn([startBtn], 150)
 		startBtn.focus()
 	}
-
-	let typingToken = 0
 
 	// ---- text rise ----
 	// Split an element's text into words: <span class="rw"><span class="ri">word</span></span>
@@ -1067,6 +1063,7 @@ import { sirius, constellation, figure } from './sky.js'
 		setTimeout(
 			() => {
 				writeGlance(p)
+				glanceEl.inert = false
 				glanceEl.classList.add('on')
 				riseIn(glanceParts(), 0)
 			},
@@ -1082,11 +1079,11 @@ import { sirius, constellation, figure } from './sky.js'
 	}
 	function closeLens() {
 		if (mode !== 'lens') return
-		typingToken++
 		mode = 'toSky'
 		setHash('')
 		pic.set(0, 260, easeOutCubic)
 		const outMs = riseOut(glanceParts())
+		glanceEl.inert = true
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		cam.set(anchoredHome(focus), CAMERA_MS, CAMERA_EASE)
 		lens.set(0, CAMERA_MS, CAMERA_EASE)
@@ -1220,7 +1217,6 @@ import { sirius, constellation, figure } from './sky.js'
 	})
 	function seeMore() {
 		if (mode !== 'lens') return
-		typingToken++
 		buildPage(focus)
 		// lay the page out invisibly, then find where each section's star will sit
 		pageEl.scrollTop = 0
@@ -1237,6 +1233,7 @@ import { sirius, constellation, figure } from './sky.js'
 		// (each launch kicks the telescope smaller), and the page fades in while they are still flying.
 		// 1) the panel's lines sink away quickly, and the telescope's details go with them
 		const outMs = riseOut(glanceParts())
+		glanceEl.inert = true
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		details.set(0, 180, easeOutCubic)
 		pic.set(0, 180, easeOutCubic)
@@ -1293,6 +1290,7 @@ import { sirius, constellation, figure } from './sky.js'
 			setTimeout(() => details.set(1, D(end - settleAt), easeInOutCubic), D(settleAt))
 			setTimeout(
 				() => {
+					glanceEl.inert = false
 					glanceEl.classList.add('on')
 					riseIn(glanceParts(), 0)
 				},
@@ -1436,6 +1434,7 @@ import { sirius, constellation, figure } from './sky.js'
 	// ======================= the menu, work and about =======================
 	const workEl = $('work'),
 		aboutEl = $('about')
+	aboutEl.inert = glanceEl.inert = true // hidden places are out of the tab order
 	stageEl.prepend(nameEl, sideEl) // the name and the side block slide with the sky
 	const WORK_EASE = bezier(0.85, 0, 0.15, 1),
 		WORK_MS = 1600 // heavy ease-in-out
@@ -1450,23 +1449,22 @@ import { sirius, constellation, figure } from './sky.js'
 	const ABOUT_MS = 2000
 	let place = 'projects'
 
-	const workParts = () => []
 	const aboutRight = () => [
 		...$('abRight').querySelectorAll(
-			'.ab-avatar, .ab-name, .ab-role, .ab-pill, .ab-lead, .ab-bio, .ab-k, .ab-edu, .ab-link'
+			'.ab-avatar, .ab-name, .ab-role, .ab-bio, .ab-k, .ab-edu, .ab-link'
 		)
 	]
-	const aboutLeft = () => [...$('abLeft').querySelectorAll('.ab-k, .ab-icons, .ab-build, .ab-dots')]
+	const aboutLeft = () => [...$('abLeft').querySelectorAll('.ab-k, .ab-build')]
 	// split the hidden pages' text now, so nothing shows before it rises
-	;[...workParts(), ...aboutRight(), ...aboutLeft()].forEach((el) => {
+	;[...aboutRight(), ...aboutLeft()].forEach((el) => {
 		if (!el.hasAttribute('data-unit')) splitWords(el)
 		else wrapUnit(el)
 	})
 
-	// ---- the menu: a floating island, after ke1ev.dev's (timings and sources in docs/14) ----
+	// ---- the menu: a floating island ----
 	// Every moving part (size, radius, press, each word, the marker's two edges, its pop, the place word)
 	// is a "motion". By default each one moves on ONE no-bounce curve (NAV_EASE over NAV_MS) and all of a
-	// move's parts start together. With --nav-spring: 1 on .nav they use ke1ev's springs and stagger instead.
+	// move's parts start together. With --nav-spring: 1 on .nav they use springs and a stagger instead.
 	const navToggle = $('navToggle'),
 		navHome = $('navHome'),
 		navCrumb = $('navCrumb'),
@@ -1481,8 +1479,8 @@ import { sirius, constellation, figure } from './sky.js'
 	const NAV_MS = 650,
 		NAV_EASE = bezier(0.2, 0.9, 0.1, 1),
 		NAV_PRESS_MS = 100
-	// ke1ev's spring presets (stiffness, damping ratio; mass 1)
-	const NAV_KE1EV = {
+	// the spring presets (stiffness, damping ratio; mass 1)
+	const NAV_PRESETS = {
 		wide: [380, 0.58],
 		tall: [380, 0.72],
 		tuck: [520, 0.8],
@@ -1500,8 +1498,8 @@ import { sirius, constellation, figure } from './sky.js'
 	}
 	// the spring gain: --nav-spring-gain on .nav, or ?spring=N in the page's address (read once; invalid values are ignored).
 	// Each spring's overshoot (its first peak past the target) is multiplied by the gain, capped at 60%, and the damping
-	// ratio that gives that overshoot is solved for. Stiffness is unchanged, so the timing stays ke1ev's. Springs with no
-	// overshoot (damping 1) stay as they are. 1 = ke1ev's exact numbers.
+	// ratio that gives that overshoot is solved for. Stiffness is unchanged, so the timing stays the same. Springs with no
+	// overshoot (damping 1) stay as they are. 1 = the presets as they are.
 	const NAV_GAIN = (() => {
 		let g = parseFloat(getComputedStyle(navEl).getPropertyValue('--nav-spring-gain'))
 		try {
@@ -1521,7 +1519,7 @@ import { sirius, constellation, figure } from './sky.js'
 		return [k, L / Math.sqrt(Math.PI * Math.PI + L * L)]
 	}
 	const NAV_SPRINGS = Object.fromEntries(
-		Object.entries(NAV_KE1EV).map(([name, s]) => [name, navGain(s)])
+		Object.entries(NAV_PRESETS).map(([name, s]) => [name, navGain(s)])
 	)
 	const navActive = new Set()
 	function motion(v) {
@@ -1588,7 +1586,7 @@ import { sirius, constellation, figure } from './sky.js'
 			for (const m of navActive) {
 				let done
 				if (m.spring) {
-					// the same integrator as ke1ev: semi-implicit Euler in 1/240 s steps
+					// semi-implicit Euler in 1/240 s steps
 					const c = 2 * m.z * Math.sqrt(m.k),
 						n = Math.max(1, Math.ceil(dt * 240)),
 						h = dt / n
@@ -1632,8 +1630,8 @@ import { sirius, constellation, figure } from './sky.js'
 				: navIsOpen
 					? 'rotate(180deg)'
 					: ''
-		// the marker (ke1ev's geometry): it grows in with its pop and is kept inside the island's rounded edge.
-		// ke1ev lets its height overshoot by up to 12%; that limit is part of the overshoot, so it scales with the gain
+		// the marker: it grows in with its pop and is kept inside the island's rounded edge.
+		// its height may overshoot by up to 12%; that limit is part of the overshoot, so it scales with the gain
 		const e = Math.max(0, nm.pop.v),
 			n = e > 1 ? e : clamp((e - 0.2) / 0.8),
 			k = Math.max(n, 0.9)
@@ -1969,7 +1967,7 @@ import { sirius, constellation, figure } from './sky.js'
 		}
 	})
 
-	// press: the island gives a little (ke1ev's .96) and lets go; never more than 100 ms to respond
+	// press: the island gives a little (.96) and lets go; never more than 100 ms to respond
 	const navPress = () => nm.s.set(0.96, 'press'),
 		navRelease = () => nm.s.set(1, 'release')
 	;[navHome, navToggle].forEach((b) => {
@@ -2140,7 +2138,6 @@ import { sirius, constellation, figure } from './sky.js'
 	// Five questions = five checks. Each check flies the camera to a part of the rocket
 	// (zoom + spin + tilt on the one shared curve), sweeps a scan ring over it and calls it "go".
 	// The last button launches: countdown, ignition, lift-off, white, and the star system is born again.
-	const LUBDHAK_MAIL = DATA.email
 	const rkCanvas = $('rk'),
 		rk = rkCanvas.getContext('2d')
 	let rkW = 1,
@@ -2931,15 +2928,13 @@ import { sirius, constellation, figure } from './sky.js'
 		fcKick = $('fcKick'),
 		fcCount = $('fcCount')
 	const FC_STEPS = ['what for', 'the details', 'when', 'your note', 'you']
-	const FC_NAME = '',
-		FC_MAIL = ''
 	const fc = {
 		cur: 0,
 		reached: 0,
 		ans: [null, null, null, null, null],
 		label: [null, null, null, null, null],
-		name: FC_NAME,
-		email: FC_MAIL,
+		name: '',
+		email: '',
 		busy: false,
 		entered: false
 	}
@@ -3255,7 +3250,7 @@ import { sirius, constellation, figure } from './sky.js'
 			]
 		return (
 			'mailto:' +
-			LUBDHAK_MAIL +
+			DATA.email +
 			'?subject=' +
 			encodeURIComponent('flight check · ' + (a[0] || 'hello')) +
 			'&body=' +
@@ -3279,8 +3274,8 @@ import { sirius, constellation, figure } from './sky.js'
 			cur: 0,
 			reached: 0,
 			ans: [null, null, null, null, null],
-			name: FC_NAME,
-			email: FC_MAIL,
+			name: '',
+			email: '',
 			busy: false,
 			entered: false
 		})
@@ -3430,6 +3425,7 @@ import { sirius, constellation, figure } from './sky.js'
 		parK.set(0, ABOUT_MS * 0.3, easeOutCubic)
 		setTimeout(
 			() => {
+				aboutEl.inert = false
 				aboutEl.classList.add('on')
 				riseIn(aboutRight(), 0)
 				riseIn(aboutLeft(), 260)
@@ -3445,6 +3441,7 @@ import { sirius, constellation, figure } from './sky.js'
 	function fromAbout(cb) {
 		mode = 'fromAbout'
 		headFor(cb)
+		aboutEl.inert = true
 		aboutEl.classList.add('leaving')
 		const out = riseOut([...aboutRight(), ...aboutLeft()]) + 380 // the about sink is longer and softer (see .about.leaving)
 		setTimeout(() => {
@@ -3513,6 +3510,7 @@ import { sirius, constellation, figure } from './sky.js'
 		farSwap = $('wIn').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' })
 		farSwap.onfinish = () => {
 			write()
+			farSwap.cancel() // or its last frame (invisible) would hold for good
 			farSwap = $('wIn').animate(
 				[
 					{ opacity: 0, transform: 'translateY(8px)' },
@@ -3674,17 +3672,6 @@ import { sirius, constellation, figure } from './sky.js'
 		ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
 		ctx.stroke()
 	}
-	function growingCircle(x, y, r, prog, a, w, dashed, mid) {
-		if (prog <= 0) return
-		ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'
-		ctx.lineWidth = w || 1
-		ctx.setLineDash(dashed ? [1.4, 5] : [])
-		ctx.beginPath()
-		ctx.arc(x, y, r, mid - prog * Math.PI, mid + prog * Math.PI)
-		ctx.stroke()
-		ctx.setLineDash([])
-	}
-
 	function frame(now) {
 		navTick(now)
 		flipTick(now)
@@ -3776,13 +3763,18 @@ import { sirius, constellation, figure } from './sky.js'
 		const holes = [],
 			near = clamp(1 - farK.v / 0.55) // near: the system itself, fading as it shrinks to a point
 		labelFont()
+		// names stay on screen at home; once the camera goes in, they leave with their planets
+		const slack = 2 * U * Math.max(0, zoom - 1)
 		const projPos = PROJECTS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
 			const label = p.name.toUpperCase()
 			const lw = ctx.measureText(label).width
 			const at = labelAt(p.side, sp, p, lw, zs),
-				lx = Math.max(lw / 2 + 14 - pan.v, Math.min(W - lw / 2 - 14 - pan.v, at[0])),
+				lx = Math.max(
+					lw / 2 + 14 - pan.v - slack,
+					Math.min(W - lw / 2 - 14 - pan.v + slack, at[0])
+				),
 				ly = at[1]
 			// every name is shown at rest (readable grey), and full on hover
 			const la =
@@ -3855,45 +3847,49 @@ import { sirius, constellation, figure } from './sky.js'
 		drawStars(bgStars, day)
 		drawStars(nightStars, 1 - day)
 
-		// ---- the lines: four rings and four orbits, thin, drawing themselves in ----
-		lctx.clearRect(0, 0, W, H)
-		lctx.lineWidth = 0.8
-		lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * dim * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
-		orbitLines.forEach((o) => {
-			const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
-			if (prog <= 0) return
-			const c = S(o.x, o.y)
-			const mid = -Math.PI / 2
-			lctx.beginPath()
-			lctx.ellipse(
-				c.x,
-				c.y,
-				o.rx * U * ex * zoom,
-				o.ry * U * ex * zoom,
-				(o.rot * Math.PI) / 180,
-				mid - prog * Math.PI,
-				mid + prog * Math.PI
-			)
-			lctx.stroke()
-		})
-		lctx.save()
-		lctx.globalCompositeOperation = 'destination-out'
-		lctx.fillStyle = '#000'
-		holes.forEach((h) => {
-			lctx.beginPath()
-			if (h.w) lctx.rect(h.x, h.y, h.w, h.h)
-			else lctx.arc(h.x, h.y, h.r, 0, Math.PI * 2)
-			lctx.fill()
-		})
-		if (rim) {
-			lctx.strokeStyle = '#000'
-			lctx.lineWidth = 34
-			lctx.beginPath()
-			lctx.arc(rim.x, rim.y, rim.r + 9, 0, Math.PI * 2)
-			lctx.stroke()
+		// inside the star every orbit is far off screen, and from the constellation it has shrunk away: draw none of it
+		const system = near > 0 && !(0.1 * U * zoom > 2 * Math.hypot(W, H) && !focus)
+		// ---- the lines: three rings and four orbits, thin, drawing themselves in ----
+		if (system) {
+			lctx.clearRect(0, 0, W, H)
+			lctx.lineWidth = 0.8
+			lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * dim * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
+			orbitLines.forEach((o) => {
+				const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
+				if (prog <= 0) return
+				const c = S(o.x, o.y)
+				const mid = -Math.PI / 2
+				lctx.beginPath()
+				lctx.ellipse(
+					c.x,
+					c.y,
+					o.rx * U * ex * zoom,
+					o.ry * U * ex * zoom,
+					(o.rot * Math.PI) / 180,
+					mid - prog * Math.PI,
+					mid + prog * Math.PI
+				)
+				lctx.stroke()
+			})
+			lctx.save()
+			lctx.globalCompositeOperation = 'destination-out'
+			lctx.fillStyle = '#000'
+			holes.forEach((h) => {
+				lctx.beginPath()
+				if (h.w) lctx.rect(h.x, h.y, h.w, h.h)
+				else lctx.arc(h.x, h.y, h.r, 0, Math.PI * 2)
+				lctx.fill()
+			})
+			if (rim) {
+				lctx.strokeStyle = '#000'
+				lctx.lineWidth = 34
+				lctx.beginPath()
+				lctx.arc(rim.x, rim.y, rim.r + 9, 0, Math.PI * 2)
+				lctx.stroke()
+			}
+			lctx.restore()
+			ctx.drawImage(lc, 0, 0, W, H)
 		}
-		lctx.restore()
-		ctx.drawImage(lc, 0, 0, W, H)
 
 		// ---- the star, its tiny moon (Sirius B), and the planets (the projects) ----
 		const k = (U / POSTER.unit) * zs
@@ -3915,20 +3911,17 @@ import { sirius, constellation, figure } from './sky.js'
 			0.85 * dim * lerp(1, 0.12, lens.v),
 			now
 		)
-		if (mode !== 'toAbout' && mode !== 'about' && mode !== 'fromAbout')
-			glow(ce.x, ce.y, starR, sa * dim * (1 - lens.v), 5)
+		glow(ce.x, ce.y, starR, sa * dim * (1 - lens.v), 5)
 		dot(ce.x, ce.y, starR, sa * dim)
-		starBtn.style.transform = 'translate(' + ce.x.toFixed(1) + 'px,' + ce.y.toFixed(1) + 'px)'
 		const me = easeOutCubic(clamp((t - 1700) / 700))
-		if (me > 0) {
+		if (me > 0 && system) {
 			const mp = S(moon.x, moon.y)
 			dot(mp.x, mp.y, moon.r * k, me * dim * near)
 		}
 		PROJECTS.forEach((p, i) => {
 			const { sp, label, lx, ly, la } = projPos[i]
-			pbtns[i].style.transform = 'translate(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px)'
 			const e = easeOutCubic(clamp((t - p.birth) / 700))
-			if (e <= 0 || p === focus || behindText(sp, true)) return // a planet is never hidden by a name
+			if (!system || e <= 0 || p === focus || behindText(sp, true)) return // a planet is never hidden by a name
 			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * dim * near)
 			// on hover: a thin ring; the project's name is always there
 			if (p.hover > 0.01)
@@ -3939,6 +3932,11 @@ import { sirius, constellation, figure } from './sky.js'
 				ctx.fillText(label, lx, ly)
 			}
 		})
+		// the real buttons follow, all at once: a style write between text draws makes the browser recompute styles
+		const place2d = (b, q) =>
+			(b.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)')
+		place2d(starBtn, ce)
+		projPos.forEach(({ sp }, i) => place2d(pbtns[i], sp))
 		try {
 			ctx.letterSpacing = '0px'
 		} catch {

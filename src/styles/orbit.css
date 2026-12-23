@@ -1,4 +1,4 @@
-/* The orbit home page only (src/pages/index.astro); every other page uses app.css. See ORBIT.md. */
+/* The orbit home page only (src/pages/index.astro); every other page uses app.css. */
 @font-face {
 	font-family: Montserrat;
 	font-style: normal;
@@ -82,7 +82,6 @@ canvas {
 	width: 100%;
 	height: 100%;
 	display: block;
-	transition: filter 120ms linear;
 	will-change: filter;
 }
 button {
@@ -162,7 +161,7 @@ button {
 	opacity: 1;
 	transition-duration: 1ms;
 }
-/* what he does, in grey under the name (like ke1ev's "web design" under its name); the words are the owner's (docs/13) */
+/* what he does, in grey under the name */
 .what {
 	display: block;
 	margin-top: 10px;
@@ -237,7 +236,7 @@ button {
 	z-index: 4;
 }
 
-/* the side block (mirrors ke1ev's right-hand block: same rhythm, flipped to the left) */
+/* the side block, left of the orbits */
 .side {
 	position: fixed;
 	width: 280px;
@@ -353,13 +352,12 @@ html.js .s-list {
 	color: rgba(233, 233, 233, 0.62);
 }
 
-/* ---- the menu: a floating island (after ke1ev.dev's). Closed: the star mark, "lubdhak / place", a caret.
+/* ---- the menu: a floating island. Closed: the star mark, "saf1 / place", a caret.
      Open: a second row of places with a marker behind the current one. Its size, the marker and the words are
-     driven from site.js every frame (--iw --ih --ir --is, --mx --my --mw --mh --mi, --p0..2); see docs/14. */
+     driven from engine.js every frame (--iw --ih --ir --is, --mx --my --mw --mh --mi, --p0..3). */
 .nav {
-	--nav-spring: 1; /* 1 = ke1ev's springs (with overshoot) for the nav only; 0 = one no-bounce curve (docs/02 rule 8) */
-	/* how far the springs overshoot: 1 = ke1ev's exact numbers, higher = more (0 to 5). A starting point for the
-       designer to tune; index.html?spring=3 overrides it for a quick trial (docs/15) */
+	--nav-spring: 1; /* 1 = springs with overshoot, for the menu only; 0 = one no-bounce curve */
+	/* how far the springs overshoot: 1 = as tuned, higher = more (0 to 5); ?spring=3 in the address tries a value */
 	--nav-spring-gain: 2.5;
 	position: fixed;
 	top: 16px;
@@ -443,7 +441,7 @@ html.js .s-list {
 	height: 12px;
 	flex: none;
 }
-/* the separator, a drawn slanted bar (ke1ev's proportions: .494em x 1.3em box, bar 1.43 x 12px leaning 19deg).
+/* the separator, a drawn slanted bar (.494em x 1.3em box, bar 1.43 x 12px leaning 19deg).
      On the first arrival it starts as a dot, stands up into a bar, then leans into the slash (see navSepIntro) */
 .nav-sep {
 	position: relative;
@@ -503,7 +501,7 @@ html.js .s-list {
 	margin-left: -10px !important;
 	padding-left: 10px !important;
 }
-/* as ke1ev: the left half of the closed island is the home button and the right half the toggle, out to its edges */
+/* the left half of the closed island is the home button and the right half the toggle, out to its edges */
 .nav-home,
 .nav-toggle {
 	position: relative;
@@ -625,7 +623,7 @@ html.js .s-list {
 	opacity: clamp(0, calc((var(--p, 0) - 0.3) / 0.7), 1);
 	transform: translateY(calc((1 - var(--p, 0)) * -6px)) scale(calc(0.9 + 0.1 * var(--p, 0)));
 }
-/* Windows high contrast: keep the island's edge and the marker visible (as ke1ev) */
+/* Windows high contrast: keep the island's edge and the marker visible */
 @media (forced-colors: active) {
 	.nav {
 		outline: 1px solid CanvasText;
@@ -965,9 +963,7 @@ textarea.fc-in {
 	overflow: hidden;
 	pointer-events: none;
 }
-.ab-col a,
-.ab-col button,
-.ab-col .ab-pill {
+.ab-col a {
 	pointer-events: auto;
 }
 .ab-shape {
@@ -1023,19 +1019,6 @@ textarea.fc-in {
 	opacity: 0.62;
 	margin-bottom: 18px !important;
 }
-.ab-pill {
-	display: inline-block;
-	font-size: 12px;
-	font-weight: 500;
-	padding: 5px 12px;
-	border: 1px solid rgba(20, 20, 20, 0.28);
-	border-radius: 999px;
-	margin-bottom: 22px;
-}
-.ab-lead {
-	font-size: 15px;
-	margin-bottom: 12px !important;
-}
 .ab-bio {
 	font-size: 15px;
 	line-height: 1.7;
@@ -1074,6 +1057,9 @@ textarea.fc-in {
 	transition-duration: 100ms;
 }
 /* narrow screens: no curve; one scrolling column inside the star */
+.about.narrow.on {
+	pointer-events: auto; /* it scrolls */
+}
 .about.narrow {
 	overflow-y: auto;
 	display: flex;
@@ -1583,40 +1569,18 @@ a.btn {
 /* ===== text rise (from the reference animation) =====
      Each word slides up out of an invisible slot under its line, with a strong ease-out
      (fast start, long soft landing), a quick fade-in and a blur that sharpens as it settles.
-     The slot is feathered at the bottom, so words dissolve up instead of hitting a hard crop line. */
+     The slot is a plain clip, not a gradient mask: hundreds of masked words made the page drop frames. */
 .rw {
 	display: inline-block;
 	padding: 0.2em 0.12em 0.55em;
 	margin: -0.2em -0.12em -0.55em; /* room for blur; layout unchanged */
-	-webkit-mask-image: linear-gradient(
-		to bottom,
-		#000 calc(100% - 0.5em),
-		rgba(0, 0, 0, 0.55) calc(100% - 0.3em),
-		transparent 100%
-	);
-	mask-image: linear-gradient(
-		to bottom,
-		#000 calc(100% - 0.5em),
-		rgba(0, 0, 0, 0.55) calc(100% - 0.3em),
-		transparent 100%
-	);
+	clip-path: inset(0 0 0.3em 0);
 }
 .rw.unit {
 	/* a whole button rises as one piece */
 	padding: 10px 10px 26px;
 	margin: -10px -10px -26px;
-	-webkit-mask-image: linear-gradient(
-		to bottom,
-		#000 calc(100% - 20px),
-		rgba(0, 0, 0, 0.55) calc(100% - 12px),
-		transparent 100%
-	);
-	mask-image: linear-gradient(
-		to bottom,
-		#000 calc(100% - 20px),
-		rgba(0, 0, 0, 0.55) calc(100% - 12px),
-		transparent 100%
-	);
+	clip-path: inset(0 0 12px 0);
 }
 .ri {
 	display: inline-block;

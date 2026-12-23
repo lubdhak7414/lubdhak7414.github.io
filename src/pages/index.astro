@@ -19,7 +19,7 @@ import { siteConfig } from '@/site-config'
 import { githubActivity } from '@/utils/githubActivity'
 import '@/styles/orbit.css'
 
-/* The orbit home page: the whole site as one sky (see ORBIT.md). Everything a visitor can read
+/* The orbit home page: the whole site as one sky. Everything a visitor can read
 here comes from the content collections and the site config; the engine only moves it. Without
 JavaScript the same HTML reads as a plain page with working links. */
 const { email, github, linkedin } = siteConfig.socials
@@ -148,7 +148,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		</h1>
 		<aside class='side' id='side' aria-label='activity and links'>
 			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
-			<ul class='s-list' id='sList' aria-label='projects'>
+			<ul class='s-list' aria-label='projects'>
 				{
 					projects.map((p) => (
 						<li>
@@ -220,10 +220,11 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 						type='button'
 						aria-expanded='false'
 						aria-controls='navList'
-						><span class='nav-slot' id='navSlot'
-							><span class='nav-word' id='navWord'>projects</span></span
-						><svg class='nav-caret' id='navCaret' viewBox='0 0 8 5' aria-hidden='true'
-							><path d='M0 0h8L4 5z'></path></svg
+						><span class='nav-slot' id='navSlot'><span class='nav-word'>projects</span></span><svg
+							class='nav-caret'
+							id='navCaret'
+							viewBox='0 0 8 5'
+							aria-hidden='true'><path d='M0 0h8L4 5z'></path></svg
 						></button
 					>
 				</span>
@@ -317,7 +318,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 			</div>
 			<div class='ab-col ab-right' id='abRight'>
 				<div class='ab-shape' id='abShapeR'></div>
-				<p class='ab-avline'>
+				<p>
 					<span class='ab-avatar' data-unit
 						><Image
 							class='keep'
@@ -342,7 +343,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 				</p>
 				<p class='ab-k'>education</p>
 				<p class='ab-edu'>BSc in Computer Science and Engineering, BRAC University</p>
-				<p class='ab-links'>
+				<p>
 					<a class='ab-link' data-unit data-fly href='/about/'>experience and skills</a>
 					<a class='ab-link' data-unit href={`mailto:${email}`}>email</a>
 					<a class='ab-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
