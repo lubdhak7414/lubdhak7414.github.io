@@ -3,7 +3,6 @@
 // The orbit home page: every animation is computed live here, no library, no video.
 // Started from the "expand the universe" handoff (branch orbit/4-nav-springy); see ORBIT.md.
 import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from './sky.js'
-
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -956,6 +955,9 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		ctx.imageSmoothingQuality = 'high'
 		const f = focusPull.v,
 			mid = clamp((1 - f) * 2)
+		ctx.globalAlpha = pic.v
+		ctx.fillStyle = '#000' // nothing of the sky shows through the picture
+		ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
 		ctx.globalAlpha = pic.v * 0.35
 		ctx.drawImage(layers[2], x - (iw * kb) / 2, y - (ih * kb) / 2, iw * kb, ih * kb)
 		ctx.globalAlpha = pic.v * clamp(f * 3)
