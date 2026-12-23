@@ -287,23 +287,54 @@ import { createIsland } from '../island.js'
 		H = window.innerHeight
 		// the composition takes ~60% of the height (or 72% of the width), leaving plenty of empty space
 		short = H < 480 && W > H // a phone on its side: the list stays beside the orbits
-		const narrow = W < 980 && !short
+		// the list sits beside the orbits on a wide window, and under them on a tall one
+		const beside = short || (W >= 700 && W > H),
+			sideW = short ? 240 : 280,
+			sideGap = short ? 40 : 72
+		sideEl.classList.toggle('stacked', !beside)
+		$('sArrow').textContent = beside ? '→' : '↑' // point at the orbits
 		U = Math.min(
-			((short ? 0.61 : narrow ? (W >= 700 ? 0.5 : H < 720 ? 0.48 : 0.56) : 0.6) * H) / COMP.h,
-			((W < 700 ? 0.88 : 0.72) * W) / COMP.w
+			((short ? 0.61 : beside ? 0.6 : W >= 700 ? 0.5 : H < 720 ? 0.48 : 0.56) * H) / COMP.h,
+			(beside ? Math.min(0.72 * W, W - sideW - sideGap - 48) : (W < 700 ? 0.88 : 0.72) * W) / COMP.w
 		)
-		homeX = W / 2 - COMP.cx * U
-		homeY = H / 2 - COMP.cy * U
-		if (short) homeY = 62 - P2U(17 - POSTER.sy) * U
-		if (narrow) homeY = Math.min(homeY, 84 - P2U(17 - POSTER.sy) * U) // the top of the orbits, just under the menu      // where the star sits at rest
+		const orbitsLeft = P2U(22 - POSTER.sx),
+			orbitsTop = P2U(17 - POSTER.sy)
+		for (let pass = 0; pass < 3; pass++) {
+			homeX = W / 2 - COMP.cx * U
+			homeY = H / 2 - COMP.cy * U
+			if (short) homeY = 62 - orbitsTop * U
+			if (!beside) homeY = Math.min(homeY, 84 - orbitsTop * U) // the top of the orbits, just under the menu
+			// not enough room on the left for the list: the orbits and the name move over
+			const shift = beside ? Math.max(0, 24 + sideW + sideGap - (homeX + orbitsLeft * U)) : 0
+			homeX += shift
+			const barY = homeY + TITLE.barY * U
+			nameEl.style.left = W / 2 + shift + 'px'
+			nameEl.style.top = barY + 'px'
+			nameEl.style.setProperty('--u', U.toFixed(2))
+			if (beside) {
+				Object.assign(sideEl.style, {
+					left: homeX + orbitsLeft * U - sideGap - sideW + 'px',
+					top: (short ? 68 : homeY + P2U(45 - POSTER.sy) * U - 14) + 'px'
+				})
+				break
+			}
+			const top = barY + nameEl.offsetHeight + 24
+			Object.assign(sideEl.style, { left: '50%', top: top + 'px' })
+			// nothing scrolls here, so the orbits give way until the whole list fits
+			const over = top + sideEl.offsetHeight + 10 - H
+			if (over <= 0) break
+			U = Math.max(U * 0.6, U - over / (TITLE.barY - orbitsTop))
+		}
 		HOME_CAM.sx = homeX / W
 		HOME_CAM.sy = homeY / H
 		if (mode === 'intro' || mode === 'reveal' || mode === 'sky' || mode === 'work')
 			cam.jump(HOME_CAM)
-		if (mode === 'work') {
-			pan.v = pan.from = pan.to = W
-			pan.moving = false
-		}
+		// slid over to the flight check, or on the way there or back: the slide is as long as the new window is wide
+		if (pan.moving) {
+			if (pan.to) pan.to = W
+			else pan.from = W
+		} else if (pan.v) still(pan, W)
+		slideStage() // at rest on the flight check the drawing loop leaves the slide alone
 		if (aboutCircle && mode === 'about') {
 			layoutAbout()
 			cam.jump(aboutCam())
@@ -318,52 +349,29 @@ import { createIsland } from '../island.js'
 		lc.width = canvas.width = Math.round(W * dpr)
 		lc.height = canvas.height = Math.round(H * dpr)
 		lctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-		nameEl.style.top = homeY + TITLE.barY * U + 'px'
-		nameEl.style.setProperty('--u', U.toFixed(2))
-		// the side block: left of the orbits, its top a little above theirs
-		const diagLeft = homeX + P2U(22 - POSTER.sx) * U,
-			diagTop = homeY + P2U(45 - POSTER.sy) * U
-		const sideLeft = diagLeft - (short ? 40 : 72) - (short ? 240 : 280)
-		sideEl.classList.toggle('stacked', narrow || sideLeft < 24)
-		$('sArrow').textContent = narrow || sideLeft < 24 ? '↑' : '→' // point at the orbits
-		if (narrow || sideLeft < 24) {
-			Object.assign(sideEl.style, {
-				left: '50%',
-				top: homeY + TITLE.barY * U + nameEl.offsetHeight + 24 + 'px'
-			})
-		} else {
-			Object.assign(sideEl.style, {
-				left: sideLeft + 'px',
-				top: (short ? 58 : diagTop - 14) + 'px'
-			})
-		}
 		placeLabels()
 		startBtn.style.top = hit.style.top = homeY + 'px'
 		startBtn.style.left = hit.style.left = homeX + 'px'
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-		if (W >= 860) {
-			layout.R = Math.min(W * 0.2, H * 0.34)
-			layout.lx = Math.max(layout.R + 60, W * 0.5 - 220)
-			layout.ly = H * 0.5
-			const left = layout.lx + layout.R + 64
+		// the text beside the telescope, or under it on a tall window; it scrolls where it cannot fit
+		const glanceAt = (left, top, width) =>
 			Object.assign(glanceEl.style, {
 				left: left + 'px',
-				top: '50%',
-				right: 'auto',
-				marginTop: '-190px',
-				width: Math.min(400, W - left - 32) + 'px'
+				top: top + 'px',
+				width: width + 'px',
+				maxHeight: H - top - 16 + 'px'
 			})
+		if (W >= 860 || short) {
+			layout.R = Math.min(W * 0.2, H * (short ? 0.32 : 0.34))
+			layout.lx = short ? layout.R + 44 : Math.max(layout.R + 60, W * 0.5 - 220)
+			layout.ly = H * 0.5 + (short ? 22 : 0)
+			const left = layout.lx + layout.R + (short ? 44 : 64)
+			glanceAt(left, Math.max(76, H / 2 - 190), Math.min(400, W - left - (short ? 20 : 32)))
 		} else {
-			layout.R = Math.min(W * 0.32, H * 0.2)
+			layout.R = Math.min(W * 0.32, H * (H < 720 ? 0.16 : 0.2))
 			layout.lx = W / 2
-			layout.ly = layout.R + 70
-			Object.assign(glanceEl.style, {
-				left: '20px',
-				right: '20px',
-				top: layout.ly + layout.R + 64 + 'px',
-				marginTop: '0',
-				width: 'auto'
-			})
+			layout.ly = layout.R + 86
+			glanceAt(20, layout.ly + layout.R + (H < 720 ? 40 : 60), W - 40)
 		}
 		if (focus) cam.set(lensCam(focus), 1)
 	}
@@ -540,6 +548,9 @@ import { createIsland } from '../island.js'
 	const navEl = $('nav'),
 		stageEl = $('stage')
 	const pan = new Tween(0) // how far (px) the sky and the stage have slid left (work)
+	const slideStage = () => {
+		stageEl.style.transform = pan.v ? 'translateX(' + (-pan.v).toFixed(2) + 'px)' : ''
+	}
 	const parK = new Tween(1) // mouse parallax, switched off inside the star so its edge stays still
 	let aboutCircle = null // the star's edge on the about page
 	let dive = null // set while diving into / out of the star
@@ -590,11 +601,17 @@ import { createIsland } from '../island.js'
 	})
 	function routeTick() {
 		if (wanted === null || mode === 'intro' || navMoving()) return
+		const p = PROJECTS.find((q) => q.id === wanted)
+		if (wanted && !p && !PLACES[wanted]) {
+			// no such place: stay here, and put the right address back
+			history.replaceState(null, '', '#' + placeHash())
+			wanted = null
+			return
+		}
 		if (wanted === placeHash()) {
 			wanted = null
 			return
 		}
-		const p = PROJECTS.find((q) => q.id === wanted)
 		if (!p) go(PLACES[wanted] || 'projects')
 		else if (mode === 'sky') openLens(p)
 		else cutTo('projects', p)
@@ -985,6 +1002,7 @@ import { createIsland } from '../island.js'
 	const clamp1 = (v) => Math.max(-1, Math.min(1, v))
 
 	function writeGlance(p) {
+		glanceEl.scrollTop = 0
 		$('gName').textContent = p.name
 		$('gLine').textContent = p.line
 		const list = $('gList')
@@ -1220,6 +1238,7 @@ import { createIsland } from '../island.js'
 			// same dots, following the page as it scrolls (two renderers never draw the same dot)
 			mode = 'page'
 			fx = null
+			liveTick()
 			const first = pageEl.querySelector('[data-act="back"]')
 			if (first) first.focus({ preventScroll: true })
 		}, D(end))
@@ -1384,7 +1403,10 @@ import { createIsland } from '../island.js'
 		}
 		if (mode === 'page') closePage(false)
 		else if (mode === 'lens') closeLens()
-		else if (mode === 'work' || mode === 'about' || mode === 'writing') go('projects')
+		else if (mode === 'work' || mode === 'about' || mode === 'writing') {
+			byKey = true
+			go('projects')
+		}
 	})
 
 	// ======================= the menu, work and about =======================
@@ -1469,8 +1491,28 @@ import { createIsland } from '../island.js'
 		setCur()
 		island.setPlace(island.words[to])
 	}
+	// home's own links and buttons can be reached only at home
+	const homeOnly = [sideEl, $('pbtns'), replayBtn]
+	let homeLive = null
+	function liveTick() {
+		const on = mode === 'sky'
+		if (on !== homeLive) homeOnly.forEach((el) => (el.inert = !on))
+		homeLive = on
+		const open = mode === 'page'
+		if (pageEl.inert === open) pageEl.inert = !open
+	}
+	// each place has its own name in the tab and in the browser's history
+	const homeTitle = document.title,
+		TITLES = { writing: 'Writing', work: 'Work with me', about: 'About' }
+	function titleTick() {
+		const name = mode === 'cut' ? null : focus ? focus.name : TITLES[place],
+			title = name ? name + homeTitle.slice(homeTitle.indexOf(' • ')) : homeTitle
+		if (mode !== 'cut' && document.title !== title) document.title = title
+	}
+	let byKey = false // left a place with Escape: the keyboard needs somewhere to stand at home
 	function homeAgain() {
 		mode = 'sky'
+		liveTick()
 		if (nameEl.classList.contains('dim')) {
 			nameEl.classList.remove('dim')
 			riseIn(nameParts(), 0)
@@ -1479,6 +1521,8 @@ import { createIsland } from '../island.js'
 		pbtns.forEach((b) => b.classList.add('on'))
 		if (!replayBtn.classList.contains('on')) riseIn(cornerBtns, 0)
 		corner(true)
+		if (byKey) starBtn.focus({ preventScroll: true })
+		byKey = false
 	}
 	function dimHome() {
 		nameEl.classList.add('dim')
@@ -1537,6 +1581,7 @@ import { createIsland } from '../island.js'
 		still(farK, to === 'writing' ? 1 : 0)
 		still(parK, to === 'about' ? 0 : 1)
 		still(pan, to === 'work' ? W : 0)
+		slideStage()
 		still(lens, p ? 1 : 0)
 		still(details, 1)
 		;[split, pageDim, pic, focusPull].forEach((tw) => still(tw, 0))
@@ -1559,6 +1604,7 @@ import { createIsland } from '../island.js'
 				if (to !== 'projects') dimHome()
 				setScene(to)
 				still(pan, W)
+				slideStage()
 				pan.set(0, WORK_MS, WORK_EASE)
 			} else {
 				direct = from !== 'projects' && to !== 'projects'
@@ -1568,7 +1614,11 @@ import { createIsland } from '../island.js'
 			setTimeout(
 				() => {
 					mode = to
-					if (to === 'work') return
+					if (to === 'work') {
+						still(pan, W)
+						slideStage()
+						return
+					}
 					setScene(to)
 					if (to === 'projects') homeAgain()
 				},
@@ -1608,11 +1658,12 @@ import { createIsland } from '../island.js'
 		focus = old // still on screen while it fades
 		pageEl.classList.add('cut')
 		pageEl.classList.remove('on')
+		glanceEl.classList.add('cut')
 		canvas.style.opacity = stageEl.style.opacity = 0
 		setTimeout(
 			() => {
 				pageEl.classList.remove('cut')
-				glanceEl.classList.remove('on')
+				glanceEl.classList.remove('on', 'cut')
 				appear(to, p)
 			},
 			D(CUT_MS + 40)
@@ -1658,10 +1709,12 @@ import { createIsland } from '../island.js'
 		island.placeNow(p ? p.name : island.words[to])
 		setScene(to, p)
 		// hidden at once, not faded out: nothing may show before the place itself
-		canvas.style.transition = 'none'
-		canvas.style.opacity = 0
-		void canvas.offsetWidth
-		canvas.style.transition = ''
+		;[canvas, stageEl].forEach((el) => {
+			el.style.transition = 'none'
+			el.style.opacity = 0
+			void el.offsetWidth
+			el.style.transition = ''
+		})
 		// the text splits into lines when it rises, so its fonts come first (but never hold the page up for long)
 		Promise.race([
 			document.fonts ? document.fonts.ready : null,
@@ -1692,7 +1745,8 @@ import { createIsland } from '../island.js'
 	}
 	rkResize()
 	window.addEventListener('resize', rkResize)
-	const rkNarrow = () => rkW < 900
+	const rkNarrow = () => rkW < 900 && !(rkH < 480 && rkW > rkH) // on its side, a phone has the wide layout
+	let rkFloor = 0 // on a phone the rocket ends just above the question
 	const rkBase = () =>
 		(rkNarrow() ? Math.min(0.4 * rkH, 0.8 * rkW) : Math.min(0.68 * rkH, 0.42 * rkW)) / 4.9 // px per rocket unit
 	const easeInCubic = (t) => t * t * t
@@ -2432,22 +2486,24 @@ import { createIsland } from '../island.js'
 		// the form side stays clear: the rocket fades out under the text
 		if (maskK.v > 0.001) {
 			rk.globalCompositeOperation = 'destination-out'
+			const floor = Math.min(0.55 * rkH, fcStage.offsetTop - 14)
+			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * 0.12 : floor
 			const g = rkNarrow()
-				? rk.createLinearGradient(0, rkH * 0.55, 0, rkH * 0.46)
+				? rk.createLinearGradient(0, rkFloor, 0, rkFloor - 0.09 * rkH)
 				: rk.createLinearGradient(rkW * 0.45, 0, rkW * 0.56, 0)
 			g.addColorStop(0, 'rgba(0,0,0,' + maskK.v + ')')
 			g.addColorStop(1, 'rgba(0,0,0,0)')
 			rk.fillStyle = g
-			if (rkNarrow()) rk.fillRect(0, rkH * 0.46, rkW, rkH * 0.54)
+			if (rkNarrow()) rk.fillRect(0, rkFloor - 0.09 * rkH, rkW, rkH)
 			else rk.fillRect(0, 0, rkW * 0.56, rkH)
 			if (rkNarrow()) {
 				// and under the menu and the kicker at the top
-				const g2 = rk.createLinearGradient(0, 0, 0, 120)
+				const g2 = rk.createLinearGradient(0, 0, 0, 136)
 				g2.addColorStop(0, 'rgba(0,0,0,' + maskK.v + ')')
-				g2.addColorStop(0.7, 'rgba(0,0,0,' + 0.85 * maskK.v + ')')
+				g2.addColorStop(0.77, 'rgba(0,0,0,' + maskK.v + ')')
 				g2.addColorStop(1, 'rgba(0,0,0,0)')
 				rk.fillStyle = g2
-				rk.fillRect(0, 0, rkW, 120)
+				rk.fillRect(0, 0, rkW, 136)
 			}
 			rk.globalCompositeOperation = 'source-over'
 		}
@@ -2673,6 +2729,7 @@ import { createIsland } from '../island.js'
 		fcStage.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'))
 		if (el) el.classList.add('sel')
 		setTimeout(() => {
+			if (mode !== 'work') return // left for another place in the meantime
 			startScan(i)
 			updateRows()
 			const out = riseOut(stageParts())
@@ -3118,6 +3175,8 @@ import { createIsland } from '../island.js'
 		flipTick(now)
 		driftTick(now)
 		routeTick()
+		liveTick()
+		titleTick()
 		// on the flight check the sky has slid fully away: freeze it (its last frame stays put) and draw only the rocket
 		if (pan.v >= W - 0.5 && !pan.moving && (mode === 'work' || mode === 'launch')) {
 			if (launching && now - launching.t0 > 7000) finishLaunch()
@@ -3158,7 +3217,7 @@ import { createIsland } from '../island.js'
 		farK.update(now)
 		pan.update(now)
 		parK.update(now)
-		stageEl.style.transform = pan.v ? 'translateX(' + (-pan.v).toFixed(2) + 'px)' : ''
+		slideStage()
 		if (pan.v > 0.5 || launching) rkFrame(now)
 		else rkIdle()
 		const det = details.v
@@ -3568,6 +3627,8 @@ import { createIsland } from '../island.js'
 	} catch {
 		/* not available here */
 	}
+	linesOf([...nameParts(), ...sideParts()])
+	resize() // measured with the text in its final pieces
 	const deep = location.hash.slice(1),
 		deepProject = PROJECTS.find((p) => p.id === deep)
 	if (deepProject) arrive('projects', deepProject)

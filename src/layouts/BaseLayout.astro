@@ -78,13 +78,20 @@ const {
 						island.setCur(to)
 						island.setPlace(island.words[to])
 						document.documentElement.classList.add('leaving')
+						// the load was stopped or never came: this page and its name come back
+						clearTimeout(stay)
+						stay = setTimeout(stayed, 6000)
 					}
 				})
-				addEventListener('pageshow', (e) => {
-					if (!e.persisted) return
+				let stay: ReturnType<typeof setTimeout> | undefined
+				const stayed = () => {
+					clearTimeout(stay)
 					document.documentElement.classList.remove('leaving')
 					island.setCur(here.place)
 					island.placeNow(here.word)
+				}
+				addEventListener('pageshow', (e) => {
+					if (e.persisted) stayed()
 				})
 				document.addEventListener('astro:before-swap', (e) => {
 					const to = e.newDocument.getElementById('nav')

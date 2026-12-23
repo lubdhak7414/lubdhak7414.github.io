@@ -141,7 +141,7 @@ button {
 	transform: translate(-50%, 0);
 	margin: 0;
 	font-weight: 300;
-	font-size: max(12px, calc(var(--u, 200) * 0.1px));
+	font-size: max(15px, calc(var(--u, 200) * 0.1px));
 	letter-spacing: 0.01em;
 	color: #dcdcd8;
 	text-align: center;
@@ -1054,7 +1054,12 @@ textarea.fc-in {
 .glance {
 	position: fixed;
 	width: 380px;
-	max-width: calc(100vw - 40px);
+	max-width: calc(100vw - 32px);
+	/* room for the focus rings, which scrolling would cut off */
+	padding: 4px;
+	margin: -4px;
+	overflow: hidden auto;
+	scrollbar-width: none;
 	opacity: 0;
 	transform: translateY(10px);
 	pointer-events: none;
@@ -1067,6 +1072,10 @@ textarea.fc-in {
 	transform: none;
 	pointer-events: auto;
 	transition: opacity 120ms ease;
+}
+.glance.cut {
+	opacity: 0;
+	transition: opacity 220ms ease;
 }
 .g-name {
 	margin: 0 0 8px;
@@ -1115,9 +1124,18 @@ textarea.fc-in {
 	min-height: 1.6em;
 }
 .g-actions {
+	/* always in reach, however long the text is */
+	position: sticky;
+	bottom: -4px;
+	padding: 8px 4px 4px;
+	margin: -8px -4px 0;
+	background: #000;
 	display: flex;
 	gap: 10px;
 	flex-wrap: wrap;
+}
+.g-actions {
+	contain: paint; /* the room under the rising buttons is not something to scroll to */
 }
 .btn {
 	min-height: 44px;
@@ -1490,6 +1508,36 @@ html:not(.js) .ab-link {
 	}
 	.what {
 		margin-top: 4px;
+	}
+	.g-name {
+		font-size: 22px;
+	}
+	.g-line,
+	.g-list {
+		margin-bottom: 12px;
+	}
+	/* the flight check: the question on the left, the rocket on the right */
+	.fc-kick {
+		display: none;
+	}
+	.fc-stage {
+		left: 24px;
+		right: auto;
+		top: 72px;
+		bottom: auto;
+		width: 50vw;
+	}
+	.fc-card {
+		height: 104px;
+	}
+	.fc-card svg {
+		height: 44px;
+	}
+	.fc-more {
+		left: auto;
+		right: 24px;
+		top: 28px;
+		bottom: auto;
 	}
 }
 @media (max-width: 699px) {
