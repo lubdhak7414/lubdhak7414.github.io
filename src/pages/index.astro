@@ -1,9 +1,9 @@
 ---
 import { getImage, Image } from 'astro:assets'
 import { render } from 'astro:content'
+import { Icon } from 'astro-icon/components'
 
 import avatar from '@/assets/face.png'
-import HangingName from '@/components/HangingName.astro'
 import HeadMeta from '@/components/HeadMeta.astro'
 import {
 	entryHref,
@@ -16,6 +16,7 @@ import {
 	writingItems
 } from '@/utils'
 import { siteConfig } from '@/site-config'
+import { githubActivity } from '@/utils/githubActivity'
 import '@/styles/orbit.css'
 
 /* The orbit home page: the whole site as one sky (see ORBIT.md). Everything a visitor can read
@@ -69,12 +70,53 @@ const projects = await Promise.all(
 		}
 	})
 )
-const posts = writingItems(sortByPublishDate(await getAllPosts())).map((item) =>
-	item.kind === 'series'
-		? { title: item.series.title, href: `/series/${item.series.slug}/` }
-		: { title: item.entry.data.title, href: entryHref(item.entry) }
+// The writing page: newest first (the brightest star is the newest), then grouped by subject for the index.
+const subject = (tags: string[]) =>
+	tags.some((t) => ['wordpress', 'php', 'security'].includes(t))
+		? 'web'
+		: tags.includes('linux')
+			? 'linux'
+			: 'university'
+const posts = await Promise.all(
+	writingItems(sortByPublishDate(await getAllPosts())).map(async (item) => {
+		if (item.kind === 'series') {
+			const { title, slug, about, parts } = item.series
+			return {
+				title,
+				href: `/series/${slug}/`,
+				line: about,
+				meta: `${parts.length} parts`,
+				subject: 'university'
+			}
+		}
+		const { data } = item.entry
+		const { remarkPluginFrontmatter } = await render(item.entry)
+		return {
+			title: data.title,
+			href: entryHref(item.entry),
+			line: data.description,
+			meta: `${parseInt(remarkPluginFrontmatter.minutesRead, 10) || 1} min read`,
+			subject: subject(data.tags)
+		}
+	})
 )
-const data = JSON.stringify({ email, projects, posts }).replace(/</g, '\\u003c')
+const subjects = ['web', 'linux', 'university'].map((name) => ({
+	name,
+	posts: posts.map((post, i) => ({ ...post, i })).filter((post) => post.subject === name)
+}))
+
+// A year on GitHub as a field of stars: a column a week, a dot a day, larger on busier days.
+const activity = await githubActivity(github)
+const PITCH = 5.2
+const DOT = [0.55, 1.25, 1.7, 2.1, 2.5]
+const weeks = Math.ceil(activity.counts.length / 7)
+const contributions = activity.counts.reduce((a, b) => a + b, 0).toLocaleString('en')
+const data = JSON.stringify({
+	email,
+	projects,
+	posts,
+	activity: { from: activity.from, counts: activity.counts }
+}).replace(/</g, '\\u003c')
 const description = `${siteConfig.author}: ${siteConfig.bio}`
 ---
 
@@ -101,11 +143,10 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		<button class='start' id='start' type='button'>expand the universe</button>
 
 		<h1 class='name' id='name'>
-			<HangingName />
 			<span class='nm' id='nm'>{siteConfig.author}</span>
 			<span class='what' id='what'>{siteConfig.role.toLowerCase()} in dhaka</span>
 		</h1>
-		<aside class='side' id='side' aria-label='projects and links'>
+		<aside class='side' id='side' aria-label='activity and links'>
 			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
 			<ul class='s-list' id='sList' aria-label='projects'>
 				{
@@ -117,15 +158,45 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 				}
 			</ul>
 			<p class='s-time' data-unit><span id='sTime'></span> in dhaka</p>
-			<p class='s-sub'>lubdhak is bengali for sirius:</p>
-			<p class='s-sub s-star' id='sStar'></p>
+			<a
+				class='gh'
+				data-unit
+				href={github}
+				target='_blank'
+				rel='noopener noreferrer'
+				aria-label={`${contributions} contributions on GitHub in the last year`}
+				><svg id='gh' viewBox={`0 0 ${weeks * PITCH} ${7 * PITCH}`} aria-hidden='true'
+					>{
+						[...activity.levels].map((level, i) => (
+							<circle
+								cx={((Math.floor(i / 7) + 0.5) * PITCH).toFixed(1)}
+								cy={(((i % 7) + 0.5) * PITCH).toFixed(1)}
+								r={DOT[Number(level)]}
+							/>
+						))
+					}<circle id='ghAt' r='4'></circle></svg
+				></a
+			>
+			<p class='gh-line' id='ghLine' data-unit>{contributions} contributions in the last year</p>
 			<p class='s-links'>
-				<a class='s-link' data-unit href={`mailto:${email}`}>email</a>
-				<a class='s-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
-					>github</a
+				<a
+					class='s-icon'
+					data-unit
+					href={github}
+					target='_blank'
+					rel='noopener noreferrer'
+					aria-label='GitHub'><Icon name='github' width={20} height={20} /></a
 				>
-				<a class='s-link' data-unit href={linkedin} target='_blank' rel='noopener noreferrer'
-					>linkedin</a
+				<a
+					class='s-icon'
+					data-unit
+					href={linkedin}
+					target='_blank'
+					rel='noopener noreferrer'
+					aria-label='LinkedIn'><Icon name='linkedin' width={20} height={20} /></a
+				>
+				<a class='s-icon' data-unit href={`mailto:${email}`} aria-label='email'
+					><Icon name='email' width={20} height={20} /></a
 				>
 			</p>
 		</aside>
@@ -202,16 +273,33 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		</div>
 
 		<section class='writing' id='writing' aria-label='writing' inert>
-			<h2 class='w-head'>pick a star</h2>
-			<ul class='w-list'>
-				{
-					posts.map((post) => (
-						<li>
-							<a class='w-link' data-fly href={post.href} set:text={post.title} />
-						</li>
-					))
-				}
-			</ul>
+			<a class='w-now' id='wNow' data-unit data-fly href={posts[0].href}>
+				<span class='w-in' id='wIn'>
+					<span class='w-title' id='wTitle' set:text={posts[0].title} />
+					<span class='w-line' id='wLine' set:text={posts[0].line} />
+					<span class='w-meta' id='wMeta' set:text={posts[0].meta} />
+				</span>
+			</a>
+			{
+				subjects.map((group) => (
+					<div class='w-group'>
+						<h2 class='w-k' set:text={group.name} />
+						<ul class='w-list'>
+							{group.posts.map((post) => (
+								<li>
+									<a
+										class='w-link'
+										data-fly
+										data-i={post.i}
+										href={post.href}
+										set:text={post.title}
+									/>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
 			<p class='w-foot'>
 				<a class='w-all' data-unit data-fly href='/blog/'>all writing, by date</a>
 			</p>

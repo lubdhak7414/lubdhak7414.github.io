@@ -2,7 +2,7 @@
 // @ts-nocheck
 // The orbit home page: every animation is computed live here, no library, no video.
 // Started from the "expand the universe" handoff (branch orbit/4-nav-springy); see ORBIT.md.
-import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
+import { sirius, constellation, figure } from './sky.js'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -61,30 +61,44 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	const clockTime = (ms) => clockFmt.format(new Date(ms)).toLowerCase()
 	const tickClock = () => {
 		$('sTime').textContent = clockTime(Date.now())
-		const s = sirius(),
-			rise = s.alt > 0 ? null : siriusRise()
-		const line =
-			s.alt > 0
-				? Math.max(1, Math.round(s.alt)) + '° up now, ' + compass(s.az)
-				: 'below the horizon' + (rise ? ', up at ' + clockTime(rise) : '')
-		const el = $('sStar')
-		if (el.dataset.line !== line) {
-			el.dataset.line = line
-			const w = el.querySelector('.ri')
-			if (w) w.textContent = line
-			else el.textContent = line
-		}
 	}
 	tickClock()
 	setInterval(tickClock, 10000)
 	const sideParts = () => [
 		sideEl.querySelector('.s-pick'),
-		...sideEl.querySelectorAll('.s-proj'),
 		sideEl.querySelector('.s-time'),
-		sideEl.querySelector('.s-sub'),
-		sideEl.querySelector('.s-star'),
-		...sideEl.querySelectorAll('.s-link')
+		$('gh').parentNode,
+		$('ghLine'),
+		...sideEl.querySelectorAll('.s-icon')
 	]
+	// a year on GitHub: point at a day to read it
+	{
+		const svg = $('gh'),
+			line = $('ghLine'),
+			at = $('ghAt'),
+			total = line.textContent,
+			{ from, counts } = DATA.activity,
+			dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+			pitch = svg.viewBox.baseVal.height / 7
+		svg.parentNode.addEventListener('pointermove', (e) => {
+			const b = svg.getBoundingClientRect(),
+				col = Math.floor(((e.clientX - b.left) / b.width) * (svg.viewBox.baseVal.width / pitch)),
+				row = Math.floor(((e.clientY - b.top) / b.height) * 7),
+				i = col * 7 + row
+			if (e.pointerType !== 'mouse' || row < 0 || row > 6 || col < 0 || !(i < counts.length)) return
+			at.setAttribute('cx', (col + 0.5) * pitch)
+			at.setAttribute('cy', (row + 0.5) * pitch)
+			at.style.opacity = 1
+			line.textContent =
+				(counts[i] || 'no') +
+				(counts[i] === 1 ? ' contribution, ' : ' contributions, ') +
+				dayFmt.format(Date.parse(from) + i * 86400000).toLowerCase()
+		})
+		svg.parentNode.addEventListener('pointerleave', () => {
+			at.style.opacity = 0
+			line.textContent = total
+		})
+	}
 	const nameParts = () => [$('nm'), $('what')] // the name, then what he does one line later
 	function showSide(delay) {
 		sideEl.classList.remove('dim')
@@ -318,8 +332,8 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		short = H < 480 && W > H // a phone on its side: the list stays beside the orbits
 		const narrow = W < 980 && !short
 		U = Math.min(
-			((short ? 0.61 : narrow ? (W >= 700 ? 0.5 : H < 720 ? 0.29 : 0.42) : 0.6) * H) / COMP.h,
-			(0.72 * W) / COMP.w
+			((short ? 0.61 : narrow ? (W >= 700 ? 0.5 : H < 720 ? 0.48 : 0.56) : 0.6) * H) / COMP.h,
+			((W < 700 ? 0.88 : 0.72) * W) / COMP.w
 		)
 		homeX = W / 2 - COMP.cx * U
 		homeY = H / 2 - COMP.cy * U
@@ -352,7 +366,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		// the side block: left of the orbits, its top a little above theirs (mirrors ke1ev's)
 		const diagLeft = homeX + P2U(22 - POSTER.sx) * U,
 			diagTop = homeY + P2U(45 - POSTER.sy) * U
-		const sideLeft = diagLeft - (short ? 40 : 72) - 250
+		const sideLeft = diagLeft - (short ? 40 : 72) - (short ? 240 : 280)
 		sideEl.classList.toggle('stacked', narrow || sideLeft < 24)
 		$('sArrow').textContent = narrow || sideLeft < 24 ? '↑' : '→' // point at the orbits
 		if (narrow || sideLeft < 24) {
@@ -402,6 +416,15 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	// ---- planet names: below the planet, or above, right or left when that spot would cover another planet,
 	// the star, the moon or another name. Chosen at the home view (on resize and once the font is in), so a
 	// name never changes sides during a move.
+	function labelFont() {
+		const small = W < 700 || short
+		ctx.font = (small ? '500 10px' : '500 12px') + ' Montserrat, Inter, system-ui, sans-serif'
+		try {
+			ctx.letterSpacing = small ? '0.1em' : '0.2em'
+		} catch {
+			/* not available here */
+		}
+	}
 	function labelAt(side, sp, p, lw, zs) {
 		const g = (p.size + 14) * zs,
 			sx = side.endsWith('<') ? 6 - lw / 2 : side.endsWith('>') ? lw / 2 - 6 : 0 // < and >: slid to one side
@@ -411,12 +434,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		return [sp.x + sx, sp.y + g + 12]
 	}
 	function placeLabels() {
-		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
-		try {
-			ctx.letterSpacing = '0.2em'
-		} catch {
-			/* not available here */
-		}
+		labelFont()
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
 		const dots = PROJECTS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
@@ -643,7 +661,9 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 			return
 		e.preventDefault()
-		const star = far.stars.find((s) => s.post && s.post.el === a),
+		const star = far.stars.find(
+				(s) => s.post && (s.post.el === a || (a.id === 'wNow' && s === farFocus))
+			),
 			r = a.getBoundingClientRect()
 		if (star && mode === 'writing') leaveTo(a.href, star.at.x, star.at.y)
 		else
@@ -698,28 +718,9 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		return b
 	})
 	pbtns.push(starBtn) // switched on and off with the planets
-	// the same projects as a plain list in the side block: links to the case studies in the page's HTML, which
-	// here open the telescope instead. A name lights its planet and the planet lights its name.
-	$('sList')
-		.querySelectorAll('.s-proj')
-		.forEach((b) => {
-			const p = PROJECTS.find((q) => q.id === b.dataset.id)
-			if (!p) return
-			b.addEventListener('click', (e) => {
-				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-				e.preventDefault()
-				openLens(p)
-			})
-			b.addEventListener('mouseenter', () => setHover(p, true))
-			b.addEventListener('mouseleave', () => setHover(p, false))
-			b.addEventListener('focus', () => setHover(p, true))
-			b.addEventListener('blur', () => setHover(p, false))
-			p.listBtn = b
-		})
 	function setHover(p, on) {
 		p.hovering = on
 		if (on) loadShot(p)
-		if (p.listBtn) p.listBtn.classList.toggle('lit', on)
 	}
 
 	// ======================= flow =======================
@@ -1093,21 +1094,15 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		setTimeout(
 			() => {
 				cam.jump(HOME_CAM)
-				mode = 'sky'
-				nameEl.classList.remove('dim')
-				corner(true)
-				riseIn([...nameParts(), ...cornerBtns], 0)
-				showSide(120)
-				navEl.classList.add('on')
-				pbtns.forEach((b) => b.classList.add('on'))
-				const i = PROJECTS.indexOf(focus)
-				if (i >= 0) pbtns[i].focus({ preventScroll: true })
+				const i = PROJECTS.indexOf(focus),
+					next = pendingGo // a pick made in the telescope or on a page
 				focus = null
-				if (pendingGo) {
-					const g = pendingGo
-					pendingGo = null
-					go(g)
-				} // a pick made in the telescope or on a page
+				pendingGo = null
+				navEl.classList.add('on')
+				homeAgain(next)
+				if (next) return
+				riseIn(cornerBtns, 0)
+				if (i >= 0) pbtns[i].focus({ preventScroll: true })
 			},
 			D(CAMERA_MS + 50)
 		)
@@ -1800,11 +1795,12 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	}
 
 	// ---- open and close ----
-	// open while hovered (fine pointers), keyboard-focused or clicked open; never while the camera is moving
+	// one rule: open while the mouse is on it, while the keyboard is in it, or after a tap; closed otherwise.
+	// Picking a place never closes it under the mouse, and it never opens by itself.
 	let navIsOpen = false,
 		navTimers = [],
 		navCloseDelay = 0
-	const nf = { hov: false, foc: false, clk: false, sup: false, armed: true, hint: false }
+	const nf = { hov: false, foc: false, clk: false, sup: false } // sup: Esc keeps it shut until the mouse leaves
 	const navLater = (ms, fn) => {
 		if (!NAV_SPRING || RM || ms <= 0) {
 			fn()
@@ -1827,11 +1823,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		)
 	}
 	function navSync() {
-		const want =
-			navEl.classList.contains('on') &&
-			!navMoving() &&
-			!nf.sup &&
-			(nf.hov || nf.foc || nf.clk || nf.hint)
+		const want = navEl.classList.contains('on') && !nf.sup && (nf.hov || nf.foc || nf.clk)
 		if (want === navIsOpen) return
 		navIsOpen = want
 		navEl.classList.toggle('open', want)
@@ -1869,75 +1861,24 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	let navWasMoving = true
 	function navWatchMoves() {
 		const mv = navMoving()
-		if (mv && !navWasMoving) {
-			nf.hov = false
-			nf.armed = false
-			clearTimeout(navHoverTimer)
-			navHintEnd()
-			navSepNow()
-		}
 		if (mv !== navWasMoving) {
 			navWasMoving = mv
-			navSync()
-			if (!mv) navArrive()
+			if (mv) navSepIntro()
+			else if (navSepWaiting) setTimeout(navSepIntro, 1200)
+		}
+		if (!mv && queued !== null) {
+			const next = queued
+			queued = null
+			go(next)
 		}
 	}
 	function closeNav() {
 		nf.hov = nf.foc = nf.clk = false
-		navHintEnd()
 		navSync()
 	}
 
-	// ---- ke1ev's arrival hint: after each arrival the island opens by itself, to show where you can go ----
-	// On the sky (ke1ev's home): 3 s after the first arrival, 1.4 s after later ones (0 with reduced motion).
-	// Elsewhere: after 1.2 s; on the telescope, the project page and work only for a mouse (as ke1ev's pages
-	// other than projects and about). It stays open until Esc, the toggle, a pick or the next move; away from
-	// the sky a scroll also closes it. Before the first one, the separator grows from a dot into the slash.
-	let navHintTimer = 0,
-		navSepTimer = 0,
-		navSeen = false,
-		navSepWaiting = false
-	function navHintEnd() {
-		clearTimeout(navHintTimer)
-		document.removeEventListener('scroll', navHintScroll, true)
-		if (nf.hint) {
-			nf.hint = false
-			navSync()
-		}
-	}
-	function navHintScroll() {
-		navHintEnd()
-	}
-	// a move that starts before the separator's intro starts it at once, so the dot is never left behind
-	function navSepNow() {
-		if (navSepWaiting && navSepTimer) {
-			clearTimeout(navSepTimer)
-			navSepTimer = 0
-			navSepIntro()
-		}
-	}
-	function navArrive() {
-		if (!navEl.classList.contains('on')) return
-		const home = mode === 'sky'
-		if (!home && mode !== 'about' && !navFine.matches) return
-		const t = home ? (navSeen ? (RM ? 0 : 1400) : 3000) : 1200
-		if (navSepWaiting && !navSepTimer)
-			navSepTimer = setTimeout(
-				() => {
-					navSepTimer = 0
-					navSepIntro()
-				},
-				Math.max(0, t - 1000)
-			)
-		clearTimeout(navHintTimer)
-		navHintTimer = setTimeout(() => {
-			navSeen = true
-			nf.hint = true
-			navSync()
-			if (!home)
-				document.addEventListener('scroll', navHintScroll, { capture: true, passive: true })
-		}, t)
-	}
+	// before the first arrival is over, the separator grows from a dot into the slash
+	let navSepWaiting = false
 	const navSep = $('navSep')
 	function navSepIntro() {
 		if (!navSepWaiting) return
@@ -1959,31 +1900,29 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	const navEdgeDist = (x, y, b) =>
 		Math.hypot(Math.max(Math.abs(x) - b.width / 2, 0), Math.max(Math.abs(y) - b.height / 2, 0))
 
-	// hover: within 20px of the island opens it; leaving closes it 120 ms later
+	// hover: within 20px of the island opens it; leaving closes it 160 ms later. Measured against the size it is
+	// heading for, not the one it has mid-spring, so its own movement can never open or close it.
 	let navHoverTimer = 0
 	const navFine = window.matchMedia ? window.matchMedia('(pointer: fine)') : { matches: true }
+	const NAV_TOP = navEl.offsetTop
 	window.addEventListener(
 		'pointermove',
 		(e) => {
 			if (e.pointerType !== 'mouse' || !navEl.classList.contains('on')) return
-			const b = navEl.getBoundingClientRect()
-			const u = e.clientX - (b.left + b.width / 2),
-				c = e.clientY - (b.top + b.height / 2)
-			const near = navEdgeDist(u + nm.lx.v, c + nm.ly.v, b) <= 20 // measured from where the island sits without its lean
-			if (!near) {
-				nf.armed = true
-				if (nf.sup && !nf.clk && !nf.foc) nf.sup = false
-			}
-			if (near && nf.armed && navFine.matches && !navMoving()) {
-				if (!nf.hov) {
-					nf.hov = true
-					clearTimeout(navHoverTimer)
-					navSync()
-				}
-			} else if (nf.hov) {
-				nf.hov = false
+			const b = navIsOpen
+				? { width: geo.openW, height: geo.openH }
+				: { width: geo.closedW, height: geo.closedH }
+			const u = e.clientX - W / 2,
+				c = e.clientY - (NAV_TOP + b.height / 2)
+			const near = navFine.matches && navEdgeDist(u, c, b) <= 20
+			if (near !== nf.hov) {
+				nf.hov = near
 				clearTimeout(navHoverTimer)
-				navHoverTimer = setTimeout(navSync, 120)
+				if (near) navSync()
+				else {
+					nf.sup = false
+					navHoverTimer = setTimeout(navSync, 160)
+				}
 			}
 			if (!navFine.matches || navIsOpen) return
 			const f = 8 * Math.max(0, 1 - navEdgeDist(u, c, b) / 160),
@@ -1996,7 +1935,8 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		navLean(0, 0)
 		if (nf.hov) {
 			nf.hov = false
-			navHoverTimer = setTimeout(navSync, 120)
+			clearTimeout(navHoverTimer)
+			navHoverTimer = setTimeout(navSync, 160)
 		}
 	})
 
@@ -2024,7 +1964,6 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			e.stopPropagation()
 			nf.clk = false
 			nf.sup = true
-			navHintEnd()
 			navSync()
 			navToggle.focus()
 		}
@@ -2040,14 +1979,10 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		)
 	})
 	navToggle.addEventListener('click', () => {
-		const was = navIsOpen
-		nf.clk = !was
-		if (was) {
-			nf.hov = false
-			nf.foc = false
-			navHintEnd()
-		}
-		nf.sup = was
+		if (nf.hov && navIsOpen) return // the mouse already holds it open: a click must not shut it
+		nf.clk = !navIsOpen
+		nf.sup = navIsOpen
+		if (navIsOpen) nf.foc = false
 		navSync()
 	})
 	navToggle.addEventListener('keydown', (e) => {
@@ -2088,15 +2023,16 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			navAim(i)
 			nm.pop.set(0.86, 'press')
 		})
-		;['pointerup', 'pointercancel'].forEach((t) =>
-			b.addEventListener(t, () => nm.pop.set(1, 'release'))
+		;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+			b.addEventListener(t, () => {
+				if (nm.pop.to === 0.86) nm.pop.set(1, 'release')
+			})
 		)
 		b.addEventListener('click', (e) => {
 			const r = b.querySelector('.nav-w').getBoundingClientRect()
 			navPicked = { word: NAV_WORDS[i], x: r.left, y: r.top, at: performance.now() }
-			navCloseDelay = 50
+			navCloseDelay = nf.hov ? 0 : 50
 			nf.clk = false
-			navHintEnd()
 			if (e.detail === 0) {
 				nf.foc = false
 				nf.sup = true
@@ -2115,33 +2051,46 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	navLinksWrap.inert = true
 	navPlaceNow('projects')
 
-	var pendingGo = null
+	var pendingGo = null,
+		queued = null
 	function go(target) {
 		// from the telescope or a project page: back to the sky first, then on to the pick
 		if (mode === 'lens' || mode === 'page') {
 			pendingGo = target === 'projects' ? null : target
+			if (pendingGo) headFor(pendingGo)
 			if (mode === 'page') closePage(true)
 			else closeLens()
 			return
 		}
-		if (
-			target === place ||
-			!(mode === 'sky' || mode === 'work' || mode === 'about' || mode === 'writing')
-		)
-			return
-		if (place === 'work') {
-			fromWork(() => enter(target))
+		if (navMoving()) {
+			queued = target // a pick made mid-move is not lost: it is next
 			return
 		}
-		if (place === 'about') {
-			fromAbout(() => enter(target))
+		if (target === place) return
+		const leave = { work: fromWork, about: fromAbout, writing: fromWriting }[place]
+		if (leave) leave(target === 'projects' ? null : target)
+		else enter(target)
+	}
+	// leaving one place for another passes the sky without stopping: the menu, the address and the marker
+	// name the place you are going to, and the home page's text stays away
+	function headFor(next) {
+		place = next || 'projects'
+		setHash(placeHash())
+		setCur()
+		setNavPlace(NAV_WORDS[NAV_KEYS.indexOf(place)])
+	}
+	function homeAgain(next) {
+		mode = 'sky'
+		if (next) {
+			enter(next)
 			return
 		}
-		if (place === 'writing') {
-			fromWriting(() => enter(target))
-			return
+		if (nameEl.classList.contains('dim')) {
+			nameEl.classList.remove('dim')
+			riseIn(nameParts(), 0)
+			showSide(120)
 		}
-		enter(target)
+		enterSky()
 	}
 	function enter(target) {
 		if (target === 'work') toWork()
@@ -2175,17 +2124,12 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	}
 	function fromWork(cb) {
 		mode = 'fromWork'
-		place = 'projects'
-		setHash('')
-		setCur()
-		setNavPlace('projects')
+		headFor(cb)
 		const out = fcLeave()
 		setTimeout(() => pan.set(0, WORK_MS, WORK_EASE), D(out * 0.5))
 		setTimeout(
 			() => {
-				mode = 'sky'
-				enterSky()
-				if (cb) cb()
+				homeAgain(cb)
 			},
 			D(out * 0.5 + WORK_MS + 20)
 		)
@@ -3500,10 +3444,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	}
 	function fromAbout(cb) {
 		mode = 'fromAbout'
-		place = 'projects'
-		setHash('')
-		setCur()
-		setNavPlace('projects')
+		headFor(cb)
 		aboutEl.classList.add('leaving')
 		const out = riseOut([...aboutRight(), ...aboutLeft()]) + 380 // the about sink is longer and softer (see .about.leaving)
 		setTimeout(() => {
@@ -3521,12 +3462,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			() => {
 				dive = null
 				cam.jump(HOME_CAM)
-				mode = 'sky'
-				nameEl.classList.remove('dim')
-				riseIn(nameParts(), 0)
-				showSide(120)
-				enterSky()
-				if (cb) cb()
+				homeAgain(cb)
 			},
 			D(Math.max(out, out * 0.55 + ABOUT_MS) + 30)
 		)
@@ -3549,21 +3485,51 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		}))
 	}
 	const wrEl = $('writing')
-	const wrParts = () => [...wrEl.querySelectorAll('.w-head, .w-link, .w-all')]
-	wrEl.querySelectorAll('.w-link').forEach((a, i) => {
-		const s = far.stars[i]
+	const wrParts = () => [...wrEl.querySelectorAll('.w-now, .w-k, .w-link, .w-all')]
+	const wrBlocks = () => [
+		[$('wNow')],
+		...[...wrEl.querySelectorAll('.w-group')].map((g) => [...g.querySelectorAll('.w-k, .w-link')]),
+		[wrEl.querySelector('.w-all')]
+	]
+	// one piece is always in focus: set large on the left, ringed in the sky. The index and the stars both choose it.
+	let farFocus = null,
+		farSwap = null
+	function focusPost(s, instant) {
+		if (s === farFocus) return
+		if (farFocus) farFocus.post.el.classList.remove('lit')
+		farFocus = s
+		s.post.el.classList.add('lit')
+		const write = () => {
+			$('wTitle').textContent = s.post.title
+			$('wLine').textContent = s.post.line
+			$('wMeta').textContent = s.post.meta
+			$('wNow').href = s.post.el.href
+		}
+		if (farSwap) farSwap.cancel()
+		if (instant || RM) {
+			write()
+			return
+		}
+		farSwap = $('wIn').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' })
+		farSwap.onfinish = () => {
+			write()
+			farSwap = $('wIn').animate(
+				[
+					{ opacity: 0, transform: 'translateY(8px)' },
+					{ opacity: 1, transform: 'none' }
+				],
+				{ duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+			)
+		}
+	}
+	wrEl.querySelectorAll('.w-link').forEach((a) => {
+		const s = far.stars[a.dataset.i]
 		if (!s || !s.post) return
 		s.post.el = a
-		const light = (on) => {
-			s.lit = on
-			a.classList.toggle('lit', on)
-		}
-		s.light = light
-		a.addEventListener('mouseenter', () => light(true))
-		a.addEventListener('mouseleave', () => light(false))
-		a.addEventListener('focus', () => light(true))
-		a.addEventListener('blur', () => light(false))
+		a.addEventListener('mouseenter', () => focusPost(s))
+		a.addEventListener('focus', () => focusPost(s))
 	})
+	focusPost(far.stars[0], true)
 	// the stars can be pointed at too (the list holds the real links, so these stay out of the tab order)
 	const nearestStar = (e) => {
 		let b = null
@@ -3573,20 +3539,16 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		})
 		return b && b.s
 	}
-	let farHover = null
 	canvas.addEventListener('pointermove', (e) => {
 		const s = mode === 'writing' ? nearestStar(e) : null
-		if (s === farHover) return
-		if (farHover) farHover.light(false)
-		farHover = s
-		if (s) s.light(true)
+		if (s) focusPost(s)
 		canvas.style.cursor = s ? 'pointer' : ''
 	})
 	canvas.addEventListener('click', (e) => {
 		const s = mode === 'writing' ? nearestStar(e) : null
 		if (s) leaveTo(s.post.el.href, s.at.x, s.at.y)
 	})
-	;[...wrParts()].forEach(splitWords)
+	wrParts().forEach((el) => (el.hasAttribute('data-unit') ? wrapUnit(el) : splitWords(el)))
 	function layoutFar() {
 		const narrow = W < 900,
 			xs = constellation.map((s) => s.dx).concat(0),
@@ -3622,15 +3584,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			() => {
 				wrEl.inert = false
 				wrEl.classList.add('on')
-				riseBlocks(
-					wrParts()
-						.map((el) => [el])
-						.reduce((g, el, i) => {
-							;(g[Math.floor(i / 2)] ||= []).push(...el)
-							return g
-						}, []),
-					0
-				)
+				riseBlocks(wrBlocks(), 0)
 			},
 			D(FAR_MS * 0.7)
 		)
@@ -3640,15 +3594,8 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 	}
 	function fromWriting(cb) {
 		mode = 'fromWriting'
-		place = 'projects'
-		setCur()
-		setNavPlace('projects')
-		setHash('')
-		if (farHover) {
-			farHover.light(false)
-			farHover = null
-			canvas.style.cursor = ''
-		}
+		headFor(cb)
+		canvas.style.cursor = ''
 		wrEl.inert = true
 		const out = riseOut(wrParts())
 		setTimeout(() => wrEl.classList.remove('on'), D(out))
@@ -3662,12 +3609,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		setTimeout(
 			() => {
 				cam.jump(HOME_CAM)
-				mode = 'sky'
-				nameEl.classList.remove('dim')
-				riseIn(nameParts(), 0)
-				showSide(120)
-				enterSky()
-				if (cb) cb()
+				homeAgain(cb)
 			},
 			D(Math.max(out, out * 0.5 + FAR_MS) + 30)
 		)
@@ -3679,7 +3621,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			at = { sirius: c }
 		far.stars.forEach((s) => {
 			s.at = at[s.name] = S(s.dx * far.deg, s.dy * far.deg, 0.5)
-			s.hover += ((s.lit ? 1 : 0) - s.hover) * 0.14
+			s.hover += ((s === farFocus ? 1 : 0) - s.hover) * 0.14
 		})
 		ctx.lineWidth = 0.8
 		ctx.strokeStyle = 'rgba(232,232,228,' + (0.34 * a).toFixed(3) + ')'
@@ -3704,47 +3646,6 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			dot(s.at.x, s.at.y, r, (s.post ? 1 : 0.4) * a * tw)
 			if (s.hover > 0.01) ring(s.at.x, s.at.y, r + 6 + 3 * s.hover, 0.7 * s.hover * a, 0.8)
 		})
-		// Sirius itself: the four thin rays of a star too bright for the lens, and its other name
-		const len = 26 * a
-		ctx.strokeStyle = 'rgba(232,232,228,' + (0.6 * a).toFixed(3) + ')'
-		;[
-			[1, 0],
-			[-1, 0],
-			[0, 1],
-			[0, -1]
-		].forEach(([x, y]) => {
-			ctx.beginPath()
-			ctx.moveTo(c.x + x * 11, c.y + y * 11)
-			ctx.lineTo(c.x + x * (11 + len), c.y + y * (11 + len))
-			ctx.stroke()
-		})
-		ctx.font = '500 12px Montserrat, system-ui, sans-serif'
-		ctx.textAlign = 'left'
-		try {
-			ctx.letterSpacing = '0.2em'
-		} catch {
-			/* not available here */
-		}
-		ctx.fillStyle = 'rgba(232,232,228,' + (0.8 * a).toFixed(3) + ')'
-		ctx.fillText('LUBDHAK', c.x + 20, c.y - 16)
-		try {
-			ctx.letterSpacing = '0px'
-		} catch {
-			/* not available here */
-		}
-		// the title of the star under the pointer, when the list is not beside it
-		const h = far.stars.find((s) => s.hover > 0.02 && s === farHover)
-		if (h) {
-			ctx.font = '500 14px Montserrat, system-ui, sans-serif'
-			ctx.textAlign = 'center'
-			const w = ctx.measureText(h.post.title).width,
-				x = Math.max(w / 2 + 16, Math.min(W - w / 2 - 16, h.at.x)),
-				y = h.at.y + 34
-			ctx.fillStyle = 'rgba(0,0,0,' + 0.85 * h.hover + ')'
-			ctx.fillRect(x - w / 2 - 8, y - 16, w + 16, 24)
-			ctx.fillStyle = 'rgba(240,240,236,' + h.hover.toFixed(3) + ')'
-			ctx.fillText(h.post.title, x, y)
-		}
 	}
 
 	// ======================= drawing =======================
@@ -3874,12 +3775,7 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 		// ---- text and the telescope rim: lines stay clear of them ----
 		const holes = [],
 			near = clamp(1 - farK.v / 0.55) // near: the system itself, fading as it shrinks to a point
-		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
-		try {
-			ctx.letterSpacing = '0.2em'
-		} catch {
-			/* not available here */
-		}
+		labelFont()
 		const projPos = PROJECTS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
@@ -3888,9 +3784,9 @@ import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 			const at = labelAt(p.side, sp, p, lw, zs),
 				lx = Math.max(lw / 2 + 14 - pan.v, Math.min(W - lw / 2 - 14 - pan.v, at[0])),
 				ly = at[1]
-			// every name is shown at rest (readable grey), and full on hover; on a phone the list lights up instead
+			// every name is shown at rest (readable grey), and full on hover
 			const la =
-				(W < 700 || short ? 0 : Math.max(LABEL_REST, p.hover)) *
+				Math.max(LABEL_REST, p.hover) *
 				easeOutCubic(clamp((t - p.birth) / 700)) *
 				(1 - lens.v) *
 				near

@@ -172,26 +172,6 @@ button {
 	text-transform: none;
 	color: rgba(233, 233, 233, 0.78);
 }
-/* the name in Bengali, hanging from the bar: each letter comes down out of it */
-.hang {
-	display: block;
-	width: calc(var(--u, 200) * 0.52px);
-	margin: calc(var(--u, 200) * -0.078px) auto calc(var(--u, 200) * 0.07px);
-	overflow: hidden;
-	fill: #dcdcd8;
-}
-.hang g {
-	transform: translateY(-104%);
-	transition: transform 400ms cubic-bezier(0.45, 0, 0.7, 0.4);
-}
-.name.on .hang g {
-	transform: none;
-	transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) calc(420ms + var(--k) * 130ms);
-}
-.name.on.dim .hang g {
-	transform: translateY(-104%);
-	transition: transform 400ms cubic-bezier(0.45, 0, 0.7, 0.4);
-}
 .name::before {
 	/* the poster's thick bar, drawn in from the centre */
 	content: '';
@@ -260,7 +240,7 @@ button {
 /* the side block (mirrors ke1ev's right-hand block: same rhythm, flipped to the left) */
 .side {
 	position: fixed;
-	width: 250px;
+	width: 280px;
 	text-align: right;
 	opacity: 0;
 	pointer-events: none;
@@ -277,21 +257,18 @@ button {
 	transition-duration: 400ms;
 }
 .s-pick {
-	margin: 0 0 12px;
+	display: block;
+	margin: 0 0 4px;
 	font-size: 17px;
 	font-weight: 600;
 	color: #ececec;
 }
 .s-time {
-	margin: 0 0 3px;
+	display: block;
+	margin: 0 0 18px;
 	font-size: 14px;
 	color: #ececec;
 	font-variant-numeric: tabular-nums;
-}
-.s-sub {
-	margin: 0;
-	font-size: 13px;
-	color: rgba(233, 233, 233, 0.62);
 }
 .s-links {
 	display: flex;
@@ -299,22 +276,49 @@ button {
 	gap: 14px;
 	margin: 16px 0 0;
 }
-.s-link {
-	font-size: 14px;
-	font-weight: 500;
+.s-icon {
+	display: inline-flex;
 	color: rgba(233, 233, 233, 0.78);
-	text-underline-offset: 4px;
-	text-decoration-color: rgba(233, 233, 233, 0.35);
+	transition: color 200ms ease;
 }
-.s-link:hover {
+.s-icon:hover,
+.s-icon:active {
 	color: #fff;
-	text-decoration-color: currentColor;
+}
+/* a year on GitHub: a column a week, a dot a day, larger on busier days */
+.gh {
+	display: block;
+	color: #dcdcd8;
+}
+.side > .rw.unit {
+	display: block;
+}
+.gh svg {
+	display: block;
+	width: 100%;
+	overflow: visible;
+	fill: currentColor;
+}
+#ghAt {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 0.6;
+	opacity: 0;
+}
+.gh-line {
+	display: block;
+	margin: 6px 0 0;
+	font-size: 13px;
+	color: rgba(233, 233, 233, 0.62);
 }
 .side.stacked .s-links {
 	justify-content: center;
 	margin-top: 10px;
 }
-/* the projects, one per line (real buttons; a name lights its planet and the planet lights its name) */
+/* the projects as links, for a page without JavaScript (the planets are the links otherwise) */
+html.js .s-list {
+	display: none;
+}
 .s-list {
 	list-style: none;
 	margin: 0 0 16px;
@@ -324,27 +328,10 @@ button {
 	line-height: 26px;
 }
 .s-proj {
-	padding: 0;
-	border: 0;
-	background: none;
-	font:
-		500 14px Montserrat,
-		Inter,
-		system-ui,
-		sans-serif;
+	font-size: 14px;
+	font-weight: 500;
 	color: rgba(233, 233, 233, 0.78);
 	text-decoration: none;
-	cursor: pointer;
-	transition: color 200ms ease;
-}
-.s-proj:hover,
-.s-proj:focus-visible,
-.s-proj.lit,
-.s-proj:active {
-	color: #fff;
-}
-.s-proj:active {
-	transition-duration: 100ms;
 }
 /* narrow screens: the block sits centred under the title, without the grid */
 .side.stacked {
@@ -352,23 +339,12 @@ button {
 	text-align: center;
 	transform: translateX(-50%);
 }
-.side.stacked .s-list {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 2px 20px;
-	margin: 4px 0 10px;
-}
-.side.stacked .s-list li {
-	line-height: 28px;
-	white-space: nowrap;
-}
-.side.stacked .s-sub {
-	display: none;
+.side.stacked .gh {
+	width: min(300px, 100%);
+	margin: 0 auto;
 }
 .side.stacked .s-pick {
-	display: inline;
-	margin: 0 10px 0 0;
+	margin: 0 0 12px;
 	font-size: 14px;
 }
 .side.stacked .s-time {
@@ -1129,8 +1105,8 @@ textarea.fc-in {
 	position: fixed;
 	left: 7vw;
 	top: 50%;
-	width: min(400px, 36vw);
-	max-height: 76vh;
+	width: min(540px, 40vw);
+	max-height: calc(100vh - 32px);
 	transform: translateY(-50%);
 	overflow-y: auto;
 	scrollbar-width: thin;
@@ -1142,40 +1118,85 @@ textarea.fc-in {
 	opacity: 1;
 	pointer-events: auto;
 }
-.w-head {
-	margin: 0 0 14px;
-	font-size: 17px;
-	font-weight: 600;
+.writing .rw.unit {
+	display: block;
+}
+/* one piece in focus, set large; its star carries the ring */
+.w-now {
+	display: block;
+	min-height: 218px; /* the longest title and line, so the index below never moves */
 	color: #ececec;
+	text-decoration: none;
+}
+.w-in {
+	display: block;
+}
+.w-title {
+	display: block;
+	font-size: 32px;
+	font-weight: 300;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+.w-line {
+	display: block;
+	margin-top: 14px;
+	max-width: 500px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: rgba(233, 233, 233, 0.78);
+}
+.w-meta {
+	display: block;
+	margin-top: 10px;
+	font-size: 13px;
+	color: rgba(233, 233, 233, 0.62);
+}
+.w-now:hover .w-title {
+	color: #fff;
+}
+/* the rest is an index: subject on the left, titles on the right */
+.w-group {
+	display: grid;
+	grid-template-columns: 104px 1fr;
+	padding: 12px 0;
+	border-top: 1px solid rgba(233, 233, 233, 0.14);
+}
+.w-k {
+	margin: 0;
+	padding: 4px 0;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.45;
+	color: rgba(233, 233, 233, 0.62);
 }
 .w-list {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
-.w-link,
-.w-all {
+.w-link {
 	display: block;
-	padding: 7px 0;
-	font-size: 15px;
+	padding: 4px 0;
+	font-size: 14px;
 	line-height: 1.45;
-	color: rgba(233, 233, 233, 0.78);
+	color: rgba(233, 233, 233, 0.62);
 	text-decoration: none;
 	transition: color 200ms ease;
-}
-.w-link {
-	transition:
-		color 200ms ease,
-		transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .w-link:hover,
 .w-link.lit,
 .w-link:focus-visible {
 	color: #fff;
-	transform: translateX(8px);
+}
+.w-link.lit {
+	font-weight: 500;
 }
 .w-foot {
-	margin: 14px 0 0;
+	margin: 0;
+	padding-top: 16px;
+	border-top: 1px solid rgba(233, 233, 233, 0.14);
 }
 .w-all {
 	display: inline-block;
@@ -1197,6 +1218,20 @@ textarea.fc-in {
 	max-height: none;
 	transform: none;
 	padding-bottom: 32px;
+}
+.writing.narrow .w-now {
+	min-height: 0;
+	padding-bottom: 18px;
+}
+.writing.narrow .w-title {
+	font-size: 26px;
+}
+.writing.narrow .w-group {
+	grid-template-columns: 1fr;
+}
+.writing.narrow .w-link {
+	padding: 6px 0;
+	font-size: 15px;
 }
 
 /* after a launch: the address, in case no mail app opened */
@@ -1673,20 +1708,7 @@ html:not(.js) body {
 	height: auto;
 }
 html:not(.js)
-	:is(
-		canvas,
-		.hit,
-		.start,
-		.nav,
-		.stage,
-		.glance,
-		.page,
-		.sent,
-		.s-pick,
-		.s-time,
-		.s-sub,
-		.ab-shape
-	) {
+	:is(canvas, .hit, .start, .nav, .stage, .glance, .page, .sent, .s-pick, .s-time, .ab-shape) {
 	display: none;
 }
 html:not(.js) :is(.name, .side, .about, .writing, .ab-col, .corner) {
@@ -1707,12 +1729,6 @@ html:not(.js) .day {
 html:not(.js) img.keep {
 	filter: invert(1);
 }
-html:not(.js) .hang {
-	margin-left: 0;
-}
-html:not(.js) .hang g {
-	transform: none;
-}
 html:not(.js) .s-links {
 	justify-content: flex-start;
 }
@@ -1720,11 +1736,8 @@ html:not(.js) .ab-link {
 	border-color: rgba(233, 233, 233, 0.4);
 }
 @media (max-height: 479px) and (orientation: landscape) {
-	.side:not(.stacked) :is(.s-time, .s-sub) {
-		display: none;
-	}
-	.side:not(.stacked) .s-list li {
-		line-height: 22px;
+	.side:not(.stacked) {
+		width: 240px;
 	}
 	.what {
 		margin-top: 4px;
@@ -1734,12 +1747,6 @@ html:not(.js) .ab-link {
 	.side.stacked .s-time,
 	#replay {
 		display: none;
-	}
-	.side.stacked .s-list {
-		gap: 0 18px;
-	}
-	.side.stacked .s-list li {
-		line-height: 26px;
 	}
 	.side.stacked .s-links {
 		margin-top: 6px;
