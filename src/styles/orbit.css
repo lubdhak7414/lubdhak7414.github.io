@@ -1061,7 +1061,8 @@ textarea.fc-in {
 	pointer-events: auto; /* it scrolls */
 }
 .about.narrow {
-	overflow-y: auto;
+	overflow: hidden auto;
+	scrollbar-width: none;
 	display: flex;
 	flex-direction: column;
 }
@@ -1092,10 +1093,7 @@ textarea.fc-in {
 	left: 7vw;
 	top: 50%;
 	width: min(540px, 40vw);
-	max-height: calc(100vh - 32px);
 	transform: translateY(-50%);
-	overflow-y: auto;
-	scrollbar-width: thin;
 	opacity: 0;
 	pointer-events: none;
 	z-index: 5;
@@ -1195,7 +1193,17 @@ textarea.fc-in {
 .w-all:hover {
 	color: #fff;
 }
+/* it scrolls only where it cannot fit: short windows and phones */
+@media (max-height: 740px) {
+	.writing {
+		max-height: calc(100vh - 24px);
+		overflow: hidden auto;
+		scrollbar-width: none;
+	}
+}
 .writing.narrow {
+	overflow: hidden auto;
+	scrollbar-width: none;
 	left: 24px;
 	right: 24px;
 	top: calc(34vh + 120px);
