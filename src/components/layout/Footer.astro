@@ -1,19 +1,27 @@
 ---
+import { Icon } from 'astro-icon/components'
 import { siteConfig } from '@/site-config'
 
 interface Props {
-	/** `side`: the note at the foot of the sidebar. `page`: the same note under the content. */
-	variant?: 'side' | 'page'
-	class?: string
+	/** This page's counterpart on the home page. */
+	sky: string
 }
 
-const { variant = 'page', class: className } = Astro.props
-const year = new Date().getFullYear()
+const { sky } = Astro.props
+const { email, github, linkedin } = siteConfig.socials
+const external = { target: '_blank', rel: 'noopener noreferrer' }
 ---
 
-{/* data-nosnippet is only honoured on div/span/section, so it sits on a div */}
-<footer class:list={['note', `note--${variant}`, className]}>
-	<div data-nosnippet>
-		<p>{`© ${year} ${siteConfig.author}`}</p>
-	</div>
+{/* The end of every page: how to reach me, and the way back to the sky. */}
+<footer class='foot' data-nosnippet>
+	<p class='foot-mail'><a href={`mailto:${email}`} set:text={email} /></p>
+	<p class='foot-icons'>
+		<a href={github} {...external} aria-label='GitHub'><Icon name='github' /></a>
+		<a href={linkedin} {...external} aria-label='LinkedIn'><Icon name='linkedin' /></a>
+		<a href='/rss.xml' data-astro-reload data-astro-prefetch='false' aria-label='RSS feed'
+			><Icon name='rss' /></a
+		>
+	</p>
+	<p class='foot-name'>{siteConfig.author}, {siteConfig.role.toLowerCase()} in dhaka</p>
+	<p class='foot-sky'><a href={sky}>sky version</a></p>
 </footer>

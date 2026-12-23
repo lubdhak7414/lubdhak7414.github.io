@@ -10,9 +10,9 @@ const meta = {
 }
 ---
 
-<ShellLayout meta={meta} page='error'>
+<ShellLayout meta={meta} word='404'>
 	<header class='page-head'>
-		<p class='label'>404 · Page not found</p>
+		<p class='label'>404 · page not found</p>
 		<h1>This page pulled a disappearing act.</h1>
 	</header>
 
@@ -24,10 +24,10 @@ const meta = {
 	</div>
 
 	<p class='actions'>
-		<a class='button' href='/'>Take me home</a>
-		<button id='roll-excuse' type='button' class='text-button'>Roll another excuse</button>
+		<a class='btn btn--solid' href='/'>back to the sky</a>
+		<button id='roll-excuse' type='button' class='btn'>roll another excuse</button>
 	</p>
-	<p class='page-note'>…or browse <a href='/blog/'>Writing</a> instead.</p>
+	<p class='page-note'>…or browse the <a href='/blog/'>writing</a> instead.</p>
 
 	<script is:inline type='application/json' id='excuses-data' set:html={jsonLdScript(excuses)} />
 

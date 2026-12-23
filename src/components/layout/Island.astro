@@ -1,0 +1,89 @@
+---
+/* The menu, the same on every page: a floating island that says where you are and opens into the
+four places. The links are real addresses; the home page takes them over and flies there instead
+(engine.js). Behaviour: src/scripts/island.js, look: src/styles/island.css. */
+export type Place = 'projects' | 'writing' | 'work' | 'about'
+
+interface Props {
+	place?: Place | undefined
+	/** What the closed island says after the slash, when it is not the place's own name. */
+	word?: string | undefined
+	/** The home page shows it itself, once its first arrival is over. */
+	home?: boolean
+}
+
+const places: { key: Place; label: string; href: string }[] = [
+	{ key: 'projects', label: 'projects', href: '/projects/' },
+	{ key: 'writing', label: 'writing', href: '/blog/' },
+	{ key: 'work', label: 'work with me', href: '/contact/' },
+	{ key: 'about', label: 'about', href: '/about/' }
+]
+const { place, home = false } = Astro.props
+const word = Astro.props.word ?? places.find(({ key }) => key === place)?.label ?? ''
+---
+
+<nav
+	class:list={['nav', 'raw', { on: !home }]}
+	id='nav'
+	aria-label='pages'
+	data-place={place}
+	data-word={word}
+	data-astro-transition-persist='island'
+>
+	<div class='nav-head'>
+		<span class='nav-crumb' id='navCrumb'>
+			<a class='nav-home' id='navHome' href='/' aria-label='saf1, home'
+				><svg class='mark' viewBox='-6 -6 12 12' aria-hidden='true'
+					><circle r='1.7' fill='currentColor'></circle><path
+						d='M0-3.2V-6M0 3.2V6M-3.2 0H-6M3.2 0H6M2.3-2.3l1.1-1.1M2.3 2.3l1.1 1.1M-2.3 2.3l-1.1 1.1M-2.3-2.3l-1.1-1.1'
+						stroke='currentColor'
+						stroke-width='.9'></path></svg
+				>saf1</a
+			>
+			<span class='nav-sep' id='navSep' aria-hidden='true'><span></span></span>
+			<button
+				class='nav-toggle'
+				id='navToggle'
+				type='button'
+				aria-expanded='false'
+				aria-controls='navList'
+				><span class='nav-slot' id='navSlot'><span class='nav-word' set:text={word} /></span><svg
+					class='nav-caret'
+					id='navCaret'
+					viewBox='0 0 8 5'
+					aria-hidden='true'><path d='M0 0h8L4 5z'></path></svg
+				></button
+			>
+		</span>
+	</div>
+	<div class='nav-links'>
+		<div class='nav-row' id='navRow'>
+			<ul class='nav-list' id='navList'>
+				{
+					places.map(({ key, label, href }, i) => (
+						<li>
+							<a
+								class='nav-it'
+								href={href}
+								data-go={key}
+								aria-current={key === place ? 'page' : undefined}
+							>
+								<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+			<div class='nav-marker' aria-hidden='true'></div>
+			<ul class='nav-ink' aria-hidden='true' inert>
+				{
+					places.map(({ label }, i) => (
+						<li>
+							<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</nav>

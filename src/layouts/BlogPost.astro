@@ -8,9 +8,7 @@ import AuthorBox from '@/components/AuthorBox.astro'
 import CoverFigure from '@/components/CoverFigure.astro'
 import BalloonSurprise from '@/components/blog/BalloonSurprise.astro'
 import SeriesBlock from '@/components/blog/SeriesBlock.astro'
-import WritingDirectory from '@/components/blog/WritingDirectory.astro'
 import Gist from '@/components/doc/Gist.astro'
-import SideNext from '@/components/doc/SideNext.astro'
 import UpNext from '@/components/doc/UpNext.astro'
 
 import type { Series } from '@/utils'
@@ -124,7 +122,19 @@ const coverPhones = import.meta.glob<ImageMetadata>('/src/content/post/*/cover-p
 	eager: true
 })
 const coverPhone = coverPhones[`/src/content/post/${post.id}/cover-phone.webp`]
-const body = await Astro.slots.render('default')
+// The drawings (an image with its .svg source beside it) print in ink, like the rest of the site;
+// photos, screenshots and the course figures, where colour carries meaning, keep theirs.
+const sources = Object.keys(import.meta.glob('/src/content/post/*/*.svg', { query: '?url' }))
+	.filter((path) => path.startsWith(`/src/content/post/${post.id}/`))
+	.map((path) =>
+		path
+			.split('/')
+			.pop()!
+			.replace(/\.svg$/, '')
+	)
+const inked = (img: string) =>
+	sources.some((name) => img.includes(`/${name}.`)) ? img.replace('<img', '<img data-drawn') : img
+const body = (await Astro.slots.render('default')).replace(/<img\b[^>]*>/g, inked)
 const content = keepCode(
 	series
 		? body.replace(/<img\b[^>]*>/g, figure)
@@ -179,8 +189,7 @@ const blogPostingSchema = {
 		tags,
 		title
 	}}
-	page='writing'
-	reading
+	place='writing'
 >
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(blogPostingSchema)} is:inline />
@@ -188,25 +197,13 @@ const blogPostingSchema = {
 	</Fragment>
 	<Fragment slot='side'>
 		<TOC headings={headings} variant='sidebar' />
-		<WritingDirectory current={post.id} series={series} />
-		{
-			next && next.id !== post.id && (
-				<SideNext
-					label={
-						series ? (crossing ? `On to the ${crossing.section.label}` : 'Next note') : 'Read next'
-					}
-					href={`/blog/${next.id}/`}
-					title={next.data.title}
-				/>
-			)
-		}
 	</Fragment>
 
 	<article class='doc doc--post'>
 		<header class='doc-head'>
 			<div class='doc-kicker'>
 				<p class='label'>
-					<a href='/blog/'>Writing</a>
+					<a href='/blog/'>writing</a>
 					{
 						series && (
 							<>
@@ -229,7 +226,7 @@ const blogPostingSchema = {
 		<Gist takeaways={takeaways} />
 		{
 			coverImage && (
-				<div class='doc-cover'>
+				<div class='doc-cover doc-cover--drawn'>
 					<CoverFigure
 						src={coverImage.src}
 						alt={coverImage.alt}
@@ -285,6 +282,7 @@ const blogPostingSchema = {
 					meta={isoDate(next.data.publishDate)}
 					go='Read the article'
 					image={next.data.coverImage}
+					drawn
 					back={{ href: '/blog/', label: '← All writing' }}
 				/>
 			)

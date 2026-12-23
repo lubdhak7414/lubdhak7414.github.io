@@ -8,7 +8,6 @@ import Gist from '@/components/doc/Gist.astro'
 import Spec from '@/components/doc/Spec.astro'
 import type { SpecRow } from '@/components/doc/Spec.astro'
 import UpNext from '@/components/doc/UpNext.astro'
-import ProjectDirectory from '@/components/project/ProjectDirectory.astro'
 import { PERSON_ID, displayTags, getAllProjects, getEntrySocialImage, jsonLdScript } from '@/utils'
 import { keepCode, typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
@@ -33,6 +32,8 @@ const updated = updatedDate && updatedDate.valueOf() !== publishDate.valueOf() ?
 
 // This project's place in the homepage order, which the previous/next links follow.
 const all = await getAllProjects()
+// The first five are planets on the home page (index.astro).
+const planet = all.findIndex((p) => p.id === project.id) < 5
 const place = (id: string) => `${all.findIndex((p) => p.id === id) + 1} / ${all.length}`
 const around = prev && next && next.id !== project.id ? { prev, next } : null
 const short = (p: CollectionEntry<'project'>) => p.data.name ?? p.data.title
@@ -92,8 +93,9 @@ const breadcrumbSchema = {
 		tags,
 		title
 	}}
-	page='work'
-	reading
+	place='projects'
+	word={short(project)}
+	sky={planet ? `#${project.id}` : ''}
 >
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(articleSchema)} is:inline />
@@ -101,14 +103,13 @@ const breadcrumbSchema = {
 	</Fragment>
 	<Fragment slot='side'>
 		<TOC headings={headings} variant='sidebar' />
-		<ProjectDirectory current={project.id} variant='side' />
 	</Fragment>
 
 	<article class='doc doc--case'>
 		<header class='doc-head'>
 			<div class='doc-kicker'>
 				<p class='label'>
-					{data.draft && 'Draft · '}<a href='/projects/'>Projects</a>
+					{data.draft && 'Draft · '}<a href='/projects/'>projects</a>
 				</p>
 			</div>
 			<h1 class='doc-title'>{headline}</h1>
@@ -142,5 +143,4 @@ const breadcrumbSchema = {
 			/>
 		)
 	}
-	<ProjectDirectory current={project.id} variant='page' />
 </ShellLayout>

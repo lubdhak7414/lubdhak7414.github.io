@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets'
+import avatar from '@/assets/face.png'
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import { getAllPosts, getAllProjects, getSeries, jsonLdScript, personSchema } from '@/utils'
 import { entryHref, type Entry } from '@/utils/post'
@@ -59,25 +61,34 @@ const aboutPageSchema = {
 }
 ---
 
-<ShellLayout meta={{ title: 'About', description: aboutDescription }} page='about'>
+<ShellLayout meta={{ title: 'About', description: aboutDescription }} place='about'>
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(personSchema)} is:inline />
 		<script type='application/ld+json' set:html={jsonLdScript(aboutPageSchema)} is:inline />
 	</Fragment>
 
+	<header class='page-head me'>
+		<Image src={avatar} alt='' width={168} height={168} loading='eager' />
+		<h1>{siteConfig.author}</h1>
+		<p class='page-note'>{siteConfig.role} · Dhaka</p>
+	</header>
 	<section aria-labelledby='do-h'>
-		<div class='sec'><h2 id='do-h'>What I do</h2></div>
+		<div class='sec'><h2 id='do-h'>what i do</h2></div>
 		<div class='text'>
 			<p>
 				I’m a software developer in Dhaka. I work on web apps at Metaora, a software company in
 				Atlanta, and since 2019 I’ve built and fixed WordPress sites for small businesses. Outside
 				work I write small open-source tools for the Linux desktop.
 			</p>
+			<p>
+				Lubdhak is the Bengali name for Sirius, the brightest star. You have looked at it once in
+				your life (hopefully).
+			</p>
 		</div>
 	</section>
 	<section id='background' aria-labelledby='background-h'>
 		<div class='sec'>
-			<h2 id='background-h'>Background</h2>
+			<h2 id='background-h'>background</h2>
 		</div>
 		<ul class='rows'>
 			<li class='row'>
@@ -168,7 +179,7 @@ const aboutPageSchema = {
 		</dl>
 	</section>
 	<section aria-labelledby='os-h'>
-		<div class='sec'><h2 id='os-h'>Open source</h2></div>
+		<div class='sec'><h2 id='os-h'>open source</h2></div>
 		<div class='text'>
 			<p>
 				Most of my projects are public. I write about what I’m working on in the blog here, and the
@@ -177,17 +188,24 @@ const aboutPageSchema = {
 				>.
 			</p>
 			<p>
-				Want to see what I’ve built? See <a href='/projects/'>Projects</a>, or
-				<a href='/blog/'>Writing</a> for the write-ups.
+				Want to see what I’ve built? See <a href='/projects/'>projects</a>, or
+				<a href='/blog/'>writing</a> for the write-ups.
 			</p>
 		</div>
 	</section>
 	<p class='about-tools'>
-		<a href='/tools/'>The tools I use day to day <span aria-hidden='true'>→</span></a>
+		<a href='/tools/'>the tools i use day to day <span aria-hidden='true'>→</span></a>
 	</p>
 </ShellLayout>
 
 <style>
+	.me img {
+		width: 5.25rem;
+		height: 5.25rem;
+		margin-bottom: 1.25rem;
+		border-radius: 50%;
+		object-fit: cover;
+	}
 	.row-proof {
 		display: flex;
 		gap: 0.75rem;
@@ -197,7 +215,7 @@ const aboutPageSchema = {
 	}
 	.row-see {
 		flex: none;
-		font: 400 0.75rem/1.75 var(--mono);
+		font: 400 0.8125rem/1.75 var(--sans);
 		color: var(--faint);
 	}
 	.row-links {
@@ -219,7 +237,7 @@ const aboutPageSchema = {
 	}
 	.about-tools {
 		margin-top: 3rem;
-		font: 400 0.8125rem/1.6 var(--mono);
+		font: 400 0.8125rem/1.6 var(--sans);
 	}
 	.about-tools a {
 		display: inline-block;

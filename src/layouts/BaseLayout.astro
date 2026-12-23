@@ -24,9 +24,6 @@ const {
 		title
 	}
 } = Astro.props
-
-// No header and no global footer: ShellLayout's sidebar carries the navigation and the
-// site notice on every page.
 ---
 
 <html lang={siteConfig.lang}>
@@ -53,10 +50,36 @@ const {
 		}
 		<!--email_off-->
 		<a class='skip-link' href='#content'>Skip to content</a>
+		<slot name='nav' />
 		<main id='content'>
 			<slot />
 		</main>
 		<script>
+			import { createIsland } from '@/scripts/island.js'
+
+			// The menu stays in place while the router swaps the page under it (transition persist), so
+			// it is started once; each new page only tells it where it is now.
+			const navEl = document.getElementById('nav')
+			if (navEl) {
+				const island = createIsland({
+					navEl,
+					place: navEl.dataset.place ?? null,
+					word: navEl.dataset.word ?? ''
+				})
+				document.addEventListener('astro:before-swap', (e) => {
+					const to = e.newDocument.getElementById('nav')
+					if (!to) return
+					document.addEventListener(
+						'astro:after-swap',
+						() => {
+							island.setCur(to.dataset.place ?? null)
+							island.setPlace(to.dataset.word ?? '')
+						},
+						{ once: true }
+					)
+				})
+			}
+
 			// After a link swaps the page in, move keyboard focus to the new page's heading, as a full
 			// load would (the next Tab lands in the new page; screen readers hear where they are).
 			// Back/Forward and links to a #section keep the browser's own position.

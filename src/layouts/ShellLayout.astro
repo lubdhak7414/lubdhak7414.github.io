@@ -2,53 +2,49 @@
 import type { SiteMeta } from '@/types'
 
 import Footer from '@/components/layout/Footer.astro'
-import MobileNav from '@/components/layout/MobileNav.astro'
-import Sidebar from '@/components/layout/Sidebar.astro'
-import type { Section } from '@/components/layout/Sidebar.astro'
+import Island from '@/components/layout/Island.astro'
+import type { Place } from '@/components/layout/Island.astro'
 
 import PageLayout from './BaseLayout.astro'
-import { siteConfig } from '@/site-config'
 
 interface Props {
 	meta: SiteMeta
-	page: Section
-	/** Case studies and articles: the sidebar opens with a path line, not the identity block. */
-	reading?: boolean
+	/** Which of the four places the page belongs to: the menu marks it. */
+	place?: Place | undefined
+	/** What the menu says after "saf1 /", when it is not the place's own name. */
+	word?: string | undefined
+	/** The same thing on the home page, as its hash ("#writing"). */
+	sky?: string | undefined
 }
 
-const { meta, page, reading = false } = Astro.props
+const { meta, place, word, sky } = Astro.props
+const inSky: Record<Place, string> = {
+	projects: '',
+	writing: '#writing',
+	work: '#contact',
+	about: '#about'
+}
 ---
 
 {
-	/* Every page: the sidebar (sticky on wide screens) and the page beside it. Slots: `side`
-goes under the navigation (or the path line); `head` takes JSON-LD. */
+	/* Every page but home: the menu, one column, the footer. Slots: `side` is the contents list of a
+long page (beside the column where there is room); `head` takes JSON-LD. */
 }
 <PageLayout meta={meta}>
 	<slot name='head' />
-	<MobileNav page={page} />
-	<div class='frame'>
-		<Sidebar page={page} reading={reading}>
-			<slot name='side' />
-		</Sidebar>
+	<Island slot='nav' place={place} word={word} />
+	<div class='column'>
+		{
+			Astro.slots.has('side') && (
+				<aside class='rail'>
+					<slot name='side' />
+				</aside>
+			)
+		}
 		<div class='main'>
 			<slot />
-			{
-				/* Every page but Contact ends with the email as text and a link to Contact, so a visitor
-				who lands on a case study or article from an email signature has a next step. */
-			}
-			{
-				page !== 'contact' && (
-					<p class='foot-contact'>
-						<span>Email</span>
-						<a href={`mailto:${siteConfig.socials.email}`} set:text={siteConfig.socials.email} />
-						<span aria-hidden='true'>·</span>
-						<a href='/contact/'>Contact</a>
-					</p>
-				)
-			}
-			{/* Below 960px the sidebar's footer note moves to the end of the page. */}
-			<Footer class='main-foot' />
 		</div>
+		<Footer sky={`/${sky ?? (place ? inSky[place] : '')}`} />
 	</div>
 	<slot name='after' />
 </PageLayout>

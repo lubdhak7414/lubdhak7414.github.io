@@ -5,6 +5,7 @@ import { Icon } from 'astro-icon/components'
 
 import avatar from '@/assets/face.png'
 import HeadMeta from '@/components/HeadMeta.astro'
+import Island from '@/components/layout/Island.astro'
 import {
 	entryHref,
 	getAllPosts,
@@ -17,6 +18,8 @@ import {
 } from '@/utils'
 import { siteConfig } from '@/site-config'
 import { githubActivity } from '@/utils/githubActivity'
+import '@/styles/montserrat.css'
+import '@/styles/island.css'
 import '@/styles/orbit.css'
 
 /* The orbit home page: the whole site as one sky. Everything a visitor can read
@@ -24,8 +27,10 @@ here comes from the content collections and the site config; the engine only mov
 JavaScript the same HTML reads as a plain page with working links. */
 const { email, github, linkedin } = siteConfig.socials
 
+// The first five by homePageIdx are the planets; the plain list has them all.
+const all = await getAllProjects()
 const projects = await Promise.all(
-	(await getAllProjects()).map(async (entry) => {
+	all.slice(0, 5).map(async (entry) => {
 		const { data } = entry
 		const { remarkPluginFrontmatter } = await render(entry)
 		const picture = data.shot ?? data.coverImage
@@ -157,6 +162,9 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 					))
 				}
 			</ul>
+			<p class='s-all'>
+				<a data-unit data-fly href='/projects/'>all {all.length} projects</a>
+			</p>
 			<p class='s-time' data-unit><span id='sTime'></span> in dhaka</p>
 			<a
 				class='gh'
@@ -202,64 +210,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		</aside>
 		<div id='pbtns'></div>
 
-		<nav class='nav' id='nav' aria-label='pages'>
-			<div class='nav-head'>
-				<span class='nav-crumb' id='navCrumb'>
-					<button class='nav-home' id='navHome' type='button' aria-label='saf1, back to the sky'
-						><svg class='mark' viewBox='-6 -6 12 12' aria-hidden='true'
-							><circle r='1.7' fill='currentColor'></circle><path
-								d='M0-3.2V-6M0 3.2V6M-3.2 0H-6M3.2 0H6M2.3-2.3l1.1-1.1M2.3 2.3l1.1 1.1M-2.3 2.3l-1.1 1.1M-2.3-2.3l-1.1-1.1'
-								stroke='currentColor'
-								stroke-width='.9'></path></svg
-						>saf1</button
-					>
-					<span class='nav-sep' id='navSep' aria-hidden='true'><span></span></span>
-					<button
-						class='nav-toggle'
-						id='navToggle'
-						type='button'
-						aria-expanded='false'
-						aria-controls='navList'
-						><span class='nav-slot' id='navSlot'><span class='nav-word'>projects</span></span><svg
-							class='nav-caret'
-							id='navCaret'
-							viewBox='0 0 8 5'
-							aria-hidden='true'><path d='M0 0h8L4 5z'></path></svg
-						></button
-					>
-				</span>
-			</div>
-			<div class='nav-links'>
-				<div class='nav-row' id='navRow'>
-					<ul class='nav-list' id='navList'>
-						{
-							[
-								['projects', 'projects'],
-								['writing', 'writing'],
-								['work', 'work with me'],
-								['about', 'about']
-							].map(([go, label], i) => (
-								<li>
-									<button class='nav-it' type='button' data-go={go}>
-										<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
-									</button>
-								</li>
-							))
-						}
-					</ul>
-					<div class='nav-marker' aria-hidden='true'></div>
-					<ul class='nav-ink' aria-hidden='true' inert>
-						{
-							['projects', 'writing', 'work with me', 'about'].map((label, i) => (
-								<li>
-									<span class='nav-w' style={`--p:var(--p${i})`} set:text={label} />
-								</li>
-							))
-						}
-					</ul>
-				</div>
-			</div>
-		</nav>
+		<Island place='projects' home />
 
 		<div class='stage' id='stage'>
 			<section class='work' id='work' aria-label='work with me'>
@@ -376,7 +327,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 
 		<div class='corner'>
 			<button class='replay' id='replay' type='button'>replay</button>
-			<a class='replay on' id='plain' href='/plain/'>plain version</a>
+			<a class='replay on' id='plain' href='/projects/'>plain version</a>
 		</div>
 		<div class='day' id='day' aria-hidden='true'></div>
 		<div class='veil' id='veil' aria-hidden='true'></div>

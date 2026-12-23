@@ -33,6 +33,10 @@ function cachedChrome() {
 		return undefined
 	}
 }
+// The page's typeface for the diagram labels, as a style sheet the headless browser can load.
+const face = (weight) =>
+	`@font-face{font-family:Montserrat;font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(new URL(`./public/fonts/montserrat-latin-${weight}-normal.woff2`, import.meta.url), 'base64')})}`
+const montserratCss = `data:text/css;base64,${Buffer.from(face(400) + face(600)).toString('base64')}`
 import expressiveCode from 'astro-expressive-code'
 import { siteConfig, expressiveCodeOptions } from './src/site.config'
 import icon from 'astro-icon'
@@ -138,21 +142,22 @@ export default defineConfig({
 					{
 						strategy: 'inline-svg',
 						launchOptions: { executablePath: cachedChrome() },
-						// The site's tokens, Plex at 16px (the page's font, so labels measure the
-						// same as they draw) and tight spacing so a diagram fits a phone column
+						css: montserratCss,
+						// The site's tokens, Montserrat at 15px (the page's font, handed to the
+						// browser so labels measure as they draw) and tight spacing so a diagram fits a phone column
 						// with its text at 11px or more.
 						mermaidConfig: {
 							theme: 'base',
-							fontFamily: 'IBM Plex Sans, sans-serif',
+							fontFamily: 'Montserrat, sans-serif',
 							themeVariables: {
-								fontFamily: 'IBM Plex Sans, sans-serif',
-								fontSize: '16px',
+								fontFamily: 'Montserrat, sans-serif',
+								fontSize: '15px',
 								background: '#ffffff',
-								primaryColor: '#f5f6f7',
-								primaryTextColor: '#15171a',
-								primaryBorderColor: '#c9cdd2',
-								lineColor: '#565c66',
-								textColor: '#15171a',
+								primaryColor: '#f5f5f5',
+								primaryTextColor: '#161616',
+								primaryBorderColor: '#c5c5c5',
+								lineColor: '#494949',
+								textColor: '#161616',
 								edgeLabelBackground: '#ffffff'
 							},
 							flowchart: { nodeSpacing: 28, rankSpacing: 36, padding: 12, wrappingWidth: 180 }

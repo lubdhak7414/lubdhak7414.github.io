@@ -15,12 +15,14 @@ interface Props {
 	/** The call to action under the text. */
 	go: string
 	image?: { src: ImageMetadata; alt: string } | undefined
+	/** The image is a drawn card, not a screenshot: it prints in ink. */
+	drawn?: boolean
 	/** A quieter link back (the previous case study), under the main one. */
 	back?: { href: string; label: string } | undefined
 	/** Shown on devices with a keyboard: how to flip with the arrow keys. */
 }
 
-const { label, count, href, title, text, meta, go, image, back } = Astro.props
+const { label, count, href, title, text, meta, go, image, drawn = false, back } = Astro.props
 ---
 
 {
@@ -35,7 +37,7 @@ is one link (the title's link stretches over it). */
 	<div class:list={['upnext-card', !image && 'upnext-card--text']}>
 		{
 			image && (
-				<span class='upnext-media' aria-hidden='true'>
+				<span class:list={['upnext-media', { 'upnext-media--drawn': drawn }]} aria-hidden='true'>
 					<Image
 						src={image.src}
 						alt=''

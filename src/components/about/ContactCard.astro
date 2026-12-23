@@ -425,11 +425,10 @@ const stars = [
 
 <style>
 	.card {
-		/* The sun's own colour, used only by the skies. */
-		--sun: #e09b0b;
+		--sun: var(--text);
 		padding: 1.5rem;
 		border: 1px solid var(--line);
-		border-radius: 6px;
+		border-radius: 14px;
 	}
 
 	/* ---------- Two skies ---------- */
@@ -603,7 +602,7 @@ const stars = [
 		display: flex;
 		gap: 0.5ch;
 		transform: translateX(-50%);
-		font: 400 0.75rem/1.65 var(--mono);
+		font: 400 0.8125rem/1.65 var(--sans);
 		color: var(--faint);
 		white-space: nowrap;
 	}
@@ -614,7 +613,7 @@ const stars = [
 		margin-top: 0.5rem;
 		padding-inline: 0.5rem;
 		text-align: center;
-		font: 400 0.75rem/1.6 var(--mono);
+		font: 400 0.8125rem/1.6 var(--sans);
 	}
 	.sky-name {
 		color: var(--faint);
@@ -625,7 +624,7 @@ const stars = [
 		display: block;
 		min-width: 5ch;
 		min-height: 1.5rem;
-		font: 500 1rem/1.5 var(--mono);
+		font: 500 1rem/1.5 var(--sans);
 		font-variant-numeric: tabular-nums;
 		color: var(--text);
 	}
@@ -688,7 +687,7 @@ const stars = [
 		margin-top: 0.5rem;
 	}
 	.reach-addr {
-		font: 600 clamp(1.5rem, 1.2rem + 1vw, 2rem) / 1.25 var(--sans);
+		font: 300 clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem) / 1.25 var(--sans);
 		letter-spacing: -0.015em;
 		color: var(--text);
 		text-decoration: underline;
@@ -709,11 +708,11 @@ const stars = [
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
-		padding: 0 0.75rem;
+		padding: 0 1.1rem;
 		border: 1px solid var(--line-strong);
-		border-radius: 4px;
+		border-radius: 999px;
 		background: var(--bg);
-		font: 400 0.75rem/1 var(--mono);
+		font: 400 0.8125rem/1 var(--sans);
 		color: var(--muted);
 		cursor: pointer;
 		transition:
@@ -730,7 +729,7 @@ const stars = [
 	}
 	.reach-copy-text {
 		min-width: 6ch;
-		text-align: left;
+		text-align: center;
 	}
 	/* The icon morphs: the two sheets fade and shrink away while the check draws in. */
 	.reach-icon {
@@ -792,7 +791,7 @@ const stars = [
 		line-height: 1.5;
 	}
 	.reach-else-key {
-		font: 400 0.75rem var(--mono);
+		font: 400 0.75rem var(--sans);
 		color: var(--faint);
 	}
 	.reach-else a {

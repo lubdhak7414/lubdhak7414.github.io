@@ -3,39 +3,20 @@
 // The orbit home page: every animation is computed live here, no library, no video.
 // Started from the "expand the universe" handoff (branch orbit/4-nav-springy).
 import { sirius, constellation, figure } from './sky.js'
+import { bezier, clamp } from '../ease.js'
+import { createIsland } from '../island.js'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
-	// the poster's seven planets, then two more on the same orbits; the three inner ones are close
-	// together, so they take the shortest names
-	const SLOTS = {
-		outer: [
-			[195.2, 328.6, 4.41],
-			[168.4, 122.9, 4.48],
-			[71.3, 429.8, 4.3],
-			[355.5, 518.3, 4.15],
-			[464.5, 397, 3.6],
-			[352, 141.5, 3.6]
-		],
-		inner: [
-			[316.5, 284.0, 3.09],
-			[378.5, 237.5, 2.76],
-			[436.5, 245.5, 2.76]
-		]
-	}
-	// the first project always gets the first outer planet; anything past nine stays in the list only
-	const PROJECTS = DATA.projects.slice(0, 9)
-	const shortest = PROJECTS.slice(1)
-		.sort((a, b) => a.name.length - b.name.length)
-		.slice(0, Math.max(0, Math.min(3, PROJECTS.length - 4)))
-	{
-		let o = 0,
-			i = 0
-		PROJECTS.forEach((p) => {
-			const s = shortest.includes(p) ? SLOTS.inner[i++] : SLOTS.outer[o++]
-			;[p.px, p.py, p.r] = s
-		})
-	}
+	// five of the poster's planets (x, y, size), spread round the star; the first project gets the largest
+	const PROJECTS = DATA.projects
+	;[
+		[168.4, 122.9, 4.48],
+		[464.5, 397, 4.3],
+		[352, 141.5, 3.6],
+		[195.2, 328.6, 4.41],
+		[355.5, 518.3, 4.15]
+	].forEach(([x, y, r], i) => Object.assign(PROJECTS[i] || {}, { px: x, py: y, r }))
 	// poster px -> sky units (1 unit = 250 poster px), centred on the star
 	const POSTER = { sx: 347.3, sy: 289.5, unit: 250 }
 	PROJECTS.forEach((p) => {
@@ -66,6 +47,7 @@ import { sirius, constellation, figure } from './sky.js'
 	setInterval(tickClock, 10000)
 	const sideParts = () => [
 		sideEl.querySelector('.s-pick'),
+		sideEl.querySelector('.s-all a'),
 		sideEl.querySelector('.s-time'),
 		$('gh').parentNode,
 		$('ghLine'),
@@ -121,34 +103,10 @@ import { sirius, constellation, figure } from './sky.js'
 	}
 	const rand = mulberry32(9)
 	const rr = (a, b) => a + rand() * (b - a)
-	const clamp = (v) => Math.max(0, Math.min(1, v))
 	const lerp = (a, b, t) => a + (b - a) * t
 	const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 	const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-	// a cubic-bezier ease, like an After Effects keyframe curve
-	function bezier(x1, y1, x2, y2) {
-		const cx = 3 * x1,
-			bx = 3 * (x2 - x1) - cx,
-			ax = 1 - cx - bx
-		const cy = 3 * y1,
-			by = 3 * (y2 - y1) - cy,
-			ay = 1 - cy - by
-		const sx = (t) => ((ax * t + bx) * t + cx) * t
-		const sy = (t) => ((ay * t + by) * t + cy) * t
-		const dsx = (t) => (3 * ax * t + 2 * bx) * t + cx
-		return function (x) {
-			if (x <= 0) return 0
-			if (x >= 1) return 1
-			let t = x
-			for (let i = 0; i < 8; i++) {
-				const d = dsx(t)
-				if (Math.abs(d) < 1e-6) break
-				t -= (sx(t) - x) / d
-			}
-			return sy(Math.max(0, Math.min(1, t)))
-		}
-	}
 	// ONE curve for every part of the telescope move: position, zoom, lens and blur
 	const CAMERA_EASE = bezier(0.7, 0, 0.3, 1)
 	const CAMERA_MS = 1500
@@ -164,7 +122,7 @@ import { sirius, constellation, figure } from './sky.js'
 
 	// ======================= the universe =======================
 	// Exactly the "we are in orbit" poster, measured from the image (500 x 720 px):
-	// three rings around the star (the poster's innermost one made room for the rays), four tilted orbits, seven planets (the projects), a tiny moon.
+	// three rings around the star (the poster's innermost one made room for the rays), four tilted orbits, five of its planets (the projects), a tiny moon.
 	// Thin lines on a blank black sheet. Nothing else: no dust, no moving dots.
 	const P2U = (v) => v / POSTER.unit
 	const rings = [30.4, 61.0, 98.3].map((r, i) => ({
@@ -763,7 +721,7 @@ import { sirius, constellation, figure } from './sky.js'
 		nameEl.classList.remove('snap')
 		sideEl.classList.remove('snap')
 		pbtns.forEach((b) => b.classList.remove('on'))
-		navPlaceNow('projects')
+		island.placeNow('projects')
 		setTimeout(
 			() => {
 				nameEl.classList.add('on')
@@ -794,7 +752,7 @@ import { sirius, constellation, figure } from './sky.js'
 		plainLink.classList.add('on')
 		sideEl.classList.remove('on')
 		navEl.classList.remove('on')
-		closeNav()
+		island.close()
 		pbtns.forEach((b) => b.classList.remove('on'))
 		startBtn.classList.remove('gone')
 		hit.classList.remove('gone')
@@ -1053,7 +1011,7 @@ import { sirius, constellation, figure } from './sky.js'
 		nameEl.classList.add('dim')
 		corner(false)
 		sideEl.classList.add('dim')
-		setNavPlace(p.name)
+		island.setPlace(p.name)
 		pbtns.forEach((b) => b.classList.remove('on'))
 		// Anchor the camera on the star itself. Now zooming scales the sky around the star,
 		// and moving just glides the star to the lens. Both run on the same curve, so they stay in sync.
@@ -1087,7 +1045,7 @@ import { sirius, constellation, figure } from './sky.js'
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		cam.set(anchoredHome(focus), CAMERA_MS, CAMERA_EASE)
 		lens.set(0, CAMERA_MS, CAMERA_EASE)
-		setNavPlace('projects')
+		island.setPlace('projects')
 		setTimeout(
 			() => {
 				cam.jump(HOME_CAM)
@@ -1421,9 +1379,8 @@ import { sirius, constellation, figure } from './sky.js'
 	$('closeLens').addEventListener('click', closeLens)
 	window.addEventListener('keydown', (e) => {
 		if (e.key !== 'Escape') return
-		if (navIsOpen) {
-			nf.sup = true
-			closeNav()
+		if (island.isOpen()) {
+			island.dismiss()
 			return
 		}
 		if (mode === 'page') closePage(false)
@@ -1448,6 +1405,8 @@ import { sirius, constellation, figure } from './sky.js'
 	})()
 	const ABOUT_MS = 2000
 	let place = 'projects'
+	// "plain version" opens the same place as an ordinary page
+	const PLAIN = { projects: '/projects/', writing: '/blog/', work: '/contact/', about: '/about/' }
 
 	const aboutRight = () => [
 		...$('abRight').querySelectorAll(
@@ -1461,408 +1420,32 @@ import { sirius, constellation, figure } from './sky.js'
 		else wrapUnit(el)
 	})
 
-	// ---- the menu: a floating island ----
-	// Every moving part (size, radius, press, each word, the marker's two edges, its pop, the place word)
-	// is a "motion". By default each one moves on ONE no-bounce curve (NAV_EASE over NAV_MS) and all of a
-	// move's parts start together. With --nav-spring: 1 on .nav they use springs and a stagger instead.
-	const navToggle = $('navToggle'),
-		navHome = $('navHome'),
-		navCrumb = $('navCrumb'),
-		navRow = $('navRow'),
-		navSlot = $('navSlot'),
-		navCaret = $('navCaret')
-	const navLinksWrap = navEl.querySelector('.nav-links'),
-		navLinks = [...navEl.querySelectorAll('.nav-it')]
-	const NAV_KEYS = navLinks.map((b) => b.dataset.go),
-		NAV_WORDS = navLinks.map((b) => b.textContent.trim())
-	const NAV_SPRING = parseFloat(getComputedStyle(navEl).getPropertyValue('--nav-spring')) > 0
-	const NAV_MS = 650,
-		NAV_EASE = bezier(0.2, 0.9, 0.1, 1),
-		NAV_PRESS_MS = 100
-	// the spring presets (stiffness, damping ratio; mass 1)
-	const NAV_PRESETS = {
-		wide: [380, 0.58],
-		tall: [380, 0.72],
-		tuck: [520, 0.8],
-		press: [900, 0.9],
-		release: [500, 0.6],
-		word: [320, 0.62],
-		lean: [240, 0.7],
-		gone: [1200, 1],
-		vanish: [4000, 1],
-		pop: [420, 0.45],
-		lead: [520, 0.75],
-		trail: [220, 0.85],
-		fly: [360, 0.72],
-		roll: [420, 0.9]
-	}
-	// the spring gain: --nav-spring-gain on .nav, or ?spring=N in the page's address (read once; invalid values are ignored).
-	// Each spring's overshoot (its first peak past the target) is multiplied by the gain, capped at 60%, and the damping
-	// ratio that gives that overshoot is solved for. Stiffness is unchanged, so the timing stays the same. Springs with no
-	// overshoot (damping 1) stay as they are. 1 = the presets as they are.
-	const NAV_GAIN = (() => {
-		let g = parseFloat(getComputedStyle(navEl).getPropertyValue('--nav-spring-gain'))
-		try {
-			const q = new URLSearchParams(location.search).get('spring')
-			if (q !== null && q.trim() !== '' && Number.isFinite(Number(q))) g = Number(q)
-		} catch {
-			/* not available here */
+	// ---- the menu (the same island as on every page): here a pick flies there instead of loading a page ----
+	const island = createIsland({
+		navEl,
+		place: 'projects',
+		word: 'projects',
+		intro: true,
+		pick(key, e) {
+			e.preventDefault()
+			go(key === 'home' ? 'projects' : key)
 		}
-		return Number.isFinite(g) ? Math.min(Math.max(g, 0), 5) : 1
-	})()
-	const NAV_OS_MAX = 0.6
-	const navGain = ([k, z]) => {
-		if (NAV_GAIN === 1 || z >= 1) return [k, z]
-		const os = Math.min(Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)) * NAV_GAIN, NAV_OS_MAX)
-		if (os < 1e-6) return [k, 1]
-		const L = -Math.log(os)
-		return [k, L / Math.sqrt(Math.PI * Math.PI + L * L)]
-	}
-	const NAV_SPRINGS = Object.fromEntries(
-		Object.entries(NAV_PRESETS).map(([name, s]) => [name, navGain(s)])
-	)
-	const navActive = new Set()
-	function motion(v) {
-		const m = {
-			v,
-			to: v,
-			vel: 0,
-			from: v,
-			t0: 0,
-			dur: NAV_MS,
-			k: 0,
-			z: 1,
-			spring: false,
-			set(to, feel) {
-				if (RM) {
-					m.jump(to)
-					return
-				}
-				if (to === m.to && navActive.has(m)) return // already heading there: keep the curve unbroken
-				m.to = to
-				if (NAV_SPRING) {
-					;[m.k, m.z] = NAV_SPRINGS[feel]
-					m.spring = true
-				} else {
-					m.spring = false
-					m.from = m.v
-					m.t0 = performance.now()
-					m.dur = feel === 'press' || feel === 'release' ? NAV_PRESS_MS : NAV_MS
-				}
-				if (m.v !== to || m.vel) navActive.add(m)
-			},
-			jump(to) {
-				m.v = m.to = m.from = to
-				m.vel = 0
-				navActive.delete(m)
-				navDirty = true
-			}
-		}
-		return m
-	}
-	const nm = {
-		w: motion(0),
-		h: motion(36),
-		r: motion(18),
-		s: motion(1),
-		slot: motion(0),
-		lx: motion(0),
-		ly: motion(0),
-		words: NAV_KEYS.map(() => motion(0)),
-		left: motion(0),
-		right: motion(0),
-		pop: motion(0),
-		enter: motion(1)
-	}
-	const geo = { closedW: 0, openW: 0, closedH: 36, openH: 72, rowW: 0 }
-	let navDirty = true,
-		navLast = 0
-	function navTick(now) {
-		const dt = Math.min(Math.max(now - navLast, 0), 64) / 1000
-		navLast = now
-		navWatchMoves()
-		if (navActive.size) {
-			const t = performance.now()
-			for (const m of navActive) {
-				let done
-				if (m.spring) {
-					// semi-implicit Euler in 1/240 s steps
-					const c = 2 * m.z * Math.sqrt(m.k),
-						n = Math.max(1, Math.ceil(dt * 240)),
-						h = dt / n
-					for (let i = 0; i < n; i++) {
-						m.vel += (-m.k * (m.v - m.to) - c * m.vel) * h
-						m.v += m.vel * h
-					}
-					done = Math.abs(m.v - m.to) < 0.001 && Math.abs(m.vel) < 0.01
-					if (done) {
-						m.v = m.to
-						m.vel = 0
-					}
-				} else {
-					const q = clamp((t - m.t0) / m.dur)
-					m.v = m.from + (m.to - m.from) * NAV_EASE(q)
-					done = q >= 1
-				}
-				if (done) navActive.delete(m)
-			}
-			navDirty = true
-		}
-		if (navDirty) {
-			navDirty = false
-			navPaint()
-		}
-	}
-	function navPaint() {
-		const s = navEl.style
-		s.setProperty('--iw', Math.round(nm.w.v) + 'px')
-		s.setProperty('--ih', nm.h.v.toFixed(2) + 'px')
-		s.setProperty('--ir', nm.r.v.toFixed(2) + 'px')
-		s.setProperty('--is', nm.s.v.toFixed(4))
-		s.setProperty('--lx', nm.lx.v.toFixed(2) + 'px')
-		s.setProperty('--ly', nm.ly.v.toFixed(2) + 'px')
-		nm.words.forEach((m, i) => s.setProperty('--p' + i, m.v.toFixed(4)))
-		navSlot.style.width = nm.slot.v.toFixed(2) + 'px'
-		const span = geo.openW - geo.closedW
-		navCaret.style.transform =
-			span > 0
-				? 'rotate(' + (clamp((nm.w.v - geo.closedW) / span) * 180).toFixed(2) + 'deg)'
-				: navIsOpen
-					? 'rotate(180deg)'
-					: ''
-		// the marker: it grows in with its pop and is kept inside the island's rounded edge.
-		// its height may overshoot by up to 12%; that limit is part of the overshoot, so it scales with the gain
-		const e = Math.max(0, nm.pop.v),
-			n = e > 1 ? e : clamp((e - 0.2) / 0.8),
-			k = Math.max(n, 0.9)
-		const l = Math.max(0, nm.right.v - nm.left.v) * Math.min(k, 1),
-			u = navMk.height * Math.min(k, 1 + 0.12 * (NAV_SPRING ? NAV_GAIN : 1))
-		const mid = (lo, a, b) => (a > b ? (a + b) / 2 : Math.min(Math.max(lo, a), b))
-		const d = nm.w.v / 2 - 10 - l / 2,
-			cx = mid((nm.left.v + nm.right.v) / 2, geo.rowW / 2 - d, geo.rowW / 2 + d)
-		const cy = mid(navMk.top + navMk.height / 2, u / 2, nm.h.v - geo.closedH - 10 - u / 2)
-		const r = navRow.style
-		r.setProperty('--mx', (cx - l / 2).toFixed(2) + 'px')
-		r.setProperty('--mw', l.toFixed(2) + 'px')
-		r.setProperty('--my', (cy - u / 2).toFixed(2) + 'px')
-		r.setProperty('--mh', u.toFixed(2) + 'px')
-		r.setProperty('--mi', clamp(n / 0.8).toFixed(4))
-		// the place word: the new one rises into the slot (or flies up from the link that was picked), the old one sinks
-		const q = nm.enter.v,
-			a = 1 - q,
-			now = navSlot.querySelector('.nav-word:not(.nav-was)')
-		if (now) {
-			now.style.transform =
-				'translate(' + (navEnter.dx * a).toFixed(2) + 'px, ' + (navEnter.dy * a).toFixed(2) + 'px)'
-			now.style.opacity = navEnter.fade ? clamp((q - 0.6) / 0.4).toFixed(3) : ''
-		}
-		navSlot.querySelectorAll('.nav-was').forEach((w) => {
-			if (q >= 1 && !navActive.has(nm.enter)) {
-				w.remove()
-				return
-			}
-			w.style.transform = 'translateY(' + (10 * q).toFixed(2) + 'px)'
-			w.style.opacity = clamp(1 - 1.6 * q).toFixed(3)
-		})
-	}
-	// sizes: closed = the crumb plus 22px each side; open = the wider of the crumb and the row of places
-	function navMeasure() {
-		const rest = navCrumb.offsetWidth - navSlot.offsetWidth
-		geo.closedW = Math.ceil(rest + nm.slot.to + 44)
-		geo.rowW = navRow.offsetWidth
-		geo.openW = Math.max(geo.closedW, geo.rowW)
-		geo.closedH = 36
-		geo.openH = 36 + navRow.offsetHeight
-	}
-	function navRefit() {
-		navMeasure()
-		if (navIsOpen) {
-			nm.w.set(geo.openW, 'wide')
-			nm.h.set(geo.openH, 'tall')
-		} else {
-			nm.w.set(geo.closedW, 'tuck')
-			nm.h.set(geo.closedH, 'tuck')
-			nm.r.set(geo.closedH / 2, 'tuck')
-		}
-		navDirty = true
-	}
-	function navWordWidth() {
-		const w = navSlot.querySelector('.nav-word:not(.nav-was)')
-		return w ? w.offsetWidth : 0
-	}
-	function navLabel() {
-		navToggle.setAttribute(
-			'aria-label',
-			'where you are: ' + navHere + '. ' + (navIsOpen ? 'hide' : 'show') + ' pages'
-		)
-	}
-
-	// ---- where you are ----
-	let navHere = 'projects',
-		navEnter = { dx: 0, dy: 10, fade: true },
-		navPicked = null
-	function navPlaceNow(word) {
-		navSlot.querySelectorAll('.nav-was').forEach((w) => w.remove())
-		const w = navSlot.querySelector('.nav-word')
-		w.textContent = word
-		w.style.transform = ''
-		w.style.opacity = ''
-		navHere = word
-		navLabel()
-		nm.enter.jump(1)
-		nm.slot.jump(navWordWidth())
-		navMeasure()
-		if (!navIsOpen) {
-			nm.w.jump(geo.closedW)
-			nm.h.jump(geo.closedH)
-			nm.r.jump(geo.closedH / 2)
-		}
-		navDirty = true
-	}
-	function setNavPlace(word) {
-		if (word === navHere) return
-		navSlot.querySelectorAll('.nav-was').forEach((w) => w.remove())
-		const old = navSlot.querySelector('.nav-word')
-		old.classList.add('nav-was')
-		old.setAttribute('aria-hidden', 'true')
-		const neu = document.createElement('span')
-		neu.className = 'nav-word'
-		neu.textContent = word
-		navSlot.appendChild(neu)
-		navHere = word
-		navLabel()
-		navEnter = { dx: 0, dy: 10, fade: true }
-		const pick = navPicked
-		navPicked = null
-		if (pick && pick.word === word && performance.now() - pick.at < 1000) {
-			// fly up from the link that was picked
-			const r = neu.getBoundingClientRect()
-			navEnter = { dx: pick.x - r.left, dy: pick.y - r.top, fade: false }
-		}
-		nm.enter.jump(0)
-		nm.enter.set(1, navEnter.fade ? 'roll' : 'fly')
-		nm.slot.set(neu.offsetWidth, 'tuck')
-		navRefit()
-	}
-
-	// ---- the marker ----
-	let navMk = { top: 0, height: 0 },
-		navHover = null,
-		navFocus = null
-	function navCurIdx() {
-		const i = NAV_KEYS.indexOf(place)
-		return i < 0 ? null : i
-	}
-	function navMarkerAt() {
-		return navHover ?? navFocus ?? navCurIdx()
-	}
-	function navAim(i, instant) {
-		const b = navLinks[i]
-		if (!b) return
-		navMk = { top: b.offsetTop, height: b.offsetHeight }
-		const a = b.offsetLeft,
-			z = a + b.offsetWidth
-		if (instant || nm.pop.v < 0.05) {
-			nm.left.jump(a)
-			nm.right.jump(z)
-			return
-		}
-		const toRight = a > nm.left.to // the leading edge moves first, the trailing one follows (one curve when not springy)
-		nm.left.set(a, toRight ? 'trail' : 'lead')
-		nm.right.set(z, toRight ? 'lead' : 'trail')
-	}
-	function navAimNow(instant) {
-		const i = navMarkerAt()
-		if (i === null) {
-			nm.pop.set(0, 'vanish')
-			return
-		}
-		navAim(i, instant)
-		if (navIsOpen && nm.pop.to === 0 && !navTimers.length) {
-			if (instant) nm.pop.jump(1)
-			else nm.pop.set(1, 'pop')
-		}
-	}
+	})
+	if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize)
 	function setCur() {
-		navLinks.forEach((b, i) => {
-			b.classList.toggle('cur', i === navCurIdx())
-			if (i === navCurIdx()) b.setAttribute('aria-current', 'page')
-			else b.removeAttribute('aria-current')
-		})
-		navAimNow()
-	}
-
-	// ---- open and close ----
-	// one rule: open while the mouse is on it, while the keyboard is in it, or after a tap; closed otherwise.
-	// Picking a place never closes it under the mouse, and it never opens by itself.
-	let navIsOpen = false,
-		navTimers = [],
-		navCloseDelay = 0
-	const nf = { hov: false, foc: false, clk: false, sup: false } // sup: Esc keeps it shut until the mouse leaves
-	const navLater = (ms, fn) => {
-		if (!NAV_SPRING || RM || ms <= 0) {
-			fn()
-			return
-		} // the no-bounce version starts everything together
-		const t = setTimeout(() => {
-			navTimers = navTimers.filter((x) => x !== t)
-			fn()
-		}, ms)
-		navTimers.push(t)
+		island.setCur(place)
+		plainLink.href = PLAIN[place]
 	}
 	function navMoving() {
-		return !(
-			mode === 'writing' ||
-			mode === 'sky' ||
-			mode === 'lens' ||
-			mode === 'page' ||
-			mode === 'work' ||
-			mode === 'about'
-		)
-	}
-	function navSync() {
-		const want = navEl.classList.contains('on') && !nf.sup && (nf.hov || nf.foc || nf.clk)
-		if (want === navIsOpen) return
-		navIsOpen = want
-		navEl.classList.toggle('open', want)
-		navToggle.setAttribute('aria-expanded', String(want))
-		navLinksWrap.inert = !want
-		navLabel()
-		navTimers.forEach(clearTimeout)
-		navTimers = []
-		navMeasure()
-		if (want) {
-			navLean(0, 0)
-			nm.w.set(geo.openW, 'wide')
-			navLater(30, () => {
-				nm.h.set(geo.openH, 'tall')
-				nm.r.set(22, 'tall')
-			})
-			const mid = (NAV_KEYS.length - 1) / 2
-			nm.words.forEach((m, i) => navLater(90 + 40 * Math.abs(i - mid), () => m.set(1, 'word')))
-			navAimNow()
-			navLater(170, () => {
-				if (navMarkerAt() !== null) nm.pop.set(1, 'pop')
-			})
-		} else {
-			nm.pop.set(0, 'vanish')
-			nm.words.forEach((m) => m.set(0, 'gone'))
-			const g = navCloseDelay
-			navCloseDelay = 0
-			navLater(g, () => {
-				nm.h.set(geo.closedH, 'tuck')
-				nm.r.set(geo.closedH / 2, 'tuck')
-				nm.w.set(geo.closedW, 'tuck')
-			})
-		}
+		return !['writing', 'sky', 'lens', 'page', 'work', 'about'].includes(mode)
 	}
 	let navWasMoving = true
 	function navWatchMoves() {
 		const mv = navMoving()
 		if (mv !== navWasMoving) {
 			navWasMoving = mv
-			if (mv) navSepIntro()
-			else if (navSepWaiting) setTimeout(navSepIntro, 1200)
+			if (mv) island.sepIntro()
+			else if (island.introWaiting) setTimeout(island.sepIntro, 1200)
 		}
 		if (!mv && queued !== null) {
 			const next = queued
@@ -1870,184 +1453,6 @@ import { sirius, constellation, figure } from './sky.js'
 			go(next)
 		}
 	}
-	function closeNav() {
-		nf.hov = nf.foc = nf.clk = false
-		navSync()
-	}
-
-	// before the first arrival is over, the separator grows from a dot into the slash
-	let navSepWaiting = false
-	const navSep = $('navSep')
-	function navSepIntro() {
-		if (!navSepWaiting) return
-		navSepWaiting = false
-		navSep.classList.remove('dot')
-		navSep.classList.add('morph')
-	}
-	// the separator is a dot from page load until its intro (once per page load; with reduced motion it is just the slash)
-	if (!RM) {
-		navSepWaiting = true
-		navSep.classList.add('dot')
-	}
-
-	// the lean: the closed island leans toward a mouse, up to 8px, fading out 160px from its edge
-	function navLean(x, y) {
-		nm.lx.set(x, 'lean')
-		nm.ly.set(y, 'lean')
-	}
-	const navEdgeDist = (x, y, b) =>
-		Math.hypot(Math.max(Math.abs(x) - b.width / 2, 0), Math.max(Math.abs(y) - b.height / 2, 0))
-
-	// hover: within 20px of the island opens it; leaving closes it 160 ms later. Measured against the size it is
-	// heading for, not the one it has mid-spring, so its own movement can never open or close it.
-	let navHoverTimer = 0
-	const navFine = window.matchMedia ? window.matchMedia('(pointer: fine)') : { matches: true }
-	const NAV_TOP = navEl.offsetTop
-	window.addEventListener(
-		'pointermove',
-		(e) => {
-			if (e.pointerType !== 'mouse' || !navEl.classList.contains('on')) return
-			const b = navIsOpen
-				? { width: geo.openW, height: geo.openH }
-				: { width: geo.closedW, height: geo.closedH }
-			const u = e.clientX - W / 2,
-				c = e.clientY - (NAV_TOP + b.height / 2)
-			const near = navFine.matches && navEdgeDist(u, c, b) <= 20
-			if (near !== nf.hov) {
-				nf.hov = near
-				clearTimeout(navHoverTimer)
-				if (near) navSync()
-				else {
-					nf.sup = false
-					navHoverTimer = setTimeout(navSync, 160)
-				}
-			}
-			if (!navFine.matches || navIsOpen) return
-			const f = 8 * Math.max(0, 1 - navEdgeDist(u, c, b) / 160),
-				p = Math.hypot(u, c) || 1
-			navLean((u / p) * f, (c / p) * f)
-		},
-		{ passive: true }
-	)
-	document.documentElement.addEventListener('pointerleave', () => {
-		navLean(0, 0)
-		if (nf.hov) {
-			nf.hov = false
-			clearTimeout(navHoverTimer)
-			navHoverTimer = setTimeout(navSync, 160)
-		}
-	})
-
-	navEl.addEventListener('focusin', (e) => {
-		if (e.target.matches(':focus-visible')) {
-			nf.foc = true
-			navSync()
-		}
-	})
-	navEl.addEventListener('focusout', (e) => {
-		if (!navEl.contains(e.relatedTarget)) {
-			nf.foc = false
-			nf.sup = false
-			navSync()
-		}
-	})
-	document.addEventListener('pointerdown', (e) => {
-		if (nf.clk && !navEl.contains(e.target)) {
-			nf.clk = false
-			navSync()
-		}
-	})
-	navEl.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape' && navIsOpen) {
-			e.stopPropagation()
-			nf.clk = false
-			nf.sup = true
-			navSync()
-			navToggle.focus()
-		}
-	})
-
-	// press: the island gives a little (.96) and lets go; never more than 100 ms to respond
-	const navPress = () => nm.s.set(0.96, 'press'),
-		navRelease = () => nm.s.set(1, 'release')
-	;[navHome, navToggle].forEach((b) => {
-		b.addEventListener('pointerdown', navPress)
-		;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
-			b.addEventListener(t, navRelease)
-		)
-	})
-	navToggle.addEventListener('click', () => {
-		if (nf.hov && navIsOpen) return // the mouse already holds it open: a click must not shut it
-		nf.clk = !navIsOpen
-		nf.sup = navIsOpen
-		if (navIsOpen) nf.foc = false
-		navSync()
-	})
-	navToggle.addEventListener('keydown', (e) => {
-		if (e.key === 'ArrowDown' && navIsOpen) {
-			e.preventDefault()
-			navLinks[navCurIdx() ?? 0].focus()
-		}
-	})
-	navHome.addEventListener('click', () => go('projects'))
-	navEl.querySelector('.nav-list').addEventListener('keydown', (e) => {
-		const i = navLinks.indexOf(document.activeElement),
-			n = navLinks.length
-		const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key]
-		if (i < 0 || j === undefined) return
-		e.preventDefault()
-		navLinks[(j + n) % n].focus()
-	})
-	navEl.querySelector('.nav-list').addEventListener('pointerleave', () => {
-		navHover = null
-		navAimNow()
-	})
-	navLinks.forEach((b, i) => {
-		b.addEventListener('pointerenter', (e) => {
-			if (e.pointerType === 'mouse') {
-				navHover = i
-				navAimNow()
-			}
-		})
-		b.addEventListener('focus', (e) => {
-			navFocus = i
-			navAimNow(e.target.matches(':focus-visible') && nm.pop.v < 0.05)
-		})
-		b.addEventListener('blur', () => {
-			navFocus = null
-			navAimNow()
-		})
-		b.addEventListener('pointerdown', () => {
-			navAim(i)
-			nm.pop.set(0.86, 'press')
-		})
-		;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
-			b.addEventListener(t, () => {
-				if (nm.pop.to === 0.86) nm.pop.set(1, 'release')
-			})
-		)
-		b.addEventListener('click', (e) => {
-			const r = b.querySelector('.nav-w').getBoundingClientRect()
-			navPicked = { word: NAV_WORDS[i], x: r.left, y: r.top, at: performance.now() }
-			navCloseDelay = nf.hov ? 0 : 50
-			nf.clk = false
-			if (e.detail === 0) {
-				nf.foc = false
-				nf.sup = true
-				navToggle.focus({ preventScroll: true })
-			} else if (navEl.contains(document.activeElement)) document.activeElement.blur()
-			go(NAV_KEYS[i])
-			navSync()
-		})
-	})
-	window.addEventListener('resize', navRefit)
-	if (document.fonts && document.fonts.ready)
-		document.fonts.ready.then(() => {
-			navPlaceNow(navHere)
-			resize()
-		})
-	navLinksWrap.inert = true
-	navPlaceNow('projects')
 
 	var pendingGo = null,
 		queued = null
@@ -2075,7 +1480,7 @@ import { sirius, constellation, figure } from './sky.js'
 		place = next || 'projects'
 		setHash(placeHash())
 		setCur()
-		setNavPlace(NAV_WORDS[NAV_KEYS.indexOf(place)])
+		island.setPlace(island.words[place])
 	}
 	function homeAgain(next) {
 		mode = 'sky'
@@ -2113,7 +1518,7 @@ import { sirius, constellation, figure } from './sky.js'
 		place = 'work'
 		setHash('contact')
 		setCur()
-		setNavPlace('work with me')
+		island.setPlace('work with me')
 		pan.set(W, WORK_MS, WORK_EASE)
 		fcEnter()
 		setTimeout(() => {
@@ -3206,7 +2611,7 @@ import { sirius, constellation, figure } from './sky.js'
 	function launch(out) {
 		mode = 'launch'
 		navEl.classList.remove('on')
-		closeNav()
+		island.close()
 		if (RM) {
 			finishLaunch()
 			return
@@ -3415,7 +2820,7 @@ import { sirius, constellation, figure } from './sky.js'
 		place = 'about'
 		setHash('about')
 		setCur()
-		setNavPlace('about')
+		island.setPlace('about')
 		nameEl.classList.add('dim')
 		sideEl.classList.add('dim')
 		layoutAbout()
@@ -3570,7 +2975,7 @@ import { sirius, constellation, figure } from './sky.js'
 		leaveSky()
 		place = 'writing'
 		setCur()
-		setNavPlace('writing')
+		island.setPlace('writing')
 		setHash('writing')
 		nameEl.classList.add('dim')
 		sideEl.classList.add('dim')
@@ -3673,7 +3078,7 @@ import { sirius, constellation, figure } from './sky.js'
 		ctx.stroke()
 	}
 	function frame(now) {
-		navTick(now)
+		navWatchMoves()
 		flipTick(now)
 		driftTick(now)
 		routeTick()

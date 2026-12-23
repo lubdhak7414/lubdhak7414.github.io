@@ -1,6 +1,8 @@
 ---
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
+import '../styles/montserrat.css'
+import '../styles/island.css'
 import '../styles/app.css'
 
 import type { SiteMeta } from '@/types'
@@ -9,23 +11,17 @@ import HeadMeta from './HeadMeta.astro'
 type Props = SiteMeta
 ---
 
+{/* Preload the three weights every page sets above the fold: titles, text, the menu. */}
 {
-	/* Preload the two faces every page sets above the fold, both Latin: IBM Plex Sans (text)
-	and JetBrains Mono (dates, labels, counts, code). Italic and Latin Extended load on demand. */
+	[300, 400, 500].map((weight) => (
+		<link
+			rel='preload'
+			href={`/fonts/montserrat-latin-${weight}-normal.woff2`}
+			as='font'
+			type='font/woff2'
+			crossorigin
+		/>
+	))
 }
-<link
-	rel='preload'
-	href='/fonts/ibm-plex-sans-latin-wght-normal.woff2'
-	as='font'
-	type='font/woff2'
-	crossorigin
-/>
-<link
-	rel='preload'
-	href='/fonts/jetbrains-mono-latin-wght-normal.woff2'
-	as='font'
-	type='font/woff2'
-	crossorigin
-/>
 
 <HeadMeta {...Astro.props} />

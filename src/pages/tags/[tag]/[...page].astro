@@ -87,7 +87,7 @@ const paginationProps = {
 }
 ---
 
-<ShellLayout meta={meta} page='writing'>
+<ShellLayout meta={meta} place='writing'>
 	<script
 		slot='head'
 		type='application/ld+json'
@@ -95,11 +95,11 @@ const paginationProps = {
 		is:inline
 	/>
 	<header class='page-head'>
-		<p class='label'>Filed under</p>
+		<p class='label'>filed under</p>
 		<h1>{tag}</h1>
 		<p class='page-note'>
 			{page.total}
-			{page.total === 1 ? 'entry' : 'entries'} · <a href='/tags/'>All topics</a>
+			{page.total === 1 ? 'entry' : 'entries'} · <a href='/tags/'>all topics</a>
 		</p>
 	</header>
 	<ul class='rows'>
