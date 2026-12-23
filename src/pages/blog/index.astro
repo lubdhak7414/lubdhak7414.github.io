@@ -5,11 +5,19 @@ import SeriesRow from '@/components/blog/SeriesRow.astro'
 import { getAllPosts, sortByPublishDate, writingItems } from '@/utils'
 
 const meta = {
-	description: 'Articles on web development, WordPress, SEO, and projects by Safwan Usaid Lubdhak.',
+	description:
+		'Articles on WordPress, web security, Linux and computer science by Safwan Usaid Lubdhak.',
 	title: 'Writing'
 }
 
 const posts = writingItems(sortByPublishDate(await getAllPosts()))
+// The count says what is there: single posts, and the notes that share one row as a series.
+const single = posts.filter((item) => item.kind !== 'series').length
+const notes = posts.reduce(
+	(n, item) => n + (item.kind === 'series' ? item.series.parts.length : 0),
+	0
+)
+const count = notes > 0 ? `${single} posts and ${notes} course notes` : `${single} posts`
 const dateOf = (item: (typeof posts)[number]) =>
 	(item.kind === 'series' ? item.series.parts[0]! : item.entry).data.publishDate
 
@@ -25,9 +33,8 @@ const byYear = years.map((year) => ({
 	<header class='page-head'>
 		<h1>all writing</h1>
 		<p class='page-note'>
-			{posts.length} posts · <a href='/rss.xml' data-astro-reload data-astro-prefetch='false'
-				>RSS feed</a
-			> · built things have <a href='/projects/'>their own page</a>
+			{count} · <a href='/rss.xml' data-astro-reload data-astro-prefetch='false'>RSS feed</a> · projects
+			have <a href='/projects/'>their own page</a>
 		</p>
 	</header>
 	<div id='posts'>

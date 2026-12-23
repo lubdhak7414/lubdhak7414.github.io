@@ -15,10 +15,11 @@ const name = `${data.draft ? '(Draft) ' : ''}${typeset(data.name ?? data.title)}
 // Client work says so, the same way on every row; the client's name is on the project page.
 const context = data.facts.client ? 'client project' : undefined
 const stack = (data.facts.stack ?? []).slice(0, 4).join(' · ')
-// Phones show three lines at most: a summary cut in code at a sentence, clause or word, never
-// mid-word with a doubled stop ("edits....") as a CSS clamp would.
+// Phones show three lines at most: the project's one-line version, or else the summary cut in
+// code at a sentence, clause or word, never mid-word with a doubled stop ("edits....") as a CSS
+// clamp would.
 const text = typeset(data.description)
-const short = typeset(shorten(data.description))
+const short = typeset(shorten(data.glance.does ?? data.description))
 ---
 
 {

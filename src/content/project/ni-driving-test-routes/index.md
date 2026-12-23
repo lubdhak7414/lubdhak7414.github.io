@@ -15,7 +15,7 @@ facts:
   status: 'Live'
   license: 'Not open source (client work)'
   client: 'Test Routes NI'
-  stack: ['WordPress', 'Elementor']
+  stack: ['WordPress', 'WooCommerce', 'Elementor', 'Stripe']
 shot:
   src: './homepage.png'
   alt: 'NI Driving Test Routes homepage: headline, call-to-action buttons and a road-sign photo'

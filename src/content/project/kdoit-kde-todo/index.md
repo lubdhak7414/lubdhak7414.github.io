@@ -1,11 +1,11 @@
 ---
 title: 'KDoit: a to-do widget for KDE Plasma 6'
 name: 'KDoit'
-description: 'A to-do list widget for the KDE Plasma 6 desktop in pure QML: priorities, due dates, drag-and-drop, Markdown and iCalendar export, live file sync.'
+description: 'KDoit keeps a to-do list on the KDE Plasma 6 desktop or panel, with priorities, due dates and drag-and-drop. It exports to Markdown and iCalendar.'
 publishDate: '08 July 2026'
 coverImage:
   src: './cover.png'
-  alt: 'KDoit to-do widget on a KDE Plasma 6 desktop with tasks organized by priority'
+  alt: 'KDoit to-do widget on a KDE Plasma 6 desktop with tasks organised by priority'
 tags: ['qml', 'kde', 'linux', 'open-source', 'productivity', 'project']
 homePageIdx: 6
 links:
@@ -18,7 +18,9 @@ facts:
 shot:
   src: './preview2.png'
   alt: 'KDoit settings dialog next to the to-do widget on a KDE Plasma desktop'
+lens: { x: 0.834, y: 0.335, width: 5.4 }
 glance:
+  tag: 'a to-do list on the desktop'
   does: 'A to-do list widget for the KDE Plasma 6 desktop.'
   did: 'Built it for my own desktop and published it on the KDE Store.'
 ---
@@ -35,9 +37,9 @@ KDoit is a to-do list widget (a plasmoid) for the KDE Plasma 6 desktop, for anyo
 
 ## What it does
 
-KDoit handles the basics: create tasks, mark them done, reorder with drag-and-drop. It also does more than the basics.
+KDoit handles the basics: create tasks, mark them done, reorder with drag-and-drop.
 
-Priorities show up as color-coded stripes: red for high, yellow for medium, grey for low. Due dates display as words where they can, so you see "Today" or "Tomorrow" instead of a raw date. Overdue items turn red. Categories let you filter by Work, Personal, or Education, and you can manage your own. Nested sublists go one level deep.
+Priorities show up as colour-coded stripes: red for high, yellow for medium, grey for low. Due dates display as words where they can, so you see "Today" or "Tomorrow" instead of a raw date. Overdue items turn red. Categories let you filter by Work, Personal, or Education, and you can manage your own. Nested sublists go one level deep.
 
 ## Under the hood
 
@@ -61,8 +63,8 @@ The live file sync uses UUID-based merge with mtime detection. Edit the JSON fil
 
 Multi-select works with Ctrl+click for individual items and Shift+click for range selection. There's a 5-second undo window if you change your mind. Sorting covers priority, due date, name, completion status, and creation date.
 
-KDoit ships with five demo tasks, including "Exit vim" with nested subtasks. It's a small touch, but it sets the tone.
+KDoit ships with five demo tasks, including "Exit vim" with nested subtasks.
 
 ## Wrapping up
 
-KDoit started because I couldn't find a to-do widget that fit my workflow. Building it for myself showed me what actually matters. The features that seemed nice-to-have, like live file sync and Markdown export, ended up being the ones I use most. You build what you need, and sometimes other people need it too.
+KDoit started because I couldn't find a to-do widget that fit my workflow. The features that seemed nice-to-have, like live file sync and Markdown export, ended up being the ones I use most.

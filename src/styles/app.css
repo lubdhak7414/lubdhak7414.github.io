@@ -65,14 +65,15 @@
 		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
 		U+A720-A7FF;
 }
-/* Math (MathML from KaTeX): Noto Sans Math 3.000 (OFL), subset to Latin, Greek and the math
-   symbol blocks. Only pages with math load it. */
+/* Math (MathML from KaTeX): Noto Sans Math 3.000 (OFL), subset to what the notes use plus Latin,
+   Greek, the common operators and the italic and bold letters. Only pages with math load it; a
+   symbol outside the subset falls back to the system's own math font. */
 @font-face {
 	font-family: 'Noto Sans Math';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 400;
-	src: url('/fonts/noto-sans-math-subset.woff2') format('woff2');
+	src: url('/fonts/noto-sans-math-small.woff2') format('woff2');
 }
 
 @layer base {
@@ -1382,7 +1383,20 @@
 	.series summary::-webkit-details-marker {
 		display: none;
 	}
-	.series-where a {
+	/* The course link sits over its own (invisible) name in the row, not inside the control. */
+	.series-course {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		height: 2.75rem;
+	}
+	.series-ghost {
+		visibility: hidden;
+		font-weight: 600;
+	}
+	.series-course a {
 		font-weight: 600;
 		color: var(--text);
 		text-decoration: underline;
@@ -1390,7 +1404,7 @@
 		text-underline-offset: 3px;
 		transition: color 0.15s ease;
 	}
-	.series-where a:hover {
+	.series-course a:hover {
 		color: var(--accent);
 	}
 	.series-toggle {
@@ -1501,6 +1515,14 @@
 		.series-step > * {
 			justify-content: center;
 			padding: 0;
+		}
+	}
+	/* The narrowest phones: closer together, or the plus drops to a second line. */
+	@media (max-width: 359px) {
+		.series summary {
+			flex-wrap: nowrap;
+			gap: 0 0.25rem;
+			padding-right: 5.5rem;
 		}
 	}
 	/* The phone Contents drawer sits clear of the cover above it. */
@@ -1627,6 +1649,18 @@
 	/* Inline maths and the punctuation right after it stay on one line. */
 	.math-tie {
 		white-space: nowrap;
+	}
+	/* The narrowest screens (or a page zoomed to 400%): a formula wider than the line scrolls in place. */
+	@media (max-width: 359px) {
+		.prose .math-tie {
+			white-space: normal;
+		}
+		.prose .katex:not(:has(> math[display='block'])) {
+			display: inline-block;
+			max-width: 100%;
+			overflow: auto hidden;
+			vertical-align: bottom;
+		}
 	}
 	/* Maths in a table header is as heavy as the words beside it. */
 	.prose th math {

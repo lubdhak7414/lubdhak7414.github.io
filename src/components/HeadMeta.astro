@@ -22,6 +22,8 @@ const {
 
 const titleSeparator = '•'
 const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`
+// A shared link shows the title alone; the front page's title is a role, so it carries the name.
+const shareTitle = Astro.url.pathname === '/' ? siteTitle : title
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 
 // The default card is emitted crawler-safe (PNG, not WebP); see getCrawlerSafeOgImage.
@@ -38,6 +40,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 <title>{siteTitle}</title>
 
 <link rel='apple-touch-icon' sizes='180x180' href='/favicon/apple-touch-icon.png' />
+<link rel='icon' href='/favicon/favicon.ico' sizes='48x48' />
 <link rel='icon' type='image/png' sizes='32x32' href='/favicon/favicon-32x32.png' />
 <link rel='icon' type='image/png' sizes='16x16' href='/favicon/favicon-16x16.png' />
 <link rel='manifest' href='/favicon/site.webmanifest' />
@@ -65,7 +68,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 
 {/* Open Graph / Facebook */}
 <meta content={publishDate ? 'article' : 'website'} property='og:type' />
-<meta content={title} property='og:title' />
+<meta content={shareTitle} property='og:title' />
 <meta content={description} property='og:description' />
 <meta content={canonicalURL} property='og:url' />
 <meta content={siteConfig.title} property='og:site_name' />
@@ -89,7 +92,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 {/* Twitter */}
 <meta content='summary_large_image' name='twitter:card' />
 <meta content={canonicalURL} name='twitter:url' />
-<meta content={title} name='twitter:title' />
+<meta content={shareTitle} name='twitter:title' />
 <meta content={description} name='twitter:description' />
 <meta content={socialImageURL} name='twitter:image' />
 

@@ -1,6 +1,6 @@
 ---
 title: 'Building a small C compiler front end in three labs'
-description: 'A scope-aware symbol table, semantic checks and three-address code for a C subset, built with Flex and Bison in BRAC University CSE420 labs.'
+description: 'A scope-aware symbol table, semantic checks and three-address code for a C subset, built with Flex and Bison in BRAC University CSE 420 labs.'
 publishDate: '23 October 2026'
 tags: ['compilers', 'cpp', 'flex', 'bison', 'university']
 coverImage:
@@ -8,7 +8,7 @@ coverImage:
   alt: 'A line of C, x = a + b * c, beside the three-address code my compiler printed for it, t3 = a down to x = t7, with the multiply t6 = t4 * t5 highlighted'
 ---
 
-In Spring 2026 I took CSE420, Compiler Design, at BRAC University. The labs build one compiler front end for a subset of C, a phase at a time, in Flex, Bison and C++. Lab 1 is the lexer and parser. This post is about the three labs after it: a symbol table, semantic checks, and a syntax tree that turns into three-address code.
+In Spring 2026 I took CSE 420, Compiler Design, at BRAC University. The labs build one compiler front end for a subset of C, a phase at a time, in Flex, Bison and C++. Lab 1 is the lexer and parser. This post is about the three labs after it: a symbol table, semantic checks, and a syntax tree that turns into three-address code.
 
 For this post I rebuilt all three from my final lab code and ran them again. Two of the things that turned up are bugs that are still in that code, and they're more interesting than the parts that worked.
 

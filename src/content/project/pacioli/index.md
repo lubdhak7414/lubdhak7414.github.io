@@ -1,7 +1,7 @@
 ---
-title: 'Pacioli: chat-driven bookkeeping where Python does the math'
+title: 'Pacioli: chat-driven bookkeeping where Python does the maths'
 name: 'Pacioli'
-description: 'A double-entry bookkeeping engine where the language model only proposes edits. Python computes every number and gates every write.'
+description: 'Bookkeeping by chat. The language model only suggests entries, Python works out every number, and nothing is saved until you approve it.'
 publishDate: '13 June 2026'
 updatedDate: '13 June 2026'
 coverImage:
@@ -28,7 +28,9 @@ facts:
 shot:
   src: './shot.webp'
   alt: 'Pacioli in a browser: the chat on the left, the proposals and ledger tabs on the right'
+lens: { x: 0.29, y: 0.54, width: 3.5 }
 glance:
+  tag: 'bookkeeping you drive by chat'
   does: 'A double-entry bookkeeping engine you drive by chat.'
   did: 'Designed and built the engine.'
 ---
@@ -49,7 +51,7 @@ dependency in the critical path.
 
 > **Key Takeaways**
 >
-> - The LLM only proposes structured actions. It never computes a figure or writes to the ledger.
+> - The language model only proposes structured actions. It never computes a figure or writes to the ledger.
 > - Every number is recomputed by deterministic Python straight from the ledger rows, so the model's arithmetic is never trusted.
 > - Nothing lands without human approval, and every execution can be rolled back from a full byte-exact snapshot.
 
@@ -77,7 +79,7 @@ Remember: debits must equal credits.
 The model repairs its own output, up to a retry cap. That turns the LLM's most common failure
 mode, _almost_-valid JSON, from a hard error into a recoverable round-trip.
 
-### 2. Deterministic math
+### 2. Deterministic maths
 
 Financial figures are never read out of the model's response. A dedicated report engine
 recomputes every report straight from the ledger rows: debits and credits summed per account,
@@ -87,7 +89,7 @@ Trial Balance reports `balanced` only when debits and credits agree to the cent;
 Sheet only when `Assets == Liabilities + Equity`. The model's role in reporting is reduced to a
 single token of intent: "show me the balance sheet." The numbers are Python's.
 
-### 3. Defense in depth
+### 3. Defence in depth
 
 - **Atomic state transition.** Approval is one conditional SQL update:
   `UPDATE … SET status='executed' WHERE id=? AND status='pending'`. The double-approval race is

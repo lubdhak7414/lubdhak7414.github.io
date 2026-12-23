@@ -286,7 +286,7 @@ import { createIsland } from '../island.js'
 		W = window.innerWidth
 		H = window.innerHeight
 		// the composition takes ~60% of the height (or 72% of the width), leaving plenty of empty space
-		short = H < 480 && W > H // a phone on its side: the list stays beside the orbits
+		short = H < 480 && W > H && W >= 480 // a phone on its side: the list stays beside the orbits
 		// the list sits beside the orbits on a wide window, and under them on a tall one
 		const beside = short || (W >= 700 && W > H),
 			sideW = short ? 240 : 280,
@@ -384,6 +384,14 @@ import { createIsland } from '../island.js'
 		ctx.font = (small ? '500 11px' : '500 13px') + ' Montserrat, Inter, system-ui, sans-serif'
 		try {
 			ctx.letterSpacing = '0.02em'
+		} catch {
+			/* not available here */
+		}
+	}
+	function tagFont() {
+		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
+		try {
+			ctx.letterSpacing = '0px'
 		} catch {
 			/* not available here */
 		}
@@ -553,6 +561,8 @@ import { createIsland } from '../island.js'
 	}
 	const parK = new Tween(1) // mouse parallax, switched off inside the star so its edge stays still
 	let aboutCircle = null // the star's edge on the about page
+	const FAR_RAYS = 62 // the longest ray at that size, as in the frame
+	let farSide = false // sliding between about and the flight check: the star needs its other edge too
 	let dive = null // set while diving into / out of the star
 	let direct = false // between two places that are not home, the orbits and planets stay out of sight
 	function lensCam(p) {
@@ -671,7 +681,11 @@ import { createIsland } from '../island.js'
 	starBtn.type = 'button'
 	starBtn.className = 'pbtn'
 	starBtn.setAttribute('aria-label', 'about, inside the star')
-	starBtn.addEventListener('click', () => go('about'))
+	let byStar = false // the star's button is gone once inside: the keyboard goes on from the first link there
+	starBtn.addEventListener('click', () => {
+		byStar = true
+		go('about')
+	})
 	;['mouseenter', 'focus'].forEach((e) => starBtn.addEventListener(e, () => (starHover.on = true)))
 	;['mouseleave', 'blur'].forEach((e) => starBtn.addEventListener(e, () => (starHover.on = false)))
 	$('pbtns').appendChild(starBtn)
@@ -684,7 +698,7 @@ import { createIsland } from '../island.js'
 		b.addEventListener('click', () => openLens(p))
 		b.addEventListener('mouseenter', () => setHover(p, true))
 		b.addEventListener('mouseleave', () => setHover(p, false))
-		b.addEventListener('focus', () => setHover(p, true))
+		b.addEventListener('focus', () => b.matches(':focus-visible') && setHover(p, true)) // by keyboard
 		b.addEventListener('blur', () => setHover(p, false))
 		$('pbtns').appendChild(b)
 		return b
@@ -709,6 +723,7 @@ import { createIsland } from '../island.js'
 		mode = 'reveal'
 		t0 = performance.now() - (RM ? 9000 : 0)
 		startBtn.classList.add('gone')
+		startBtn.inert = true
 		hit.classList.add('gone')
 		if (lit) still(flip, 1)
 		else flip.set(1, 1000, easeInOutCubic)
@@ -776,6 +791,7 @@ import { createIsland } from '../island.js'
 		island.close()
 		pbtns.forEach((b) => b.classList.remove('on'))
 		startBtn.classList.remove('gone')
+		startBtn.inert = false
 		hit.classList.remove('gone')
 		riseIn([startBtn], 150)
 		startBtn.focus()
@@ -787,9 +803,10 @@ import { createIsland } from '../island.js'
 		if (el.dataset.split === '1') return
 		const text = el.textContent
 		el.textContent = ''
-		text.split(/(\s+)/).forEach((part) => {
+		// at ordinary spaces: words tied with a no-break space stay one piece
+		text.split(/([ \t\n]+)/).forEach((part) => {
 			if (!part) return
-			if (/^\s+$/.test(part)) {
+			if (/^[ \t\n]+$/.test(part)) {
 				el.appendChild(document.createTextNode(part))
 				return
 			}
@@ -971,14 +988,21 @@ import { createIsland } from '../island.js'
 		if (pic.v < 0.004) return
 		const iw = layers[0].width,
 			ih = layers[0].height,
-			k = (2 * r * 1.42) / iw,
-			w = iw * k,
-			h = ih * k,
-			kb = Math.max((2.1 * r) / iw, (2.1 * r) / ih) // the whole width is a short look away
+			at = focus.lens || { x: 0.5, y: 0.5, width: 2.84 }, // the part worth seeing sits in the middle
+			w = at.width * r,
+			h = (ih * w) / iw,
+			kb = Math.max((2.1 * r) / iw, (2.1 * r) / ih)
 		const lookX = COARSE && !RM ? 0.32 * Math.sin(now / 5200) : mx,
 			lookY = COARSE ? 0 : my
-		const dx = x - w / 2 - clamp1(lookX * 2.2) * (w / 2 - r * 0.72),
-			dy = y - h / 2 - clamp1(lookY * 2.2) * Math.max(0, h / 2 - r * 0.72)
+		// looking around moves the picture a little, and never far enough to show its edge
+		const slide = (size, rest, look) => {
+			if (size < 2 * r) return size / 2
+			const here = Math.min(size - r, Math.max(r, rest * size)),
+				room = look > 0 ? size - r - here : here - r
+			return here + look * Math.min(room, r * 0.7)
+		}
+		const dx = x - slide(w, at.x, clamp1(lookX * 2.2)),
+			dy = y - slide(h, at.y, clamp1(lookY * 2.2))
 		ctx.save()
 		ctx.beginPath()
 		ctx.arc(x, y, r, 0, Math.PI * 2)
@@ -989,7 +1013,7 @@ import { createIsland } from '../island.js'
 		ctx.globalAlpha = pic.v
 		ctx.fillStyle = '#000' // nothing of the sky shows through the picture
 		ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
-		ctx.globalAlpha = pic.v * 0.35
+		ctx.globalAlpha = pic.v // a picture wider than the lens is tall rests on its own soft colours
 		ctx.drawImage(layers[2], x - (iw * kb) / 2, y - (ih * kb) / 2, iw * kb, ih * kb)
 		ctx.globalAlpha = pic.v * clamp(f * 3)
 		ctx.drawImage(layers[0], dx, dy, w, h)
@@ -1001,6 +1025,8 @@ import { createIsland } from '../island.js'
 	}
 	const clamp1 = (v) => Math.max(-1, Math.min(1, v))
 
+	// one unit per name, the dot kept with the name before it, so no line starts with a dot
+	const stackLine = (s) => s.map((t) => t.replace(/ /g, '\u00a0')).join('\u00a0· ')
 	function writeGlance(p) {
 		glanceEl.scrollTop = 0
 		$('gName').textContent = p.name
@@ -1012,7 +1038,7 @@ import { createIsland } from '../island.js'
 			li.textContent = g
 			list.appendChild(li)
 		})
-		$('gMeta').textContent = p.stack.join(' · ')
+		$('gMeta').textContent = stackLine(p.stack)
 		$('gMeta').style.whiteSpace = 'pre-line'
 		;['gName', 'gLine', 'gMeta'].forEach((id) => {
 			$(id).dataset.split = ''
@@ -1085,18 +1111,19 @@ import { createIsland } from '../island.js'
 		const secs = p.sections
 			.map((s) => {
 				const n = p.stack.length
-				const spectrum = s.spectrum
-					? '<div class="spectrum" aria-hidden="true">' +
-						p.stack
-							.map(
-								(_, k) =>
-									'<span class="ln" style="left:' +
-									(12 + (76 * k) / Math.max(1, n - 1)) +
-									'%"></span>'
-							)
-							.join('') +
-						'</div>'
-					: ''
+				const spectrum =
+					s.spectrum && n > 1
+						? '<div class="spectrum" aria-hidden="true">' +
+							p.stack
+								.map(
+									(_, k) =>
+										'<span class="ln" style="left:' +
+										(12 + (76 * k) / Math.max(1, n - 1)) +
+										'%"></span>'
+								)
+								.join('') +
+							'</div>'
+						: ''
 				const body = s.p ? '<p class="body">' + esc(s.p) + '</p>' : ''
 				const list = s.list
 					? '<ul class="p-list">' + s.list.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>'
@@ -1136,7 +1163,7 @@ import { createIsland } from '../island.js'
 			.join('')
 		pageEl.innerHTML =
 			'<div class="page-inner">' +
-			'<div class="page-top"><button class="btn line" type="button" data-act="back">back to the star</button>' +
+			'<div class="page-top"><button class="btn line" type="button" data-act="back">back to the planet</button>' +
 			'<button class="btn line" type="button" data-act="sky">back to the sky</button></div>' +
 			'<h1 class="p-title" id="pTitle">' +
 			esc(p.name) +
@@ -1564,6 +1591,8 @@ import { createIsland } from '../island.js'
 			aboutEl.classList.add('on')
 			riseIn(aboutRight(), 0)
 			riseIn(aboutLeft(), 260)
+			if (byStar) aboutEl.querySelector('.ab-link').focus({ preventScroll: true })
+			byStar = false
 		},
 		writing() {
 			wrEl.inert = false
@@ -1593,8 +1622,8 @@ import { createIsland } from '../island.js'
 			ms = sideways ? WORK_MS : from === 'writing' || to === 'writing' ? FAR_MS : ABOUT_MS
 		mode = 'move'
 		headFor(to)
-		// the star of the about page reaches far under the flight check, which then needs a sheet of its own
-		workEl.classList.toggle('sheet', from === 'about' || to === 'about')
+		farSide = from === 'about' || to === 'about'
+		if (farSide) layoutAbout()
 		setTimeout(() => {
 			if (to === 'work') {
 				pan.set(W, WORK_MS, WORK_EASE)
@@ -1692,6 +1721,7 @@ import { createIsland } from '../island.js'
 		mode = 'cut'
 		noteSeen()
 		startBtn.classList.add('gone')
+		startBtn.inert = true
 		hit.classList.add('gone')
 		still(flip, 1)
 		t0 = revealAt = performance.now() - 9000 // everything has long been drawn
@@ -2621,16 +2651,18 @@ import { createIsland } from '../island.js'
 					pills(['small business', 'store', 'web application', 'not sure yet'], a[1])
 			else if (a[0] === 'fix or move my site')
 				h +=
-					'<p class="fc-q">what happened?</p>' +
-					pills(['it got hacked', 'it is broken', 'new host or email', 'not sure yet'], a[1])
+					'<p class="fc-q">what does it need?</p>' +
+					pills(['hack clean-up', 'repairs', 'new host or email', 'not sure yet'], a[1])
 			else
 				h +=
-					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" autocomplete="off" placeholder="i have an idea about…" value="' +
+					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" aria-label="tell me in a line" autocomplete="off" placeholder="i have an idea about…" value="' +
 					esc(a[1] || '') +
 					'"></div><button type="button" class="btn line" id="fcNext">next</button>'
 		} else if (i === 2) {
 			h +=
-				'<p class="fc-q">when do you need it?</p>' +
+				'<p class="fc-q">' +
+				(a[0] === 'i wanna hire you' ? 'when would it start?' : 'when do you need it?') +
+				'</p>' +
 				pills(['asap', 'this month', 'in a few months', 'no rush'], a[2])
 		} else if (i === 3) {
 			h +=
@@ -2648,7 +2680,7 @@ import { createIsland } from '../island.js'
 				'<div class="fc-field" data-unit><label class="fc-lab" for="fcMail">email</label><input class="fc-in" id="fcMail" type="email" autocomplete="email" placeholder="so i can write back" value="' +
 				esc(fc.email) +
 				'"></div>' +
-				'<button type="button" class="btn solid fc-go" id="fcLaunch">send</button><p class="fc-hint" id="fcHint"></p>'
+				'<button type="button" class="btn solid fc-go" id="fcLaunch">send</button><p class="fc-hint" id="fcHint">opens your email app, all filled in.</p>'
 		}
 		fcStage.innerHTML = h
 		fcStage
@@ -2663,6 +2695,8 @@ import { createIsland } from '../island.js'
 				})
 			const go = () => {
 				if (field.id === 'fcLine' && !field.value.trim()) {
+					field.placeholder = 'a few words are enough'
+					field.setAttribute('aria-invalid', 'true')
 					field.focus()
 					return
 				}
@@ -2687,6 +2721,12 @@ import { createIsland } from '../island.js'
 						delete h.dataset.split
 						riseIn([h], 0)
 					}
+					;[$('fcName'), $('fcMail')].forEach((f) => {
+						if (f === el) {
+							f.setAttribute('aria-invalid', 'true')
+							f.setAttribute('aria-describedby', 'fcHint')
+						} else ['aria-invalid', 'aria-describedby'].forEach((a) => f.removeAttribute(a))
+					})
 					el.focus()
 				}
 				if (!n) {
@@ -2717,7 +2757,7 @@ import { createIsland } from '../island.js'
 	const rowParts = () => [
 		fcKick,
 		...fcList.querySelectorAll('.fc-row'),
-		workEl.querySelector('.fc-more a')
+		...workEl.querySelectorAll('.fc-more a')
 	]
 
 	function choose(i, v, el) {
@@ -2752,9 +2792,15 @@ import { createIsland } from '../island.js'
 		)
 		setTimeout(
 			() => {
+				// the answer that was pressed is gone: the keyboard goes on from the new question
+				const at = document.activeElement,
+					had = at === document.body || fcStage.contains(at) || fcList.contains(at)
 				renderStep(ni)
 				updateRows()
 				riseIn(stageParts(), 0)
+				const q = fcStage.querySelector('.fc-q')
+				q.tabIndex = -1
+				if (had) q.focus({ preventScroll: true })
 				fc.busy = false
 			},
 			D(Math.max(out, 420) + RK_MS * 0.55)
@@ -2846,7 +2892,7 @@ import { createIsland } from '../island.js'
 				'when: ' + (a[2] || '-'),
 				'note: ' + (a[3] || '-'),
 				'',
-				'— ' + fc.name + ' (' + fc.email + ')'
+				'from: ' + fc.name + ' (' + fc.email + ')'
 			]
 		return (
 			'mailto:' +
@@ -2860,6 +2906,7 @@ import { createIsland } from '../island.js'
 	function finishLaunch() {
 		const href = mailtoHref()
 		launching = null
+		farSide = false
 		smoke = []
 		scan = null
 		rkIdle()
@@ -2980,6 +3027,25 @@ import { createIsland } from '../island.js'
 			'px 0)'
 		$('abRight').style.cssText = 'padding:' + ptR + 'px ' + pr + 'px 0 0'
 		$('abLeft').style.cssText = 'padding:' + ptL + 'px 0 0 ' + pl + 'px'
+	}
+	// The star is wider than the page, so while it slides past the flight check it ends in a mirrored edge:
+	// just off screen when about is at rest, and gone (rays and all) when the flight check is.
+	function drawFarSide(now) {
+		const { b, R } = aboutCircle,
+			half = (y) => Math.sqrt(R * R - (y - b) * (y - b)),
+			top = -12,
+			end = H + 12,
+			nearest = Math.min(half(top), half(end)),
+			widest = b > 0 && b < H ? R : Math.max(half(top), half(end)),
+			go = pan.v / W,
+			x = W + 12 - nearest - (24 + widest - nearest + FAR_RAYS) * go - pan.v
+		ctx.fillStyle = '#000'
+		ctx.beginPath()
+		ctx.arc(x, b, R, Math.asin((top - b) / R), Math.asin((end - b) / R))
+		ctx.lineTo(x + R + 2 * W, end)
+		ctx.lineTo(x + R + 2 * W, top)
+		ctx.fill()
+		drawRays(x, b, R + 8, FAR_RAYS * 9, FAR_RAYS, 0.8, now)
 	}
 	function aboutCam() {
 		const { a, b, R } = aboutCircle
@@ -3181,7 +3247,7 @@ import { createIsland } from '../island.js'
 		if (pan.v >= W - 0.5 && !pan.moving && (mode === 'work' || mode === 'launch')) {
 			if (launching && now - launching.t0 > 7000) finishLaunch()
 			if (mode === 'work' || mode === 'launch') {
-				if (canvas.style.filter) canvas.style.filter = ''
+				if (canvas.style.filter) canvas.style.filter = canvas.style.transform = ''
 				if (stageEl.style.filter) stageEl.style.filter = ''
 				rkFrame(now)
 				requestAnimationFrame(frame)
@@ -3245,8 +3311,11 @@ import { createIsland } from '../island.js'
 					2.2
 			)
 		}
-		if (blurPx > 0.05) canvas.style.filter = 'blur(' + blurPx.toFixed(2) + 'px)'
-		else if (canvas.style.filter) canvas.style.filter = ''
+		if (blurPx > 0.05) {
+			canvas.style.filter = 'blur(' + blurPx.toFixed(2) + 'px)'
+			// a hair larger while it is soft, or the blur would show the edge of the canvas as a line
+			canvas.style.transform = 'scale(' + (1 + (6 * blurPx) / Math.min(W, H)).toFixed(5) + ')'
+		} else if (canvas.style.filter) canvas.style.filter = canvas.style.transform = ''
 		const stageBlur = pan.moving && blurPx > 0.05 ? 'blur(' + blurPx.toFixed(2) + 'px)' : ''
 		if (stageEl.style.filter !== stageBlur) stageEl.style.filter = stageBlur
 
@@ -3283,8 +3352,19 @@ import { createIsland } from '../island.js'
 				(1 - lens.v) *
 				near
 			if (la > 0.02) holes.push({ x: lx - lw / 2 - 10, y: ly - 15, w: lw + 20, h: 22, own: p })
-			return { sp, label, lx, ly, la }
+			return { sp, label, lx, ly, la, ta: p.tag ? p.hover * la : 0 }
 		})
+		// pointed at, a planet also says what it is, in one small line by its name
+		tagFont()
+		projPos.forEach((q, i) => {
+			if (q.ta < 0.02) return
+			const tw = ctx.measureText(PROJECTS[i].tag).width
+			q.tx = Math.max(tw / 2 + 14, Math.min(W - tw / 2 - 14, q.lx))
+			const w = (tw + 20) * q.ta // the lines draw back as it fades in
+			q.ty = q.ly + (PROJECTS[i].side.startsWith('above') ? -18 : 18)
+			holes.push({ x: q.tx - w / 2, y: q.ty - 13, w, h: 20, own: PROJECTS[i] })
+		})
+		labelFont()
 		if (sideEl.classList.contains('on') && !sideEl.classList.contains('dim') && lens.v < 0.01) {
 			const sr = sideEl.getBoundingClientRect()
 			holes.push({ x: sr.left - 16, y: sr.top - 12, w: sr.width + 32, h: sr.height + 24 })
@@ -3413,13 +3493,14 @@ import { createIsland } from '../island.js'
 		)
 		glow(ce.x, ce.y, starR, sa * dim * (1 - lens.v), 5)
 		dot(ce.x, ce.y, starR, sa * dim)
+		if (farSide && pan.v > 0) drawFarSide(now)
 		const me = easeOutCubic(clamp((t - 1700) / 700))
 		if (me > 0 && system) {
 			const mp = S(moon.x, moon.y)
 			dot(mp.x, mp.y, moon.r * k, me * dim * near)
 		}
 		PROJECTS.forEach((p, i) => {
-			const { sp, label, lx, ly, la } = projPos[i]
+			const { sp, label, lx, ly, la, ta, tx, ty } = projPos[i]
 			const e = easeOutCubic(clamp((t - p.birth) / 700))
 			if (!system || e <= 0 || p === focus || behindText(sp, true)) return // a planet is never hidden by a name
 			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * dim * near)
@@ -3430,6 +3511,12 @@ import { createIsland } from '../island.js'
 				ctx.textAlign = 'center'
 				ctx.fillStyle = 'rgba(232,232,228,' + (la * dim).toFixed(3) + ')'
 				ctx.fillText(label, lx, ly)
+				if (ta > 0.02) {
+					tagFont()
+					ctx.fillStyle = 'rgba(232,232,228,' + (ta * 0.62 * dim).toFixed(3) + ')'
+					ctx.fillText(p.tag, tx, ty)
+					labelFont()
+				}
 			}
 		})
 		// the real buttons follow, all at once: a style write between text draws makes the browser recompute styles
@@ -3499,13 +3586,14 @@ import { createIsland } from '../island.js'
 				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * rd + ')'
 				ctx.lineWidth = 1
 				for (let k = 0; k < 72; k++) {
-					const a = (k / 72) * Math.PI * 2 - Math.PI / 2 + now / 60000
+					const a = (k / 72) * Math.PI * 2 - Math.PI / 2 + (RM ? 0 : now / 60000)
 					const len = k % 6 === 0 ? 7 : 3
 					ctx.beginPath()
 					ctx.moveTo(lx + Math.cos(a) * (r + 10), ly + Math.sin(a) * (r + 10))
 					ctx.lineTo(lx + Math.cos(a) * (r + 10 + len), ly + Math.sin(a) * (r + 10 + len))
 					ctx.stroke()
 				}
+				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * rd * (1 - pic.v) + ')' // no scratches on the picture
 				;[0, 1, 2, 3].forEach((k) => {
 					const a = (k * Math.PI) / 2 + Math.PI / 4 // diagonals: never on top of the axis
 					ctx.beginPath()

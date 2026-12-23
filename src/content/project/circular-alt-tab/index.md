@@ -1,12 +1,12 @@
 ---
 title: 'A circular Alt+Tab switcher for KDE Plasma 6'
 name: 'Circular Alt+Tab'
-description: 'A KWin window switcher that arranges windows as pie slices around the cursor, with live thumbnails, a multi-ring layout and theme integration in pure QML.'
+description: 'A window switcher for KDE Plasma 6 that shows open windows as pie slices, in the middle of the screen or around the cursor, with live thumbnails.'
 publishDate: '17 June 2026'
 updatedDate: '17 June 2026'
 coverImage:
   src: './cover.png'
-  alt: 'Circular Alt+Tab switcher showing windows as pie slices around the cursor'
+  alt: 'Circular Alt+Tab switcher showing the open windows as pie slices'
 tags: ['qml', 'kde', 'linux', 'open-source', 'project']
 homePageIdx: 2
 links:
@@ -23,16 +23,18 @@ facts:
 shot:
   src: './preview2.png'
   alt: 'Circular Alt+Tab open on a KDE Plasma desktop: the windows as pie slices in two rings with live thumbnails, the selected window named in the middle'
+lens: { x: 0.73, y: 0.63, width: 5 }
 glance:
+  tag: 'a round window switcher'
   does: 'An Alt+Tab window switcher (a KWin plugin) for KDE Plasma 6.'
-  did: 'Wrote the plugin and published it on the KDE Store.'
+  did: 'Reworked an older switcher for Plasma 6 and published it on the KDE Store.'
 ---
 
 ## The idea
 
-Alt+Tab is a horizontal strip on almost every desktop. But a strip wastes the one piece of
-information you always have: where the cursor _is_. Circular Alt+Tab lays your windows out
-as pie slices around the cursor instead, so the target is always a short flick away. Hover to
+Alt+Tab is a horizontal strip on almost every desktop, so the window you want can be a long way
+along it. Circular Alt+Tab lays your windows out as pie slices around one point instead, either
+the middle of the screen or the cursor, so every window is about as close as the next. Hover to
 select, click to activate, middle-click to close. It works with the keyboard, the mouse, and the
 scroll wheel.
 
@@ -40,17 +42,17 @@ It's a KWin window-switcher plugin for KDE Plasma 6, written in pure QML with no
 
 > **Key Takeaways**
 >
-> - Windows are arranged as pie slices around the cursor, so the one you want is always a short flick away.
+> - Windows sit around one point, so none is at the far end of a strip.
 > - Live thumbnails, a multi-ring layout past 8 windows, and full Plasma theme integration, all in pure QML with no build step.
 > - Hit-testing reads static ring geometry rather than animated positions, which is what keeps hover selection from jittering.
 
 ## What it does
 
-- **Pie-slice layout centered on the cursor**, with live window thumbnails (icons for minimized
+- **Pie-slice layout, centred on the screen or on the cursor**, with live window thumbnails (icons for minimised
   windows).
 - **Multi-ring layout** when you have more than 8 windows. They distribute evenly across rings
   via a remainder algorithm, with the overflow pushed to the outer rings.
-- **Semi-transparent background that adapts to your Plasma theme**. Colors, captions, and the
+- **Semi-transparent background that adapts to your Plasma theme**. Colours, captions, and the
   selection indicator all read from Kirigami theme variables, so reduced-motion and high-contrast
   modes are inherited for free rather than reimplemented.
 
@@ -79,8 +81,8 @@ less distance to travel, on average, to reach the one you want.
 The README ships a frank limitations section, because that's what I'd want to read before
 installing a compositor plugin. The undocumented APIs could break on a future Plasma point
 release; there's no screen-reader support (the pie layout is inherently spatial and KWin's
-overlay API exposes no accessibility hook to attach to); and multi-monitor is verified on one
-mixed-DPI setup, not all of them.
+overlay API exposes no accessibility hook to attach to); and I've only tested multiple
+monitors on one setup, with two different resolutions.
 
 It started as a Plasma 6 port of an older switcher and has since been substantially reworked:
 multi-ring layout, live thumbnails, scroll support, and theme integration. Pure QML, GPLv3,

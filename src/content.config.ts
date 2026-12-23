@@ -66,6 +66,9 @@ const project = defineCollection({
 					alt: z.string()
 				})
 				.optional(),
+			// Where the round close-up on the home page rests on that picture: the point in the middle
+			// of the lens (fractions of the picture) and the picture's width in lens radii.
+			lens: z.object({ x: z.number(), y: z.number(), width: z.number() }).optional(),
 			links: z
 				.array(
 					z.object({
@@ -93,6 +96,8 @@ const project = defineCollection({
 			glance: z
 				.object({
 					does: z.string().optional(),
+					// a few words, shown under the planet's name on the home page when it is pointed at
+					tag: z.string().optional(),
 					did: z.string().optional()
 				})
 				.default({})

@@ -13,7 +13,7 @@ facts:
   status: 'Delivered to the client'
   license: 'Not open source (client work)'
   client: 'Green Bangla Foundation'
-  stack: ['WordPress', 'Gutenberg FSE']
+  stack: ['WordPress', 'Block editor']
 shot:
   src: './homepage.png'
   alt: 'Green Bangla Foundation homepage: navigation, headline and hero image'

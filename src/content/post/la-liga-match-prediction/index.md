@@ -1,6 +1,6 @@
 ---
 title: 'Predicting La Liga results with Elo and form features'
-description: 'A rebuild of my CSE437 La Liga win/draw/loss model: Elo, form features and walk-forward tests on 3,800 matches, scored against the bookmakers.'
+description: 'A rebuild of my CSE 437 La Liga win/draw/loss model: Elo, form features and walk-forward tests on 3,800 matches, scored against the bookmakers.'
 publishDate: '23 October 2026'
 tags: ['machine-learning', 'python', 'data-science', 'football']
 coverImage:
@@ -8,7 +8,7 @@ coverImage:
   alt: 'Log loss on 3,800 La Liga matches, lower is better: bookmaker odds 0.967, random forest with odds 0.980, random forest without odds 0.990, LightGBM without odds 0.998, base rate 1.067'
 ---
 
-For CSE437 at BRAC University I built a pipeline that predicts La Liga matches as a home win, a draw or an away win. The course wanted that three-way classification, so that's the target throughout.
+For CSE 437 at BRAC University I built a pipeline that predicts La Liga matches as a home win, a draw or an away win. The course wanted that three-way classification, so that's the target throughout.
 
 My notes from the project cover the design in detail but don't record a single result. The code isn't on this machine either. So for this post I rebuilt the pipeline from the notes, ran it on public data and scored it properly. Every result below comes from that rebuild, run on 23 October 2026.
 

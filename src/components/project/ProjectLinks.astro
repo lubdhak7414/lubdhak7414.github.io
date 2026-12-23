@@ -39,7 +39,7 @@ const groups = (['code', 'live', 'store'] as const)
 								href={link.url}
 								target='_blank'
 								rel='noopener noreferrer'
-								aria-label={`${kind}: ${short}, ${link.label} (opens in a new tab)`}
+								aria-label={`${kind}: ${named(link)}, ${short}, ${link.label} (opens in a new tab)`}
 								set:text={`${named(link)} ↗`}
 							/>
 						))}

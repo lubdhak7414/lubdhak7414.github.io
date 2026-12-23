@@ -37,7 +37,7 @@ actually taught me something was the same: multi-step writes that have to be all
 >
 > - No framework and no ORM, so the database work stays in the open.
 > - The recurring lesson across all three was the transaction: multi-table writes that must either all land or all roll back.
-> - Derived numbers like stock, seats, and fines are computed from the source rows, never cached as a counter that can drift.
+> - The seats left in a gym class are counted from the bookings each time, not kept as a counter that can drift.
 
 ## BrewQuery
 
@@ -84,6 +84,6 @@ GROUP BY c.Class_id;
 
 Building these without a framework forced me to handle the things an ORM normally papers over:
 where a transaction begins and commits, what happens to a concurrent booking when capacity is
-already full, and how to keep derived numbers (stock, seats, fines) honest by deriving them from
-the source rows instead of caching a count that can drift. Each ships with a Docker Compose
+already full, and how to keep a number like seats left honest by counting the bookings instead of
+storing a total that can drift. Each ships with a Docker Compose
 setup that seeds the database on first boot, so any of them is one command away from running.

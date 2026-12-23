@@ -7,44 +7,54 @@ import { siteConfig } from '@/site-config'
 
 const skills = [
 	// Within each group, what the projects and write-ups here show comes first.
-	{ category: 'Languages', items: ['Python', 'QML', 'C++', 'Java', 'Dart'] },
+	{ category: 'Languages', items: ['Python', 'JavaScript', 'PHP', 'QML', 'C++', 'Java', 'Dart'] },
 	{
 		category: 'Frontend',
-		items: ['JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'React', 'Bootstrap']
+		items: ['HTML', 'CSS', 'Tailwind CSS', 'React', 'Bootstrap']
 	},
 	{
 		category: 'Backend',
-		items: ['PHP', 'MySQL', 'FastAPI', 'Node.js', 'Express.js', 'MongoDB']
+		items: ['MySQL', 'FastAPI', 'Node.js', 'Express.js', 'MongoDB']
 	},
 	{
 		category: 'Technologies',
-		items: ['WordPress', 'Astro', 'Gatsby', 'GraphQL', 'Stripe', 'Firebase']
+		items: [
+			'WordPress',
+			'WooCommerce',
+			'PyTorch',
+			'Astro',
+			'Gatsby',
+			'GraphQL',
+			'Stripe',
+			'Firebase'
+		]
 	},
-	{ category: 'Others', items: ['Git', 'Linux', 'AWS', 'Nginx'] }
+	{ category: 'Tools', items: ['Git', 'Linux', 'Docker', 'AWS', 'Nginx'] }
 ]
 
 const aboutDescription =
-	'About Safwan Usaid Lubdhak: full stack developer at Metaora. Experience, education and skills.'
+	'About Safwan Usaid Lubdhak, a full stack developer in Dhaka: experience, education and skills.'
 
 // Freelance work on the site, shown under the freelance row (a missing id or a draft drops out).
 const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()])
 const freelance = [
 	projects.find((entry) => entry.id === 'green-bangla-foundation'),
 	projects.find((entry) => entry.id === 'ni-driving-test-routes'),
-	posts.find((entry) => entry.id === 'wordpress-css-rootkit')
+	posts.find((entry) => entry.id === 'wordpress-css-rootkit'),
+	posts.find((entry) => entry.id === 'wordpress-email-migration')
 ].filter((entry): entry is Entry => Boolean(entry))
 // Course work on the site, shown under the BRAC row: the CSE 425 notes and the write-ups of
-// the CSE420 and CSE437 projects (drafts drop out in production, like the rows above).
+// the CSE 420 and CSE 437 projects (drafts drop out in production, like the rows above).
 const notes = getSeries(posts).find((series) => series.name === 'CSE 425')
 const courses = [
 	notes && { href: `/series/${notes.slug}/`, text: 'CSE 425 notes' },
 	posts.some((entry) => entry.id === 'compiler-front-end-labs') && {
 		href: '/blog/compiler-front-end-labs/',
-		text: 'CSE420 compiler labs'
+		text: 'CSE 420 compiler labs'
 	},
 	posts.some((entry) => entry.id === 'la-liga-match-prediction') && {
 		href: '/blog/la-liga-match-prediction/',
-		text: 'CSE437 La Liga model'
+		text: 'CSE 437 La Liga model'
 	}
 ].filter((link): link is { href: string; text: string } => Boolean(link))
 const label = (entry: Entry) =>

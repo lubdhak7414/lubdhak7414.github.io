@@ -4,8 +4,7 @@ import { typeset } from '@/utils/typeset'
 
 // What I take on: web applications (the bio's line), then the three freelance services (the
 // Background bullets, made parallel), each with the pages on the site that show that kind of work. Proof is looked up by id, so titles come from the content collections;
-// an id that is missing (or a draft in production) simply drops out. Migrations have no
-// write-up yet, so that row has no proof.
+// an id that is missing (or a draft in production) simply drops out.
 const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()])
 const entries: Entry[] = [...projects, ...posts]
 const find = (collection: Entry['collection'], id: string) =>
@@ -16,23 +15,27 @@ const label = (entry: Entry) =>
 const rows = [
 	{
 		key: 'web apps',
-		text: 'Web applications: the backend, the database and the interface.',
+		text: 'Custom web applications, from the database to the screens people use.',
 		proof: [find('project', 'pacioli'), find('project', 'php-no-framework')]
 	},
 	{
 		key: 'websites',
-		text: 'WordPress sites for small businesses, including hosting, domains, email setup and redesigns.',
-		proof: [find('project', 'green-bangla-foundation'), find('project', 'ni-driving-test-routes')]
+		text: 'WordPress sites for small businesses and organisations, including hosting, domains, email setup and redesigns.',
+		proof: [
+			find('project', 'ni-driving-test-routes'),
+			find('project', 'green-bangla-foundation'),
+			find('project', 'bizbee-bracu')
+		]
 	},
 	{
 		key: 'security',
-		text: 'Malware cleanup, patching vulnerabilities and hardening hacked sites.',
+		text: 'Cleaning up hacked sites, closing the way in and making it harder to happen again.',
 		proof: [find('post', 'wordpress-css-rootkit'), find('post', 'legacy-api-security')]
 	},
 	{
 		key: 'migrations',
-		text: 'Moving DNS, email routing and CDN between providers.',
-		proof: []
+		text: 'Moving a site, its domain and its email to a new provider.',
+		proof: [find('post', 'wordpress-email-migration')]
 	}
 ].map((row) => ({ ...row, proof: row.proof.filter((entry): entry is Entry => Boolean(entry)) }))
 ---

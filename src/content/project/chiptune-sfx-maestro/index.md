@@ -1,12 +1,12 @@
 ---
 title: 'Chiptune SFX Maestro: text to 8-bit sound effects'
 name: 'Chiptune SFX Maestro'
-description: 'A small text-to-sound tool for retro games: type a prompt, get sfxr parameters rendered to a playable WAV. About 11M parameters, trained from scratch.'
+description: 'A small text-to-sound tool for retro games: type a prompt, get a playable 8-bit sound effect, made by a small model trained from scratch.'
 publishDate: '08 July 2026'
 homePageIdx: 7
 coverImage:
   src: './cover.webp'
-  alt: 'Chiptune SFX Maestro retro arcade interface with neon colors and CRT scanline effect'
+  alt: 'Chiptune SFX Maestro retro arcade interface with neon colours and CRT scanline effect'
 tags: ['python', 'pytorch', 'machine-learning', 'game-dev', 'audio', 'project']
 links:
   - {
@@ -15,13 +15,14 @@ links:
       kind: 'code'
     }
 facts:
-  status: 'Open source on GitHub'
-  license: 'No license file yet'
+  status: 'Source on GitHub'
+  license: 'No licence file yet'
   stack: ['Python', 'PyTorch']
 shot:
   src: './screenshot.png'
   alt: 'Chiptune SFX Maestro interface: prompt box, temperature slider, generate button and quick categories'
 glance:
+  tag: 'words in, 8-bit sounds out'
   does: 'Turns a text prompt like "retro coin pickup" into a playable 8-bit sound effect.'
   did: 'Built the dataset, the tokenizer, the model, the synthesizer and the retro interface.'
 ---
@@ -30,7 +31,7 @@ I built a tool for retro game developers that turns text like "retro coin pickup
 
 > **Key Takeaways**
 >
-> - A system of about 11 million parameters, trained from scratch, converts prompts into sfxr parameter strings.
+> - A model with about 11 million parameters, trained from scratch, converts prompts into sfxr parameter strings.
 > - A built-in jsfxr-compatible synthesizer renders those params to 16-bit WAV audio at 44100 Hz.
 > - The whole pipeline runs locally in Python with zero third-party audio dependencies.
 
@@ -52,7 +53,7 @@ The code is a decoder-only engine that takes tokenized prompt text and generates
 
 ## The retro interface
 
-I couldn't resist building a retro arcade UI for it. The interface uses Press Start 2P pixel fonts, a CRT scanline overlay, and a neon NES/Game Boy color palette. It's silly, it's fun, and it actually works well for testing prompts.
+I couldn't resist building a retro arcade UI for it. The interface uses Press Start 2P pixel fonts, a CRT scanline overlay, and a neon NES/Game Boy colour palette. It's silly, it's fun, and it actually works well for testing prompts.
 
 You type "laser zap", hit generate, and get a WAV file you can download and drop straight into a game engine. The CLI version works the same way:
 

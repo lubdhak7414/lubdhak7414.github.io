@@ -32,15 +32,16 @@ facts:
   license: 'MIT'
   stack: ['PyTorch']
 glance:
-  does: 'Three small text generators on one shared engine: roguelike ASCII maps, a judgmental cat, and English rewritten as pseudo-assembly.'
+  tag: 'maps, a cat and assembly'
+  does: 'Three small text generators: ASCII game maps, a judgemental cat, and English rewritten as assembly.'
   did: 'Built and trained all three from scratch in PyTorch.'
 ---
 
-I built three small text generators to test one idea: can the same architecture code do completely unrelated jobs? One draws ASCII roguelike maps, one answers questions as a judgmental cat, and one rewrites English as pseudo-8086 assembly. They share every line of architecture code.
+I built three small text generators to test one idea: can the same architecture code do completely unrelated jobs? One draws ASCII roguelike maps, one answers questions as a judgemental cat, and one rewrites English as pseudo-8086 assembly. They share every line of architecture code.
 
 > **Key Takeaways**
 >
-> - Three projects, one decoder-only sequence engine (6 layers, 6 heads, 384 dimensions).
+> - Three projects, one decoder-only transformer (6 layers, 6 heads, 384 dimensions).
 > - With the architecture fixed, the tokenizer, training data and validators are what make each project work.
 
 ## Why three instead of one
@@ -59,7 +60,7 @@ I used a char-level tokenizer instead of BPE. BPE eats whitespace unpredictably,
 
 ## Feline Monologue
 
-Every question gets answered as a dramatic, deeply judgmental house cat. The persona bible defines twenty recurring motifs (the food bowl, the void, the red dot), twenty-one forbidden assistant-speak phrases, and six gold example responses.
+Every question gets answered as a dramatic, deeply judgemental house cat. The persona bible defines twenty recurring motifs (the food bowl, the void, the red dot), twenty-one forbidden assistant-speak phrases, and six gold example responses.
 
 Training data came through a message-batch API, with a seeded offline mock for local iteration. Byte-level BPE tokenizer at 8k vocab. The interactive interface includes a disdain slider that maps directly to temperature. Crank it up and the cat gets progressively more unhinged.
 
