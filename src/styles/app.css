@@ -156,6 +156,10 @@
 	.main > section + section {
 		margin-top: 3.5rem;
 	}
+	.leaving .column {
+		opacity: 0;
+		transition: opacity 0.18s ease;
+	}
 	/* The contents of a long page, in the margin beside the column; under 1340px the drawer above
 	   the text has them instead. */
 	.rail {

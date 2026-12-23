@@ -59,12 +59,32 @@ const {
 
 			// The menu stays in place while the router swaps the page under it (transition persist), so
 			// it is started once; each new page only tells it where it is now.
+			// The four places live on the home page, and the menu leads there from everywhere. (The links in
+			// the HTML are the ordinary pages, for a browser without scripts.)
+			const SKY = { projects: '/', writing: '/#writing', work: '/#contact', about: '/#about' }
 			const navEl = document.getElementById('nav')
 			if (navEl) {
+				let here = { place: navEl.dataset.place ?? null, word: navEl.dataset.word ?? '' }
+				navEl.querySelectorAll('a').forEach((a) => {
+					a.href = SKY[a.dataset.go as keyof typeof SKY] ?? '/'
+					a.dataset.astroReload = ''
+				})
 				const island = createIsland({
 					navEl,
-					place: navEl.dataset.place ?? null,
-					word: navEl.dataset.word ?? ''
+					...here,
+					// the menu already says where you are going while the page fades and the sky loads
+					pick(key: string) {
+						const to = key === 'home' ? 'projects' : key
+						island.setCur(to)
+						island.setPlace(island.words[to])
+						document.documentElement.classList.add('leaving')
+					}
+				})
+				addEventListener('pageshow', (e) => {
+					if (!e.persisted) return
+					document.documentElement.classList.remove('leaving')
+					island.setCur(here.place)
+					island.placeNow(here.word)
 				})
 				document.addEventListener('astro:before-swap', (e) => {
 					const to = e.newDocument.getElementById('nav')
@@ -72,8 +92,9 @@ const {
 					document.addEventListener(
 						'astro:after-swap',
 						() => {
-							island.setCur(to.dataset.place ?? null)
-							island.setPlace(to.dataset.word ?? '')
+							here = { place: to.dataset.place ?? null, word: to.dataset.word ?? '' }
+							island.setCur(here.place)
+							island.setPlace(here.word)
 						},
 						{ once: true }
 					)

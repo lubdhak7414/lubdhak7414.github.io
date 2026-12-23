@@ -6,28 +6,24 @@ import ContactCard from '@/components/about/ContactCard.astro'
 const meta = {
 	description:
 		'Contact Safwan Usaid Lubdhak: web applications, websites, security fixes and migrations for small businesses. Email hello@saf1.me.',
-	title: 'Work with me'
+	title: 'What I can help with'
 }
 ---
 
-{
-	/* For clients: how to reach me first (the address on the first screen at every width), then
-what I can help with (each with proof on the site). */
-}
+{/* For clients: what I can help with (each with proof on the site), then how to reach me. */}
 <ShellLayout meta={meta} place='work'>
 	<header class='page-head'>
-		<h1>work with me</h1>
+		<h1>what i can help with</h1>
 	</header>
+	<section aria-label='what i can help with'>
+		<HelpRows />
+		<p class='contact-about'>
+			What I have done so far: <a href='/about/'>experience and skills</a>.
+		</p>
+	</section>
 	<section aria-labelledby='reach-h'>
 		<div class='sec'><h2 id='reach-h'>get in touch</h2></div>
 		<ContactCard />
-	</section>
-	<section aria-labelledby='help-h'>
-		<div class='sec'><h2 id='help-h'>what i can help with</h2></div>
-		<HelpRows />
-		<p class='contact-about'>
-			My experience and education are on the <a href='/about/'>about</a> page.
-		</p>
 	</section>
 </ShellLayout>
 

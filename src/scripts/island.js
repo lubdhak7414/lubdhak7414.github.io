@@ -5,11 +5,12 @@
 import { bezier, clamp } from './ease.js'
 
 /**
- * @param navEl  the <nav>
- * @param place  the marked link: 'projects' | 'writing' | 'work' | 'about', or null
- * @param word   what the closed island says after the slash
- * @param pick   called with a link's key, or 'home', and the click event
- * @param intro  the slash grows from a dot on the first arrival (home)
+ * @param {{ navEl: HTMLElement, place: string | null, word: string, pick?: (key: string, e: MouseEvent) => void, intro?: boolean }} options
+ * navEl  the <nav>
+ * place  the marked link: 'projects' | 'writing' | 'work' | 'about', or null
+ * word   what the closed island says after the slash
+ * pick   called with a link's key, or 'home', and the click event
+ * intro  the slash grows from a dot on the first arrival (home)
  */
 export function createIsland({ navEl, place, word, pick = () => {}, intro = false }) {
 	const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -373,9 +373,9 @@ import { createIsland } from '../island.js'
 	// name never changes sides during a move.
 	function labelFont() {
 		const small = W < 700 || short
-		ctx.font = (small ? '500 10px' : '500 12px') + ' Montserrat, Inter, system-ui, sans-serif'
+		ctx.font = (small ? '500 11px' : '500 13px') + ' Montserrat, Inter, system-ui, sans-serif'
 		try {
-			ctx.letterSpacing = small ? '0.1em' : '0.2em'
+			ctx.letterSpacing = '0.02em'
 		} catch {
 			/* not available here */
 		}
@@ -421,7 +421,7 @@ import { createIsland } from '../island.js'
 				sides = new Map()
 			let total = 0
 			order.forEach((p) => {
-				const lw = ctx.measureText(p.name.toUpperCase()).width,
+				const lw = ctx.measureText(p.name).width,
 					c = at(p)
 				const opts = [
 					'below',
@@ -488,6 +488,10 @@ import { createIsland } from '../island.js'
 		if (p >= 1) this.moving = false
 		return this.v
 	}
+	const still = (tween, v) => {
+		tween.v = tween.from = tween.to = v
+		tween.moving = false
+	}
 	// camera: focus point (sky units), zoom, and where on screen the focus sits
 	const cam = {
 		fx: new Tween(0),
@@ -539,6 +543,7 @@ import { createIsland } from '../island.js'
 	const parK = new Tween(1) // mouse parallax, switched off inside the star so its edge stays still
 	let aboutCircle = null // the star's edge on the about page
 	let dive = null // set while diving into / out of the star
+	let direct = false // between two places that are not home, the orbits and planets stay out of sight
 	function lensCam(p) {
 		return { fx: p.x, fy: p.y, zoom: 3.1, sx: layout.lx / W, sy: layout.ly / H }
 	}
@@ -554,9 +559,8 @@ import { createIsland } from '../island.js'
 
 	const flip = new Tween(0),
 		dayEl = $('day') // 0 = black, 1 = white
-	const cornerBtns = [replayBtn],
-		plainLink = $('plain')
-	const corner = (on) => [...cornerBtns, plainLink].forEach((b) => b.classList.toggle('on', on))
+	const cornerBtns = [replayBtn]
+	const corner = (on) => cornerBtns.forEach((b) => b.classList.toggle('on', on))
 	let flipShown = -1
 	function flipTick(now) {
 		flip.update(now)
@@ -590,15 +594,10 @@ import { createIsland } from '../island.js'
 			wanted = null
 			return
 		}
-		if (mode === 'page') closePage(true)
-		else if (mode === 'lens') closeLens()
-		else if (place !== 'projects') go('projects')
-		else {
-			const p = PROJECTS.find((q) => q.id === wanted)
-			if (p) openLens(p)
-			else if (PLACES[wanted]) go(PLACES[wanted])
-			else wanted = null
-		}
+		const p = PROJECTS.find((q) => q.id === wanted)
+		if (!p) go(PLACES[wanted] || 'projects')
+		else if (mode === 'sky') openLens(p)
+		else cutTo('projects', p)
 	}
 
 	// ---- leaving for a real page (a case study, a post): a white bubble opens from the click, onto that white page ----
@@ -634,7 +633,7 @@ import { createIsland } from '../island.js'
 
 	// ======================= state =======================
 	let mode = 'intro' // intro | reveal | sky | toLens | lens | splitting | page | merging | toSky,
-	// and to/from and at each place: work, about, writing; launch
+	// move | cut (between places), and at each place: work, about, writing; launch
 	let t0 = 0,
 		focus = null,
 		targets = []
@@ -680,18 +679,23 @@ import { createIsland } from '../island.js'
 	}
 
 	// ======================= flow =======================
+	// the black opening plays once per visit
+	function noteSeen() {
+		try {
+			sessionStorage.setItem('orbit', '1')
+		} catch {
+			/* not available here */
+		}
+	}
 	function start() {
 		if (mode !== 'intro') return
 		mode = 'reveal'
 		t0 = performance.now() - (RM ? 9000 : 0)
 		startBtn.classList.add('gone')
 		hit.classList.add('gone')
-		flip.set(1, 1000, easeInOutCubic)
-		try {
-			sessionStorage.setItem('orbit', '1')
-		} catch {
-			/* not available here */
-		}
+		if (lit) still(flip, 1)
+		else flip.set(1, 1000, easeInOutCubic)
+		noteSeen()
 		fromDotShown = !quick
 		beginReveal()
 	}
@@ -699,15 +703,15 @@ import { createIsland } from '../island.js'
 	let revealAt = 0,
 		fromDotShown = false // the star is already on screen: the dot of the black opening
 	let quick = false // someone who has seen the opening gets a short one
+	// coming from another page of the site, or straight to one place: the page is white from its first paint (index.astro)
+	let lit = document.documentElement.classList.contains('lit')
 	function beginReveal() {
 		mode = 'reveal'
 		revealAt = performance.now()
 		t0 = revealAt - (RM ? 9000 : quick ? 1900 : 0)
 		const lead = quick ? 1900 : 0
 		quick = false
-		cam.jump(HOME_CAM)
-		parK.v = parK.from = parK.to = 1
-		parK.moving = false
+		setScene('projects')
 		;[nameEl, sideEl, replayBtn].forEach((el) =>
 			el.querySelectorAll('.ri').forEach((r) => r.classList.remove('go', 'out'))
 		)
@@ -745,11 +749,11 @@ import { createIsland } from '../island.js'
 	function replay() {
 		if (mode !== 'sky') return
 		mode = 'intro'
-		flip.v = flip.from = flip.to = 0
-		flip.moving = false
+		document.documentElement.classList.remove('lit')
+		lit = false
+		still(flip, 0)
 		nameEl.classList.remove('on')
 		corner(false)
-		plainLink.classList.add('on')
 		sideEl.classList.remove('on')
 		navEl.classList.remove('on')
 		island.close()
@@ -1049,14 +1053,9 @@ import { createIsland } from '../island.js'
 		setTimeout(
 			() => {
 				cam.jump(HOME_CAM)
-				const i = PROJECTS.indexOf(focus),
-					next = pendingGo // a pick made in the telescope or on a page
+				const i = PROJECTS.indexOf(focus)
 				focus = null
-				pendingGo = null
-				navEl.classList.add('on')
-				homeAgain(next)
-				if (next) return
-				riseIn(cornerBtns, 0)
+				homeAgain()
 				if (i >= 0) pbtns[i].focus({ preventScroll: true })
 			},
 			D(CAMERA_MS + 50)
@@ -1405,8 +1404,6 @@ import { createIsland } from '../island.js'
 	})()
 	const ABOUT_MS = 2000
 	let place = 'projects'
-	// "plain version" opens the same place as an ordinary page
-	const PLAIN = { projects: '/projects/', writing: '/blog/', work: '/contact/', about: '/about/' }
 
 	const aboutRight = () => [
 		...$('abRight').querySelectorAll(
@@ -1424,8 +1421,8 @@ import { createIsland } from '../island.js'
 	const island = createIsland({
 		navEl,
 		place: 'projects',
-		word: 'projects',
-		intro: true,
+		word: navEl.querySelector('.nav-word').textContent,
+		intro: !lit,
 		pick(key, e) {
 			e.preventDefault()
 			go(key === 'home' ? 'projects' : key)
@@ -1434,8 +1431,6 @@ import { createIsland } from '../island.js'
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize)
 	function setCur() {
 		island.setCur(place)
-		plainLink.href = PLAIN[place]
-		plainLink.dataset.place = place
 	}
 	function navMoving() {
 		return !['writing', 'sky', 'lens', 'page', 'work', 'about'].includes(mode)
@@ -1455,89 +1450,226 @@ import { createIsland } from '../island.js'
 		}
 	}
 
-	var pendingGo = null,
-		queued = null
+	var queued = null
 	function go(target) {
-		// from the telescope or a project page: back to the sky first, then on to the pick
-		if (mode === 'lens' || mode === 'page') {
-			pendingGo = target === 'projects' ? null : target
-			if (pendingGo) headFor(pendingGo)
-			if (mode === 'page') closePage(true)
-			else closeLens()
-			return
-		}
 		if (navMoving()) {
 			queued = target // a pick made mid-move is not lost: it is next
 			return
 		}
-		if (target === place) return
-		const leave = { work: fromWork, about: fromAbout, writing: fromWriting }[place]
-		if (leave) leave(target === 'projects' ? null : target)
-		else enter(target)
+		if (mode === 'page' || mode === 'lens') {
+			if (target !== 'projects') cutTo(target)
+			else if (mode === 'page') closePage(true)
+			else closeLens()
+		} else if (target !== place) travel(target)
 	}
-	// leaving one place for another passes the sky without stopping: the menu, the address and the marker
-	// name the place you are going to, and the home page's text stays away
-	function headFor(next) {
-		place = next || 'projects'
+	// the menu, the address and the marker name the place you are going to as soon as you leave
+	function headFor(to) {
+		place = to
 		setHash(placeHash())
 		setCur()
-		island.setPlace(island.words[place])
+		island.setPlace(island.words[to])
 	}
-	function homeAgain(next) {
+	function homeAgain() {
 		mode = 'sky'
-		if (next) {
-			enter(next)
-			return
-		}
 		if (nameEl.classList.contains('dim')) {
 			nameEl.classList.remove('dim')
 			riseIn(nameParts(), 0)
 			showSide(120)
 		}
-		enterSky()
-	}
-	function enter(target) {
-		if (target === 'work') toWork()
-		else if (target === 'about') toAbout()
-		else if (target === 'writing') toWriting()
-	}
-	function leaveSky() {
-		if (pbtns.includes(document.activeElement)) document.activeElement.blur()
-		pbtns.forEach((b) => b.classList.remove('on'))
-		PROJECTS.forEach((p) => setHover(p, false))
-		corner(false)
-		plainLink.classList.add('on') // every place has its plain page
-	}
-	function enterSky() {
 		pbtns.forEach((b) => b.classList.add('on'))
+		if (!replayBtn.classList.contains('on')) riseIn(cornerBtns, 0)
 		corner(true)
 	}
-
-	// ---- work: the whole page slides sideways on one heavy curve; the text writes in as it settles ----
-	function toWork() {
-		mode = 'toWork'
-		leaveSky()
-		place = 'work'
-		setHash('contact')
-		setCur()
-		island.setPlace('work with me')
-		pan.set(W, WORK_MS, WORK_EASE)
-		fcEnter()
-		setTimeout(() => {
-			mode = 'work'
-		}, D(WORK_MS))
+	function dimHome() {
+		nameEl.classList.add('dim')
+		sideEl.classList.add('dim')
 	}
-	function fromWork(cb) {
-		mode = 'fromWork'
-		headFor(cb)
-		const out = fcLeave()
-		setTimeout(() => pan.set(0, WORK_MS, WORK_EASE), D(out * 0.5))
+
+	// ---- travelling. Every place is one move from every other, never by way of home: ----
+	// home, about and writing are the same star seen from different distances, so the camera flies straight from
+	// one to the other; the flight check lies beside them all, so the page slides straight between it and them.
+	// What the text of a place does when you leave: [ms until it is gone, ms until the move may start]
+	const hideText = {
+		projects(to) {
+			if (pbtns.includes(document.activeElement)) document.activeElement.blur()
+			pbtns.forEach((b) => b.classList.remove('on'))
+			PROJECTS.forEach((p) => setHover(p, false))
+			corner(false)
+			if (to !== 'work') dimHome() // it slides away with the sky otherwise
+			return 0
+		},
+		work: () => fcLeave() * 0.5,
+		about() {
+			aboutEl.inert = true
+			aboutEl.classList.add('leaving')
+			const out = riseOut([...aboutRight(), ...aboutLeft()]) + 380 // longer and softer (see .about.leaving)
+			setTimeout(() => aboutEl.classList.remove('on', 'leaving'), D(out))
+			return out * 0.55
+		},
+		writing() {
+			canvas.style.cursor = ''
+			wrEl.inert = true
+			const out = riseOut(wrParts())
+			setTimeout(() => wrEl.classList.remove('on'), D(out))
+			return out * 0.5
+		}
+	}
+	const showText = {
+		about() {
+			aboutEl.inert = false
+			aboutEl.classList.add('on')
+			riseIn(aboutRight(), 0)
+			riseIn(aboutLeft(), 260)
+		},
+		writing() {
+			wrEl.inert = false
+			wrEl.classList.add('on')
+			riseBlocks(wrBlocks(), 0)
+		}
+	}
+	// the sky exactly as it stands at a place (or in the telescope, at project p), with no move
+	function setScene(to, p) {
+		if (to === 'about') layoutAbout()
+		if (to === 'writing') layoutFar()
+		dive = null
+		direct = to === 'about' || to === 'writing'
+		cam.jump(p ? lensCam(p) : to === 'about' ? aboutCam() : to === 'writing' ? farCam() : HOME_CAM)
+		still(farK, to === 'writing' ? 1 : 0)
+		still(parK, to === 'about' ? 0 : 1)
+		still(pan, to === 'work' ? W : 0)
+		still(lens, p ? 1 : 0)
+		still(details, 1)
+		;[split, pageDim, pic, focusPull].forEach((tw) => still(tw, 0))
+	}
+	function travel(to) {
+		const from = place,
+			lead = hideText[from](to),
+			sideways = from === 'work' || to === 'work',
+			ms = sideways ? WORK_MS : from === 'writing' || to === 'writing' ? FAR_MS : ABOUT_MS
+		mode = 'move'
+		headFor(to)
+		// the star of the about page reaches far under the flight check, which then needs a sheet of its own
+		workEl.classList.toggle('sheet', from === 'about' || to === 'about')
+		setTimeout(() => {
+			if (to === 'work') {
+				pan.set(W, WORK_MS, WORK_EASE)
+				fcEnter()
+			} else if (from === 'work') {
+				// the sky is off screen: it is already the next place when it slides back in
+				if (to !== 'projects') dimHome()
+				setScene(to)
+				still(pan, W)
+				pan.set(0, WORK_MS, WORK_EASE)
+			} else {
+				direct = from !== 'projects' && to !== 'projects'
+				zoomTo(from, to, ms)
+			}
+			if (showText[to]) setTimeout(showText[to], D(ms * (sideways ? 0.8 : 0.7)))
+			setTimeout(
+				() => {
+					mode = to
+					if (to === 'work') return
+					setScene(to)
+					if (to === 'projects') homeAgain()
+				},
+				D(ms + 30)
+			)
+		}, D(lead))
+	}
+	function zoomTo(from, to, ms) {
+		if (from === 'about' || to === 'about') {
+			layoutAbout()
+			const other = from === 'about' ? to : from
+			if (other === 'writing') layoutFar()
+			dive = makeDive(other === 'writing' ? farCam() : HOME_CAM)
+			// only the zoom moves; the star's place on screen follows from it
+			cam.zl.set(Math.log((to === 'about' ? aboutCam() : dive.base).zoom), ms, CAMERA_EASE)
+			if (to === 'about') parK.set(0, ms * 0.3, easeOutCubic)
+			else parK.set(1, ms, easeInOutCubic)
+		} else {
+			if (to === 'writing') layoutFar()
+			cam.jump(to === 'writing' ? HOME_CAM : farCam())
+			cam.set(to === 'writing' ? farCam() : HOME_CAM, ms, CAMERA_EASE)
+		}
+		if (from === 'writing' || to === 'writing') farK.set(to === 'writing' ? 1 : 0, ms, CAMERA_EASE)
+	}
+	// from the telescope or a project's page there is no straight line: that view fades and the next one is there
+	const CUT_MS = 260
+	function cutTo(to, p) {
+		const old = focus
+		if (mode === 'lens' || mode === 'page') {
+			if (mode === 'lens') riseOut(glanceParts())
+			glanceEl.inert = true
+		} else hideText[place](to)
+		mode = 'cut'
+		focus = p || null
+		headFor(to)
+		if (p) island.setPlace(p.name)
+		focus = old // still on screen while it fades
+		pageEl.classList.add('cut')
+		pageEl.classList.remove('on')
+		canvas.style.opacity = stageEl.style.opacity = 0
 		setTimeout(
 			() => {
-				homeAgain(cb)
+				pageEl.classList.remove('cut')
+				glanceEl.classList.remove('on')
+				appear(to, p)
 			},
-			D(out * 0.5 + WORK_MS + 20)
+			D(CUT_MS + 40)
 		)
+	}
+	function appear(to, p) {
+		dimHome()
+		fx = null
+		focus = p || null
+		setScene(to, p)
+		canvas.style.opacity = stageEl.style.opacity = ''
+		if (p) {
+			loadShot(p)
+			writeGlance(p)
+			glanceEl.inert = false
+			glanceEl.classList.add('on')
+			riseIn(glanceParts(), 0)
+		} else if (to === 'work') fcEnter()
+		else showText[to]()
+		setTimeout(() => {
+			mode = p ? 'lens' : to
+		}, D(400))
+	}
+	// from another page straight to one place: no opening, no stop at home
+	function arrive(to, p) {
+		mode = 'cut'
+		noteSeen()
+		startBtn.classList.add('gone')
+		hit.classList.add('gone')
+		still(flip, 1)
+		t0 = revealAt = performance.now() - 9000 // everything has long been drawn
+		fromDotShown = true
+		// home's own text is there but stays out of sight from the first frame
+		;[nameEl, sideEl].forEach((el) => {
+			el.classList.add('snap', 'dim', 'on')
+			void el.offsetWidth
+			el.classList.remove('snap')
+		})
+		navEl.classList.add('on')
+		focus = p || null
+		place = to
+		setCur()
+		island.placeNow(p ? p.name : island.words[to])
+		setScene(to, p)
+		// hidden at once, not faded out: nothing may show before the place itself
+		canvas.style.transition = 'none'
+		canvas.style.opacity = 0
+		void canvas.offsetWidth
+		canvas.style.transition = ''
+		// the text splits into lines when it rises, so its fonts come first (but never hold the page up for long)
+		Promise.race([
+			document.fonts ? document.fonts.ready : null,
+			new Promise((done) => setTimeout(done, 500))
+		]).then(() => {
+			resize()
+			appear(to, p)
+		})
 	}
 
 	// ======================= work with me: the flight check =======================
@@ -2526,7 +2658,11 @@ import { createIsland } from '../island.js'
 			'.fc-step, .fc-q, .fc-card, .fc-pills .btn, .fc-field, #fcNext, #fcLaunch, .fc-hint'
 		)
 	]
-	const rowParts = () => [fcKick, ...fcList.querySelectorAll('.fc-row')]
+	const rowParts = () => [
+		fcKick,
+		...fcList.querySelectorAll('.fc-row'),
+		workEl.querySelector('.fc-more a')
+	]
 
 	function choose(i, v, el) {
 		if (fc.busy || mode !== 'work') return
@@ -2672,8 +2808,6 @@ import { createIsland } from '../island.js'
 		rkIdle()
 		fcCount.classList.remove('on')
 		// back to the start of everything: the page is put back, the form reset for the next pilot
-		pan.v = pan.from = pan.to = 0
-		pan.moving = false
 		stageEl.style.transform = ''
 		stageEl.style.filter = ''
 		workEl.inert = true
@@ -2797,81 +2931,28 @@ import { createIsland } from '../island.js'
 		return { fx: 0, fy: 0, zoom, sx: a / W, sy: b / H }
 	}
 	// A straight dive: the star is scaled about ONE fixed point on screen (the centre of similarity between
-	// the small star at home and the huge star on the about page). The zoom runs on the shared curve;
-	// the star's screen position is derived from its size every frame, so it can only grow, never slide.
-	function makeDive() {
+	// the star at the place on the other end, small, and the huge star on the about page). The zoom runs on the
+	// shared curve; the star's screen position is derived from its size every frame, so it can only grow, never slide.
+	function makeDive(base) {
 		const { a, b, R } = aboutCircle,
-			r0 = (STAR_R * U) / POSTER.unit
+			x = base.sx * W,
+			y = base.sy * H,
+			r0 = ((STAR_R * U) / POSTER.unit) * Math.pow(base.zoom, 0.55)
 		return {
-			px: (R * homeX - r0 * a) / (R - r0),
-			py: (R * homeY - r0 * b) / (R - r0),
-			c0x: homeX,
-			c0y: homeY,
-			zl0: 0
+			base,
+			px: (R * x - r0 * a) / (R - r0),
+			py: (R * y - r0 * b) / (R - r0),
+			c0x: x,
+			c0y: y,
+			zl0: Math.log(base.zoom)
 		}
 	}
 	function applyDive() {
 		if (!dive) return
-		const k = Math.exp(0.55 * (cam.zl.v - dive.zl0)) // how many times bigger the star is than at home
+		const k = Math.exp(0.55 * (cam.zl.v - dive.zl0)) // how many times bigger the star is than at the other end
 		cam.sx.v = (dive.px + (dive.c0x - dive.px) * k) / W
 		cam.sy.v = (dive.py + (dive.c0y - dive.py) * k) / H
 	}
-	function toAbout() {
-		mode = 'toAbout'
-		leaveSky()
-		place = 'about'
-		setHash('about')
-		setCur()
-		island.setPlace('about')
-		nameEl.classList.add('dim')
-		sideEl.classList.add('dim')
-		layoutAbout()
-		cam.jump(HOME_CAM)
-		dive = makeDive()
-		cam.zl.set(Math.log(aboutCam().zoom), ABOUT_MS, CAMERA_EASE) // only the zoom moves; position follows from it
-		parK.set(0, ABOUT_MS * 0.3, easeOutCubic)
-		setTimeout(
-			() => {
-				aboutEl.inert = false
-				aboutEl.classList.add('on')
-				riseIn(aboutRight(), 0)
-				riseIn(aboutLeft(), 260)
-			},
-			D(ABOUT_MS * 0.72)
-		)
-		setTimeout(() => {
-			mode = 'about'
-			dive = null
-			cam.jump(aboutCam())
-		}, D(ABOUT_MS))
-	}
-	function fromAbout(cb) {
-		mode = 'fromAbout'
-		headFor(cb)
-		aboutEl.inert = true
-		aboutEl.classList.add('leaving')
-		const out = riseOut([...aboutRight(), ...aboutLeft()]) + 380 // the about sink is longer and softer (see .about.leaving)
-		setTimeout(() => {
-			aboutEl.classList.remove('on', 'leaving')
-		}, D(out))
-		setTimeout(
-			() => {
-				dive = makeDive()
-				cam.zl.set(0, ABOUT_MS, CAMERA_EASE) // the same dive, backwards
-				parK.set(1, ABOUT_MS, easeInOutCubic)
-			},
-			D(out * 0.55)
-		)
-		setTimeout(
-			() => {
-				dive = null
-				cam.jump(HOME_CAM)
-				homeAgain(cb)
-			},
-			D(Math.max(out, out * 0.55 + ABOUT_MS) + 30)
-		)
-	}
-
 	// ---- writing: the camera pulls back until this whole system is one star, Sirius, in its constellation.
 	// The other stars of Canis Major, at their real places, are the posts (newest on the brightest).
 	const FAR_ZOOM = 0.03,
@@ -2972,53 +3053,6 @@ import { createIsland } from '../island.js'
 		wrEl.classList.toggle('narrow', narrow)
 	}
 	const farCam = () => ({ fx: 0, fy: 0, zoom: FAR_ZOOM, sx: far.sx, sy: far.sy })
-	function toWriting() {
-		mode = 'toWriting'
-		leaveSky()
-		place = 'writing'
-		setCur()
-		island.setPlace('writing')
-		setHash('writing')
-		nameEl.classList.add('dim')
-		sideEl.classList.add('dim')
-		layoutFar()
-		cam.jump(HOME_CAM)
-		cam.set(farCam(), FAR_MS, CAMERA_EASE)
-		farK.set(1, FAR_MS, CAMERA_EASE)
-		setTimeout(
-			() => {
-				wrEl.inert = false
-				wrEl.classList.add('on')
-				riseBlocks(wrBlocks(), 0)
-			},
-			D(FAR_MS * 0.7)
-		)
-		setTimeout(() => {
-			mode = 'writing'
-		}, D(FAR_MS))
-	}
-	function fromWriting(cb) {
-		mode = 'fromWriting'
-		headFor(cb)
-		canvas.style.cursor = ''
-		wrEl.inert = true
-		const out = riseOut(wrParts())
-		setTimeout(() => wrEl.classList.remove('on'), D(out))
-		setTimeout(
-			() => {
-				cam.set(HOME_CAM, FAR_MS, CAMERA_EASE)
-				farK.set(0, FAR_MS, CAMERA_EASE)
-			},
-			D(out * 0.5)
-		)
-		setTimeout(
-			() => {
-				cam.jump(HOME_CAM)
-				homeAgain(cb)
-			},
-			D(Math.max(out, out * 0.5 + FAR_MS) + 30)
-		)
-	}
 	function drawFar(S, now) {
 		const a = clamp((farK.v - 0.35) / 0.65)
 		if (a <= 0) return
@@ -3168,14 +3202,14 @@ import { createIsland } from '../island.js'
 
 		// ---- text and the telescope rim: lines stay clear of them ----
 		const holes = [],
-			near = clamp(1 - farK.v / 0.55) // near: the system itself, fading as it shrinks to a point
+			near = direct ? 0 : clamp(1 - farK.v / 0.55) // near: the system itself, fading as it shrinks to a point
 		labelFont()
 		// names stay on screen at home; once the camera goes in, they leave with their planets
 		const slack = 2 * U * Math.max(0, zoom - 1)
 		const projPos = PROJECTS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
-			const label = p.name.toUpperCase()
+			const label = p.name
 			const lw = ctx.measureText(label).width
 			const at = labelAt(p.side, sp, p, lw, zs),
 				lx = Math.max(
@@ -3534,9 +3568,11 @@ import { createIsland } from '../island.js'
 	} catch {
 		/* not available here */
 	}
-	const deep = location.hash.slice(1)
-	if (deep) wanted = deep
-	if (seen || deep) {
+	const deep = location.hash.slice(1),
+		deepProject = PROJECTS.find((p) => p.id === deep)
+	if (deepProject) arrive('projects', deepProject)
+	else if (PLACES[deep]) arrive(PLACES[deep])
+	else if (seen || lit) {
 		quick = true
 		start()
 	} else setTimeout(anyStart, 6000)

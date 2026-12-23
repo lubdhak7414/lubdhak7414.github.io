@@ -62,11 +62,11 @@ const projects = await Promise.all(
 			},
 			sections: [
 				{ h: 'what it is', p: data.description, shot: true },
-				data.glance.did && { h: 'my part', p: data.glance.did },
+				data.glance.did && { h: 'role', p: data.glance.did },
 				takeaways.length > 0 && { h: 'worth knowing', list: takeaways },
-				stack.length > 0 && { h: 'built with', p: stack.join(' · '), spectrum: true },
+				stack.length > 0 && { h: 'stack', p: stack.join(' · '), spectrum: true },
 				status && {
-					h: 'where it stands',
+					h: 'status',
 					list: [status, client && `Client: ${client}`, license && `License: ${license}`].filter(
 						Boolean
 					)
@@ -122,6 +122,12 @@ const data = JSON.stringify({
 	posts,
 	activity: { from: activity.from, counts: activity.counts }
 }).replace(/</g, '\\u003c')
+const names = {
+	writing: 'writing',
+	contact: 'work with me',
+	about: 'about',
+	...Object.fromEntries(projects.map(({ id, name }) => [id, name]))
+}
 const description = `${siteConfig.author}: ${siteConfig.bio}`
 ---
 
@@ -139,6 +145,17 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		<script type='application/ld+json' set:html={jsonLdScript(websiteSchema)} is:inline />
 		<script is:inline>
 			document.documentElement.classList.add('js')
+			// from another page of the site, seen before in this visit, or straight at one place: no black opening
+			try {
+				if (
+					location.hash.length > 1 ||
+					document.referrer.startsWith(location.origin + '/') ||
+					sessionStorage.getItem('orbit')
+				)
+					document.documentElement.classList.add('lit')
+			} catch {
+				/* storage is off: the opening plays */
+			}
 		</script>
 	</head>
 	<body>
@@ -211,11 +228,17 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		<div id='pbtns'></div>
 
 		<Island place='projects' home />
+		{/* the menu names the place in the address from the first paint */}
+		<script is:inline define:vars={{ names }}>
+			const name = names[location.hash.slice(1)]
+			if (name) document.querySelector('.nav-word').textContent = name
+		</script>
 
 		<div class='stage' id='stage'>
 			<section class='work' id='work' aria-label='work with me'>
 				<canvas id='rk' aria-hidden='true'></canvas>
 				<p class='fc-kick' id='fcKick'>flight check</p>
+				<p class='fc-more'><a data-unit data-fly href='/contact/'>what i can help with</a></p>
 				<ol class='fc-list' id='fcList' aria-label='flight checks'></ol>
 				<div class='fc-stage' id='fcStage' aria-live='polite'></div>
 				<div class='fc-count' id='fcCount' aria-live='polite'>
@@ -327,7 +350,6 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 
 		<div class='corner'>
 			<button class='replay' id='replay' type='button'>replay</button>
-			<a class='replay on' id='plain' href='/projects/'>plain version</a>
 		</div>
 		<div class='day' id='day' aria-hidden='true'></div>
 		<div class='veil' id='veil' aria-hidden='true'></div>

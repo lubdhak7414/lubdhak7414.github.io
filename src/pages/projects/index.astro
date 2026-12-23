@@ -14,8 +14,7 @@ const projects = await getAllProjects()
 
 <ShellLayout meta={meta} place='projects'>
 	<header class='page-head'>
-		<h1>projects</h1>
-		<p class='page-note'>{`${projects.length} projects`}</p>
+		<h1>{`all ${projects.length} projects`}</h1>
 	</header>
 	<ul class='prows'>
 		{projects.map((project) => <WorkRow project={project} />)}

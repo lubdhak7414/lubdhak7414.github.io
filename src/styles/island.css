@@ -292,13 +292,13 @@
 }
 /* before the script has measured it (and without JavaScript, where every link is out) */
 .nav.raw {
-	height: auto;
 	transition: none;
 }
 .nav.raw .nav-crumb {
 	position: static;
 	transform: none;
 	justify-content: center;
+	height: 100%;
 	padding: 0 22px;
 }
 .nav.raw .nav-word {
@@ -311,6 +311,7 @@
 		--p2: 1;
 		--p3: 1;
 		position: absolute;
+		height: auto;
 		opacity: 1;
 		visibility: visible;
 	}

@@ -31,6 +31,22 @@ html.js,
 html.white img.keep {
 	filter: invert(1);
 }
+/* arriving from another page of the site, or straight at one place: white and with its menu from the first paint */
+html.lit .day {
+	display: block;
+}
+html.lit :is(.start, .hit) {
+	display: none;
+}
+html.lit .nav {
+	opacity: 1;
+	visibility: visible;
+	transition: none;
+}
+#sky,
+.stage {
+	transition: opacity 260ms ease;
+}
 /* leaving for a real page: white opens from the click onto that page */
 .veil {
 	position: fixed;
@@ -124,11 +140,9 @@ button {
 	top: 50%;
 	transform: translate(-50%, 0);
 	margin: 0;
-	padding-left: 0.08em;
 	font-weight: 300;
-	font-size: max(12px, calc(var(--u, 200) * 0.088px));
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: max(12px, calc(var(--u, 200) * 0.1px));
+	letter-spacing: 0.01em;
 	color: #dcdcd8;
 	text-align: center;
 	white-space: nowrap;
@@ -174,7 +188,8 @@ button {
 }
 .name.snap,
 .name.snap::before,
-.side.snap {
+.side.snap,
+.side.snap .ri {
 	transition: none !important;
 }
 
@@ -213,21 +228,6 @@ button {
 	bottom: 16px;
 	display: flex;
 	z-index: 4;
-}
-
-/* inside the star the page is reversed */
-#plain[data-place='about'] {
-	color: rgba(22, 22, 22, 0.62);
-}
-#plain[data-place='about']:hover {
-	color: #000;
-}
-/* phones: writing and about scroll under this corner, and link to their plain pages themselves */
-@media (max-width: 899px) {
-	#plain:is([data-place='about'], [data-place='writing']) {
-		opacity: 0;
-		pointer-events: none;
-	}
 }
 
 /* the side block, left of the orbits */
@@ -389,6 +389,9 @@ html.js .s-list {
 	width: 100vw;
 	height: 100vh;
 }
+.work.sheet {
+	background: #000;
+}
 .work button,
 .work input,
 .work textarea,
@@ -412,6 +415,28 @@ html.js .s-list {
 	font-size: 17px;
 	font-weight: 600;
 	color: rgba(233, 233, 233, 0.85);
+}
+.fc-more {
+	position: absolute;
+	left: 7vw;
+	bottom: 6vh;
+	margin: 0;
+}
+.fc-more a {
+	display: inline-block;
+	padding: 4px 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: rgba(233, 233, 233, 0.78);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 5px;
+	text-decoration-color: rgba(233, 233, 233, 0.35);
+	pointer-events: auto;
+}
+.fc-more a:hover {
+	color: #fff;
+	text-decoration-color: currentColor;
 }
 .fc-list {
 	position: absolute;
@@ -638,6 +663,12 @@ textarea.fc-in {
 	.fc-kick {
 		left: 24px;
 		top: 78px;
+	}
+	.fc-more {
+		left: auto;
+		right: 24px;
+		top: 76px;
+		bottom: auto;
 	}
 	.fc-stage {
 		left: 24px;
@@ -1143,6 +1174,9 @@ a.btn {
 		transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1),
 		filter 650ms ease;
 }
+.page.cut {
+	transition-duration: 260ms;
+}
 .page.on {
 	opacity: 1;
 	pointer-events: auto;
@@ -1189,7 +1223,7 @@ a.btn {
 	display: block;
 }
 .page-inner {
-	max-width: 880px;
+	max-width: calc(44rem + 48px); /* the column of every other page */
 	margin: 0 auto;
 	padding: 28px 24px 120px;
 }
@@ -1202,17 +1236,17 @@ a.btn {
 }
 .p-title {
 	margin: 0 0 14px;
-	font-size: clamp(44px, 8vw, 84px);
+	font-size: clamp(2rem, 1.4rem + 2.2vw, 2.875rem);
 	font-weight: 300;
 	letter-spacing: -0.02em;
 	line-height: 1;
 	color: #fff;
 }
 .p-lede {
-	margin: 0 0 72px;
-	max-width: 560px;
-	font-size: 19px;
-	line-height: 1.55;
+	margin: 0 0 56px;
+	max-width: 40rem;
+	font-size: 18px;
+	line-height: 1.6;
 	color: rgba(233, 233, 233, 0.66);
 }
 .sections {
