@@ -119,6 +119,7 @@ button {
 	opacity: 0;
 	transform: translate(-50%, 44px);
 	pointer-events: none;
+	transition-duration: 200ms, 160ms, 900ms; /* out of the way before the rays get there */
 }
 .hit {
 	position: fixed;
@@ -147,7 +148,7 @@ button {
 	margin: 0;
 	padding-left: 0.08em;
 	font-weight: 300;
-	font-size: calc(var(--u, 200) * 0.088px);
+	font-size: max(12px, calc(var(--u, 200) * 0.088px));
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: #dcdcd8;
@@ -170,6 +171,26 @@ button {
 	letter-spacing: 0;
 	text-transform: none;
 	color: rgba(233, 233, 233, 0.78);
+}
+/* the name in Bengali, hanging from the bar: each letter comes down out of it */
+.hang {
+	display: block;
+	width: calc(var(--u, 200) * 0.52px);
+	margin: calc(var(--u, 200) * -0.078px) auto calc(var(--u, 200) * 0.07px);
+	overflow: hidden;
+	fill: #dcdcd8;
+}
+.hang g {
+	transform: translateY(-104%);
+	transition: transform 400ms cubic-bezier(0.45, 0, 0.7, 0.4);
+}
+.name.on .hang g {
+	transform: none;
+	transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) calc(420ms + var(--k) * 130ms);
+}
+.name.on.dim .hang g {
+	transform: translateY(-104%);
+	transition: transform 400ms cubic-bezier(0.45, 0, 0.7, 0.4);
 }
 .name::before {
 	/* the poster's thick bar, drawn in from the centre */
@@ -1091,7 +1112,7 @@ textarea.fc-in {
 .about.narrow .ab-col {
 	position: static;
 	overflow: visible;
-	padding: 88px 24px 24px;
+	padding: 112px 24px 24px;
 	text-align: left;
 }
 .about.narrow .ab-left {
@@ -1632,6 +1653,7 @@ a.btn {
 @media (prefers-reduced-motion: reduce) {
 	* {
 		transition-duration: 1ms !important;
+		transition-delay: 0s !important;
 		animation: none !important;
 	}
 	.ri,
@@ -1679,15 +1701,33 @@ html:not(.js) :is(.name, .side, .about, .writing, .ab-col, .corner) {
 	color: #e9e9e9;
 	margin-bottom: 40px;
 }
+html:not(.js) .day {
+	display: block;
+}
+html:not(.js) img.keep {
+	filter: invert(1);
+}
+html:not(.js) .hang {
+	margin-left: 0;
+}
+html:not(.js) .hang g {
+	transform: none;
+}
 html:not(.js) .s-links {
 	justify-content: flex-start;
 }
 html:not(.js) .ab-link {
 	border-color: rgba(233, 233, 233, 0.4);
 }
-@media (max-width: 420px) {
+@media (max-height: 479px) and (orientation: landscape) {
+	.side:not(.stacked) :is(.s-time, .s-sub) {
+		display: none;
+	}
+	.side:not(.stacked) .s-list li {
+		line-height: 22px;
+	}
 	.what {
-		white-space: normal;
+		margin-top: 4px;
 	}
 }
 @media (max-width: 699px) {

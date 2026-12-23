@@ -3,6 +3,7 @@ import { getImage, Image } from 'astro:assets'
 import { render } from 'astro:content'
 
 import avatar from '@/assets/face.png'
+import HangingName from '@/components/HangingName.astro'
 import HeadMeta from '@/components/HeadMeta.astro'
 import {
 	entryHref,
@@ -100,8 +101,9 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		<button class='start' id='start' type='button'>expand the universe</button>
 
 		<h1 class='name' id='name'>
-			<span class='nm' id='nm'>lubdhak</span>
-			<span class='what' id='what'>{siteConfig.author}, {siteConfig.role.toLowerCase()}</span>
+			<HangingName />
+			<span class='nm' id='nm'>{siteConfig.author}</span>
+			<span class='what' id='what'>{siteConfig.role.toLowerCase()} in dhaka</span>
 		</h1>
 		<aside class='side' id='side' aria-label='projects and links'>
 			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
@@ -132,15 +134,13 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		<nav class='nav' id='nav' aria-label='pages'>
 			<div class='nav-head'>
 				<span class='nav-crumb' id='navCrumb'>
-					<button class='nav-home' id='navHome' type='button' aria-label='lubdhak, back to the sky'
+					<button class='nav-home' id='navHome' type='button' aria-label='saf1, back to the sky'
 						><svg class='mark' viewBox='-6 -6 12 12' aria-hidden='true'
-							><circle r='2.6' fill='currentColor'></circle><circle
-								r='5.2'
-								fill='none'
+							><circle r='1.7' fill='currentColor'></circle><path
+								d='M0-3.2V-6M0 3.2V6M-3.2 0H-6M3.2 0H6M2.3-2.3l1.1-1.1M2.3 2.3l1.1 1.1M-2.3 2.3l-1.1 1.1M-2.3-2.3l-1.1-1.1'
 								stroke='currentColor'
-								stroke-width='1'
-								opacity='.55'></circle></svg
-						>lubdhak</button
+								stroke-width='.9'></path></svg
+						>saf1</button
 					>
 					<span class='nav-sep' id='navSep' aria-hidden='true'><span></span></span>
 					<button
@@ -286,7 +286,6 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 		</div>
 
 		<div class='corner'>
-			<button class='replay' id='skyBtn' type='button'></button>
 			<button class='replay' id='replay' type='button'>replay</button>
 			<a class='replay on' id='plain' href='/plain/'>plain version</a>
 		</div>

@@ -2,7 +2,7 @@
 // @ts-nocheck
 // The orbit home page: every animation is computed live here, no library, no video.
 // Started from the "expand the universe" handoff (branch orbit/4-nav-springy); see ORBIT.md.
-import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from './sky.js'
+import { sirius, siriusRise, compass, constellation, figure } from './sky.js'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -150,16 +150,16 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 
 	// ======================= the universe =======================
 	// Exactly the "we are in orbit" poster, measured from the image (500 x 720 px):
-	// four rings around the star, four tilted orbits, seven planets (the projects), a tiny moon.
+	// three rings around the star (the poster's innermost one made room for the rays), four tilted orbits, seven planets (the projects), a tiny moon.
 	// Thin lines on a blank black sheet. Nothing else: no dust, no moving dots.
 	const P2U = (v) => v / POSTER.unit
-	const rings = [16.6, 30.4, 61.0, 98.3].map((r, i) => ({
+	const rings = [30.4, 61.0, 98.3].map((r, i) => ({
 		x: 0,
 		y: 0,
 		rx: P2U(r),
 		ry: P2U(r),
 		rot: 0,
-		birth: 1300 + i * 120
+		birth: 1420 + i * 120
 	}))
 	const ellipses = [
 		// centre (poster px), half-axes (px), rotation (deg): fitted to the poster
@@ -210,7 +210,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		})
 	}
 	const STAR_R = 5.64 // poster px
-	const moon = { x: P2U(353 - POSTER.sx), y: P2U(305 - POSTER.sy), r: 1.8 } // Sirius B: the tiny dot on the first ring
+	const moon = { x: P2U(30.4 * 0.62), y: P2U(30.4 * 0.785), r: 1.8 } // Sirius B: the tiny dot on the first ring
 	// the whole composition (orbits + title) is centred on screen, not the star
 	const COMP = { cx: P2U(250 - POSTER.sx), cy: P2U(367 - POSTER.sy), w: P2U(470), h: P2U(650) }
 	const TITLE = { barY: P2U(612 - POSTER.sy), barW: P2U(141), textY: P2U(626 - POSTER.sy) }
@@ -221,6 +221,55 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 	// planet names at rest: the readable grey (.62) with a mouse, a step brighter on touch, where there is no hover (docs/12, 3 and 8)
 	const LABEL_REST = window.matchMedia && window.matchMedia('(hover: none)').matches ? 0.78 : 0.62
 	// a few very faint stars scattered across the whole sheet (minimal; dark on white)
+	// ---- the rays of Sirius: one star, every place shows it at another size ----
+	// 2048 directions, thinned out by halves as the star gets smaller, so at any size the lines stay fine
+	// and never clot: an asterisk in the poster, a burst at the opening, the fringe of a sun on the about page.
+	const RAYS = 2048
+	const rays = Array.from({ length: RAYS }, (_, i) => {
+		const a = (i / RAYS) * Math.PI * 2 - Math.PI / 2
+		const arm = Math.pow(Math.abs(Math.cos(2 * a)), 26), // near a long arm (up, down, left, right)
+			mid = Math.pow(Math.abs(Math.sin(2 * a)), 18), // or a short one, between them
+			upright = Math.abs(Math.cos(2 * a)) > 0.7 ? 1 : 0
+		return {
+			cos: Math.cos(a),
+			sin: Math.sin(a),
+			len: 0.24 + 0.2 * rand() + 0.5 * arm * upright + 0.18 * mid,
+			w: 0.0012 + rand() * 0.003,
+			ph: rand() * 6.28
+		}
+	})
+	// the lower Sirius stands over Dhaka, the more air its light crosses, and the harder it twinkles
+	let twinkle = 0.07
+	const setTwinkle = () => {
+		const { alt } = sirius()
+		twinkle = alt > 0 ? Math.min(0.28, 0.06 / Math.sin((Math.max(alt, 9) * Math.PI) / 180)) : 0.07
+	}
+	setTwinkle()
+	setInterval(setTwinkle, 60000)
+	const starHover = { on: false, v: 0 }
+	function drawRays(x, y, r0, len, cap, a, now) {
+		if (a < 0.01 || len < 0.3) return
+		len = cap * (1 - Math.exp(-len / cap)) // huge star, short rays: the longest still leave the text alone
+		const gap = (Math.PI * 2 * (r0 + len * 0.3)) / RAYS
+		ctx.lineWidth = 0.8
+		for (let step = RAYS / 16, first = true; step >= 1; step /= 2, first = false) {
+			const k = first ? 1 : clamp((gap * step - 2) / 1.4) // this half fades in once there is room for it
+			if (k <= 0) break
+			ctx.strokeStyle = 'rgba(255,255,255,' + (a * k).toFixed(3) + ')'
+			ctx.beginPath()
+			for (let i = first ? 0 : step; i < RAYS; i += first ? step : step * 2) {
+				const q = rays[i],
+					x0 = x + q.cos * r0,
+					y0 = y + q.sin * r0
+				if (x0 < -cap || x0 > W + cap || y0 < -cap || y0 > H + cap) continue
+				const flick = RM ? 0 : twinkle * Math.sin(now * q.w + q.ph)
+				const l = len * q.len * (1 + flick)
+				ctx.moveTo(x0, y0)
+				ctx.lineTo(x0 + q.cos * l, y0 + q.sin * l)
+			}
+			ctx.stroke()
+		}
+	}
 	const bgStars = []
 	for (let i = 0; i < 44; i++)
 		bgStars.push({
@@ -246,10 +295,9 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		whiteMode = on
 		document.documentElement.classList.toggle('white', on)
 	}
-	// Night in Dhaka: the page stays black and the stars are out. Day: a white bubble grows out of the star
-	// and turns everything under it (canvas, text, buttons) into its negative (.day in orbit.css).
-	const skyParam = new URLSearchParams(location.search).get('sky')
-	let night = skyParam === 'night' || (skyParam !== 'day' && sunAltitude() < -4)
+	// The page is white: a white bubble grows out of the star and turns everything under it (canvas, text,
+	// buttons) into its negative (.day in orbit.css). ?sky=night leaves it black.
+	const night = new URLSearchParams(location.search).get('sky') === 'night'
 	let homeX = 0,
 		homeY = 0
 
@@ -257,6 +305,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 	let W = 0,
 		H = 0,
 		U = 0,
+		short = false,
 		dpr = 1
 	const lc = document.createElement('canvas'),
 		lctx = lc.getContext('2d') // the line layer
@@ -266,10 +315,15 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		W = window.innerWidth
 		H = window.innerHeight
 		// the composition takes ~60% of the height (or 72% of the width), leaving plenty of empty space
-		const narrow = W < 980
-		U = Math.min(((narrow ? (W < 700 ? 0.42 : 0.5) : 0.6) * H) / COMP.h, (0.72 * W) / COMP.w)
+		short = H < 480 && W > H // a phone on its side: the list stays beside the orbits
+		const narrow = W < 980 && !short
+		U = Math.min(
+			((short ? 0.61 : narrow ? (W >= 700 ? 0.5 : H < 720 ? 0.29 : 0.42) : 0.6) * H) / COMP.h,
+			(0.72 * W) / COMP.w
+		)
 		homeX = W / 2 - COMP.cx * U
 		homeY = H / 2 - COMP.cy * U
+		if (short) homeY = 62 - P2U(17 - POSTER.sy) * U
 		if (narrow) homeY = Math.min(homeY, 84 - P2U(17 - POSTER.sy) * U) // the top of the orbits, just under the menu      // where the star sits at rest
 		HOME_CAM.sx = homeX / W
 		HOME_CAM.sy = homeY / H
@@ -298,16 +352,19 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		// the side block: left of the orbits, its top a little above theirs (mirrors ke1ev's)
 		const diagLeft = homeX + P2U(22 - POSTER.sx) * U,
 			diagTop = homeY + P2U(45 - POSTER.sy) * U
-		const sideLeft = diagLeft - 72 - 250
+		const sideLeft = diagLeft - (short ? 40 : 72) - 250
 		sideEl.classList.toggle('stacked', narrow || sideLeft < 24)
 		$('sArrow').textContent = narrow || sideLeft < 24 ? '↑' : '→' // point at the orbits
 		if (narrow || sideLeft < 24) {
 			Object.assign(sideEl.style, {
 				left: '50%',
-				top: homeY + TITLE.barY * U + Math.max(40, 0.2 * U) + 44 + 'px'
-			}) // +30: the "what he does" line
+				top: homeY + TITLE.barY * U + nameEl.offsetHeight + 24 + 'px'
+			})
 		} else {
-			Object.assign(sideEl.style, { left: sideLeft + 'px', top: diagTop - 14 + 'px' })
+			Object.assign(sideEl.style, {
+				left: sideLeft + 'px',
+				top: (short ? 58 : diagTop - 14) + 'px'
+			})
 		}
 		placeLabels()
 		startBtn.style.top = hit.style.top = homeY + 'px'
@@ -363,7 +420,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
 		const dots = PROJECTS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
-			{ x: homeX, y: homeY, r: STAR_R * k + 5 },
+			{ x: homeX, y: homeY, r: 27 * k },
 			{ ...at(moon), r: moon.r * k + 4 }
 		])
 		const listEdge = sideEl.classList.contains('stacked')
@@ -522,11 +579,9 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 	const pageDim = new Tween(0) // dims the sky behind the page
 	const details = new Tween(1) // ticks, crosshair, star rings: only shown at rest
 
-	// ---- day and night ----
 	const flip = new Tween(0),
-		dayEl = $('day'),
-		skyBtn = $('skyBtn') // 0 = night, 1 = day
-	const cornerBtns = [skyBtn, replayBtn],
+		dayEl = $('day') // 0 = black, 1 = white
+	const cornerBtns = [replayBtn],
 		plainLink = $('plain')
 	const corner = (on) => [...cornerBtns, plainLink].forEach((b) => b.classList.toggle('on', on))
 	let flipShown = -1
@@ -544,20 +599,6 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 				: 'circle(' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
 		if (flip.v >= 1 !== whiteMode) setWhite(flip.v >= 1)
 	}
-	function skyLabel() {
-		skyBtn.textContent = night ? 'day' : 'night'
-		delete skyBtn.dataset.split
-		skyBtn.setAttribute('aria-label', 'switch the sky to ' + (night ? 'day' : 'night'))
-	}
-	skyLabel()
-	skyBtn.addEventListener('click', () => {
-		if (mode !== 'sky' || flip.moving) return
-		night = !night
-		flip.set(night ? 0 : 1, 1100, easeInOutCubic)
-		skyLabel()
-		riseIn([skyBtn], 0)
-	})
-
 	// ---- one address per place: /#writing, /#pacioli. Back and forward move the camera ----
 	let wanted = null
 	function setHash(h) {
@@ -633,6 +674,15 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 	})
 	resize()
 
+	// the star itself is the way into the about page (which is inside it)
+	const starBtn = document.createElement('button')
+	starBtn.type = 'button'
+	starBtn.className = 'pbtn'
+	starBtn.setAttribute('aria-label', 'about, inside the star')
+	starBtn.addEventListener('click', () => go('about'))
+	;['mouseenter', 'focus'].forEach((e) => starBtn.addEventListener(e, () => (starHover.on = true)))
+	;['mouseleave', 'blur'].forEach((e) => starBtn.addEventListener(e, () => (starHover.on = false)))
+	$('pbtns').appendChild(starBtn)
 	// project buttons (real buttons over the stars, for mouse and keyboard)
 	const pbtns = PROJECTS.map((p) => {
 		const b = document.createElement('button')
@@ -647,6 +697,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		$('pbtns').appendChild(b)
 		return b
 	})
+	pbtns.push(starBtn) // switched on and off with the planets
 	// the same projects as a plain list in the side block: links to the case studies in the page's HTML, which
 	// here open the telescope instead. A name lights its planet and the planet lights its name.
 	$('sList')
@@ -684,13 +735,17 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		} catch {
 			/* not available here */
 		}
+		fromDotShown = !quick
 		beginReveal()
 	}
 	// the star system builds itself: from the black opening, and again after a launch (already white)
+	let revealAt = 0,
+		fromDotShown = false // the star is already on screen: the dot of the black opening
 	let quick = false // someone who has seen the opening gets a short one
 	function beginReveal() {
 		mode = 'reveal'
-		t0 = performance.now() - (RM ? 9000 : quick ? 1900 : 0)
+		revealAt = performance.now()
+		t0 = revealAt - (RM ? 9000 : quick ? 1900 : 0)
 		const lead = quick ? 1900 : 0
 		quick = false
 		cam.jump(HOME_CAM)
@@ -2055,7 +2110,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 	if (document.fonts && document.fonts.ready)
 		document.fonts.ready.then(() => {
 			navPlaceNow(navHere)
-			placeLabels()
+			resize()
 		})
 	navLinksWrap.inert = true
 	navPlaceNow('projects')
@@ -3290,6 +3345,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		place = 'projects'
 		setCur()
 		setHash('')
+		fromDotShown = false
 		beginReveal()
 		// a mail app may not open, so the address stays on screen too
 		setTimeout(() => {
@@ -3359,7 +3415,7 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 			ptsL = []
 		for (let ly = 0; ly <= H; ly += 20) {
 			ptsR.push((curveX(ptR + ly) + PAD).toFixed(1) + 'px ' + ly + 'px')
-			ptsL.push((curveX(ptL + ly) - PAD - pl).toFixed(1) + 'px ' + ly + 'px')
+			ptsL.push((curveX(ptL + ly) - PAD - 34 - pl).toFixed(1) + 'px ' + ly + 'px')
 		}
 		shR.style.cssText =
 			'float:left;width:' +
@@ -3693,7 +3749,8 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 
 	// ======================= drawing =======================
 	function glow(x, y, size, a, spread) {
-		if (flip.v > 0) return // no glows by day: inverted, a glow becomes a dark smudge
+		a *= 1 - Math.min(1, flip.v * 14) // no glows on white: inverted, a glow becomes a dark smudge
+		if (a <= 0) return
 		const r = size * (spread || 4.5)
 		const g = ctx.createRadialGradient(x, y, 0, x, y, r)
 		g.addColorStop(0, 'rgba(255,255,255,' + 0.32 * a + ')')
@@ -3831,9 +3888,9 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 			const at = labelAt(p.side, sp, p, lw, zs),
 				lx = Math.max(lw / 2 + 14 - pan.v, Math.min(W - lw / 2 - 14 - pan.v, at[0])),
 				ly = at[1]
-			// every name is shown at rest (readable grey), and full on hover
+			// every name is shown at rest (readable grey), and full on hover; on a phone the list lights up instead
 			const la =
-				Math.max(W < 700 ? 0 : LABEL_REST, p.hover) *
+				(W < 700 || short ? 0 : Math.max(LABEL_REST, p.hover)) *
 				easeOutCubic(clamp((t - p.birth) / 700)) *
 				(1 - lens.v) *
 				near
@@ -3946,10 +4003,26 @@ import { sunAltitude, sirius, siriusRise, compass, constellation, figure } from 
 		const k = (U / POSTER.unit) * zs
 		const se = easeOutCubic(clamp((t - 1200) / 700))
 		drawFar(S, now)
-		const starR = STAR_R * k * (0.4 + 0.6 * se) + 5.5 * farK.v // pulled back, it is still the brightest star there is
+		const starR = lerp(2.6, STAR_R * k, se) + 5.5 * farK.v // pulled back, it is still the brightest star there is
+		const sa = fromDotShown ? 1 : clamp((now - revealAt) / 400)
+		// the opening: the rays shoot out of the dot, the white follows them, and they settle into the poster's star
+		const shoot = easeOutCubic(clamp((now - revealAt) / 900)),
+			burst = shoot * (1 - CAMERA_EASE(clamp((t - 750) / 2000))),
+			big = Math.min(W, H) * 0.42
+		starHover.v += ((starHover.on ? 1 : 0) - starHover.v) * 0.1
+		drawRays(
+			ce.x,
+			ce.y,
+			lerp(starR + Math.min(2.6 * k, 8), big * 0.26, burst),
+			lerp(26 * k * (1 + 0.45 * starHover.v) + 16 * farK.v, big, burst) * shoot,
+			62 + 6000 * burst,
+			0.85 * dim * lerp(1, 0.12, lens.v),
+			now
+		)
 		if (mode !== 'toAbout' && mode !== 'about' && mode !== 'fromAbout')
-			glow(ce.x, ce.y, starR, se * dim * (1 - lens.v), 5)
-		dot(ce.x, ce.y, starR, se * dim)
+			glow(ce.x, ce.y, starR, sa * dim * (1 - lens.v), 5)
+		dot(ce.x, ce.y, starR, sa * dim)
+		starBtn.style.transform = 'translate(' + ce.x.toFixed(1) + 'px,' + ce.y.toFixed(1) + 'px)'
 		const me = easeOutCubic(clamp((t - 1700) / 700))
 		if (me > 0) {
 			const mp = S(moon.x, moon.y)
