@@ -114,7 +114,7 @@ export function seriesPlace(series: Series, id: string): SeriesPlace {
 /** "Mid, note 5 of 13" (or "Note 5 of 13" for a series without halves). */
 export function noteLabel(place: SeriesPlace): string {
 	const n = `note ${place.index + 1} of ${place.section.parts.length}`
-	return place.section.label ? `${place.section.label}, ${n}` : n[0]!.toUpperCase() + n.slice(1)
+	return place.section.label ? `${place.section.label}, ${n}` : n
 }
 
 /**

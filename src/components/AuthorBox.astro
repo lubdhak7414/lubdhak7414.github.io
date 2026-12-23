@@ -6,8 +6,8 @@ import { siteConfig } from '@/site-config'
 const { email, github } = siteConfig.socials
 const links = [
 	{ label: 'email', href: `mailto:${email}`, external: false },
-	{ label: 'github ↗', href: github, external: true },
-	{ label: 'rss', href: '/rss.xml', external: false }
+	{ label: 'GitHub', href: github, external: true },
+	{ label: 'RSS', href: '/rss.xml', external: false }
 ]
 ---
 
@@ -15,7 +15,7 @@ const links = [
 <div class='author' data-nosnippet>
 	<Image src={avatar} alt='' width={112} height={112} />
 	<div>
-		<p class='author-name'>Written by <a href='/about/' set:text={siteConfig.author} /></p>
+		<p class='author-name'>written by <a href='/about/' set:text={siteConfig.author} /></p>
 		<p class='author-bio'>{siteConfig.bio}</p>
 		<p class='author-links'>
 			{

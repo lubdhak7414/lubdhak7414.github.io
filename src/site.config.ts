@@ -5,8 +5,7 @@ export const siteConfig: SiteConfig = {
 	author: 'Safwan Usaid Lubdhak',
 	url: 'https://saf1.me',
 	title: 'Safwan Usaid Lubdhak',
-	description: 'Software engineer - resume, projects, and blog',
-	// Shown under the name in the identity rail (home + about).
+	description: 'Full stack developer in Dhaka: projects, writing and contact',
 	role: 'Full stack developer',
 	location: 'Bangladesh',
 	bio: 'Builds web applications at Metaora and open-source Linux desktop tools.',
@@ -31,21 +30,21 @@ export const siteConfig: SiteConfig = {
 }
 
 // Code-block theme for the "Breeze desk" design: Kate's Breeze Light syntax colours on
-// the --raised grey, adjusted so every token clears WCAG AA (>= 4.5:1) on #F7F8F9.
+// the --soft grey, adjusted so every token clears WCAG AA (>= 4.5:1) on #F5F5F5.
 // Background, text and line colours match the tokens in src/styles/app.css.
 const breezeDeskCodeTheme = {
 	name: 'breeze-desk',
 	type: 'light' as const,
 	colors: {
-		'editor.background': '#F7F8F9',
+		'editor.background': '#F5F5F5',
 		'editor.foreground': '#232629',
-		'editor.selectionBackground': '#DADDE1',
+		'editor.selectionBackground': '#DEDEDE',
 		'editorLineNumber.foreground': '#646A70',
-		'terminal.background': '#F7F8F9',
+		'terminal.background': '#F5F5F5',
 		focusBorder: '#1A6AA6'
 	},
 	settings: [
-		{ settings: { foreground: '#232629', background: '#F7F8F9' } },
+		{ settings: { foreground: '#232629', background: '#F5F5F5' } },
 		{
 			scope: ['comment', 'punctuation.definition.comment', 'string.comment'],
 			settings: { foreground: '#6B6A68' }
@@ -86,10 +85,14 @@ export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
 	// Every token colour passes WCAG AA (>= 4.5:1) on the code background; EC's default
 	// 5.5 floor would recolour the comment and number colours away from the theme.
 	minSyntaxHighlightingColorContrast: 4.5,
+	// Shell blocks are plain boxes: an empty title bar says nothing.
+	defaultProps: {
+		overridesByLang: { 'bash,sh,shell,shellsession,zsh,fish': { frame: 'none' } }
+	},
 	useThemedScrollbars: false,
 	styleOverrides: {
-		borderRadius: '4px',
-		borderColor: '#E4E6E9',
+		borderRadius: '6px',
+		borderColor: '#DEDEDE',
 		codeFontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 		codeFontSize: '14px',
 		codeLineHeight: '1.65',
@@ -101,17 +104,17 @@ export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
 		frames: {
 			frameBoxShadowCssValue: 'none',
 			shadowColor: 'transparent',
-			editorTabBarBackground: '#F7F8F9',
-			editorActiveTabBackground: '#F7F8F9',
-			editorActiveTabForeground: '#4A4F55',
+			editorTabBarBackground: '#F5F5F5',
+			editorActiveTabBackground: '#F5F5F5',
+			editorActiveTabForeground: '#494949',
 			editorActiveTabIndicatorTopColor: 'transparent',
 			editorActiveTabIndicatorBottomColor: 'transparent',
-			editorTabBarBorderBottomColor: '#DADDE1',
-			terminalBackground: '#F7F8F9',
-			terminalTitlebarBackground: '#F7F8F9',
-			terminalTitlebarForeground: '#4A4F55',
+			editorTabBarBorderBottomColor: '#DEDEDE',
+			terminalBackground: '#F5F5F5',
+			terminalTitlebarBackground: '#F5F5F5',
+			terminalTitlebarForeground: '#494949',
 			terminalTitlebarDotsOpacity: '0',
-			terminalTitlebarBorderBottomColor: '#DADDE1'
+			terminalTitlebarBorderBottomColor: '#DEDEDE'
 		}
 	}
 }

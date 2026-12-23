@@ -244,12 +244,12 @@ const blogPostingSchema = {
 		series && place ? (
 			<UpNext
 				label={
-					next ? (crossing ? `On to the ${crossing.section.label}` : 'Next note') : 'Last note'
+					next ? (crossing ? `on to the ${crossing.section.label}` : 'next note') : 'last note'
 				}
 				count={
 					nextPlace &&
 					(crossing
-						? `Note ${nextPlace.index + 1} of ${nextPlace.section.parts.length}`
+						? `note ${nextPlace.index + 1} of ${nextPlace.section.parts.length}`
 						: noteLabel(nextPlace))
 				}
 				href={next ? `/blog/${next.id}/` : `/series/${series.slug}/`}
@@ -258,32 +258,32 @@ const blogPostingSchema = {
 				go={
 					next
 						? crossing
-							? `Start the ${crossing.section.label}`
-							: 'Read the next note'
-						: 'See all notes'
+							? `start the ${crossing.section.label}`
+							: 'read the next note'
+						: 'see all notes'
 				}
 				back={
 					prev
 						? {
 								href: `/blog/${prev.id}/`,
-								label: `← ${place.prev ? 'Previous note' : `Back to the ${place.prevHalf?.section.label ?? 'previous'}`}: ${prev.data.title}`
+								label: `← ${place.prev ? 'previous note' : `back to the ${place.prevHalf?.section.label ?? 'previous'}`}: ${prev.data.title}`
 							}
-						: { href: `/series/${series.slug}/`, label: `← All notes in ${series.name}` }
+						: { href: `/series/${series.slug}/`, label: `← all notes in ${series.name}` }
 				}
 			/>
 		) : (
 			next &&
 			next.id !== post.id && (
 				<UpNext
-					label='Read next'
+					label='read next'
 					href={`/blog/${next.id}/`}
 					title={next.data.title}
 					text={next.data.description}
 					meta={isoDate(next.data.publishDate)}
-					go='Read the article'
+					go='read the article'
 					image={next.data.coverImage}
 					drawn
-					back={{ href: '/blog/', label: '← All writing' }}
+					back={{ href: '/blog/', label: '← all writing' }}
 				/>
 			)
 		)

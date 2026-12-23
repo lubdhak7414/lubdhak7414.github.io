@@ -90,7 +90,7 @@ const posts = await Promise.all(
 				title,
 				href: `/series/${slug}/`,
 				line: about,
-				meta: `${parts.length} parts`,
+				meta: `${parts.length} notes`,
 				subject: 'university'
 			}
 		}
@@ -149,7 +149,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 
 		<h1 class='name' id='name'>
 			<span class='nm' id='nm'>{siteConfig.author}</span>
-			<span class='what' id='what'>{siteConfig.role.toLowerCase()} in dhaka</span>
+			<span class='what' id='what'>{siteConfig.role.toLowerCase()} in Dhaka</span>
 		</h1>
 		<aside class='side' id='side' aria-label='activity and links'>
 			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
@@ -165,7 +165,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 			<p class='s-all'>
 				<a data-unit data-fly href='/projects/'>all {all.length} projects</a>
 			</p>
-			<p class='s-time' data-unit><span id='sTime'></span> in dhaka</p>
+			<p class='s-time' data-unit><span id='sTime'></span> in Dhaka</p>
 			<a
 				class='gh'
 				data-unit
@@ -257,7 +257,7 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 			</p>
 		</section>
 
-		<section class='about' id='about' aria-label='about lubdhak'>
+		<section class='about' id='about' aria-label='about'>
 			<div class='ab-col ab-left' id='abLeft'>
 				<div class='ab-shape' id='abShapeL'></div>
 				<p class='ab-k'>i build</p>
@@ -298,10 +298,10 @@ const description = `${siteConfig.author}: ${siteConfig.bio}`
 					<a class='ab-link' data-unit data-fly href='/about/'>experience and skills</a>
 					<a class='ab-link' data-unit href={`mailto:${email}`}>email</a>
 					<a class='ab-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
-						>github</a
+						>GitHub</a
 					>
 					<a class='ab-link' data-unit href={linkedin} target='_blank' rel='noopener noreferrer'
-						>linkedin</a
+						>LinkedIn</a
 					>
 				</p>
 			</div>

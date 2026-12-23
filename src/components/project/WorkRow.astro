@@ -13,7 +13,7 @@ const { project } = Astro.props
 const { data } = project
 const name = `${data.draft ? '(Draft) ' : ''}${typeset(data.name ?? data.title)}`
 // Client work says so, the same way on every row; the client's name is on the project page.
-const context = data.facts.client ? 'Client project' : undefined
+const context = data.facts.client ? 'client project' : undefined
 const stack = (data.facts.stack ?? []).slice(0, 4).join(' · ')
 // Phones show three lines at most: a summary cut in code at a sentence, clause or word, never
 // mid-word with a doubled stop ("edits....") as a CSS clamp would.

@@ -1435,6 +1435,7 @@ import { createIsland } from '../island.js'
 	function setCur() {
 		island.setCur(place)
 		plainLink.href = PLAIN[place]
+		plainLink.dataset.place = place
 	}
 	function navMoving() {
 		return !['writing', 'sky', 'lens', 'page', 'work', 'about'].includes(mode)
@@ -1505,6 +1506,7 @@ import { createIsland } from '../island.js'
 		pbtns.forEach((b) => b.classList.remove('on'))
 		PROJECTS.forEach((p) => setHover(p, false))
 		corner(false)
+		plainLink.classList.add('on') // every place has its plain page
 	}
 	function enterSky() {
 		pbtns.forEach((b) => b.classList.add('on'))

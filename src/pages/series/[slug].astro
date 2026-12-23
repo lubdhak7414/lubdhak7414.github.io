@@ -85,13 +85,13 @@ const schema = [
 		series.sections.map((section) => (
 			<section class='year' aria-labelledby={anchor(section.label)}>
 				<h2 id={anchor(section.label)} class='label'>
-					{section.label ? `${section.label} · ${section.parts.length} notes` : 'Notes'}
+					{section.label ? `${section.label} · ${section.parts.length} notes` : 'notes'}
 				</h2>
 				<ol class='rows series-rows'>
 					{section.parts.map((part, i) => (
 						<li class='row'>
 							<a class='row-link' href={`/blog/${part.id}/`}>
-								<span class='row-date'>{`Note ${String(i + 1).padStart(2, '0')}`}</span>
+								<span class='row-date'>{`note ${String(i + 1).padStart(2, '0')}`}</span>
 								<span class='row-body'>
 									<span
 										class='row-title'
@@ -129,14 +129,14 @@ const schema = [
 		<h2 id='what-the-mid-covers'>What the Mid covers</h2>
 		<p>
 			The Mid runs from the single perceptron through multilayer networks, activation functions,
-			backpropagation and computation graphs, then batch normalization, optimization and dropout,
+			backpropagation and computation graphs, then batch normalisation, optimisation and dropout,
 			and finishes with recurrent networks: RNNs, backpropagation through time, the LSTM and the
 			GRU.
 		</p>
 		<h2 id='what-the-final-covers'>What the Final covers</h2>
 		<p>
 			The Final covers convolutional networks (kernels, stride, padding, pooling and
-			backpropagation), autoencoders, variational autoencoders with the reparameterization trick and
+			backpropagation), autoencoders, variational autoencoders with the reparameterisation trick and
 			the ELBO, attention and the transformer, graph neural networks, and Kohonen self-organizing
 			maps.
 		</p>

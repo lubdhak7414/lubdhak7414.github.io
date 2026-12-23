@@ -131,13 +131,13 @@ const breadcrumbSchema = {
 	{
 		around && (
 			<UpNext
-				label='Next project'
+				label='next project'
 				count={place(around.next.id)}
 				href={`/projects/${around.next.id}/`}
 				title={short(around.next)}
 				text={around.next.data.description}
 				meta={(around.next.data.facts.stack ?? []).slice(0, 4).join(' · ')}
-				go='Read the project'
+				go='read the case study'
 				image={around.next.data.shot}
 				back={{ href: `/projects/${around.prev.id}/`, label: `← ${short(around.prev)}` }}
 			/>

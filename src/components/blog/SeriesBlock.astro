@@ -12,7 +12,7 @@ const place = seriesPlace(series, current)
 const { section } = place
 // Inside a half: the note before and after. At either end: the other half's last or first note.
 const back = place.prev
-	? { href: `/blog/${place.prev.id}/`, text: 'Prev', title: place.prev.data.title, cross: false }
+	? { href: `/blog/${place.prev.id}/`, text: 'prev', title: place.prev.data.title, cross: false }
 	: place.prevHalf && {
 			href: `/blog/${place.prevHalf.post.id}/`,
 			text: place.prevHalf.section.label,
@@ -20,7 +20,7 @@ const back = place.prev
 			title: place.prevHalf.post.data.title
 		}
 const on = place.next
-	? { href: `/blog/${place.next.id}/`, text: 'Next', title: place.next.data.title, cross: false }
+	? { href: `/blog/${place.next.id}/`, text: 'next', title: place.next.data.title, cross: false }
 	: place.nextHalf && {
 			href: `/blog/${place.nextHalf.post.id}/`,
 			text: place.nextHalf.section.label,
@@ -41,7 +41,7 @@ of its half sit in a closed list under it. Plain details, no script. */
 				<span aria-hidden='true'>·</span>
 				<span set:text={noteLabel(place)} />
 			</span>
-			<span class='series-toggle'><span class='series-hide'>All notes</span></span>
+			<span class='series-toggle'><span class='series-hide'>all notes</span></span>
 		</summary>
 		<ol>
 			{

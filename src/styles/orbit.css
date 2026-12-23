@@ -215,6 +215,21 @@ button {
 	z-index: 4;
 }
 
+/* inside the star the page is reversed */
+#plain[data-place='about'] {
+	color: rgba(22, 22, 22, 0.62);
+}
+#plain[data-place='about']:hover {
+	color: #000;
+}
+/* phones: writing and about scroll under this corner, and link to their plain pages themselves */
+@media (max-width: 899px) {
+	#plain:is([data-place='about'], [data-place='writing']) {
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+
 /* the side block, left of the orbits */
 .side {
 	position: fixed;
@@ -394,10 +409,8 @@ html.js .s-list {
 	left: 7vw;
 	top: 16vh;
 	margin: 0;
-	font-size: 15px;
+	font-size: 17px;
 	font-weight: 600;
-	letter-spacing: 0.26em;
-	text-transform: uppercase;
 	color: rgba(233, 233, 233, 0.85);
 }
 .fc-list {
@@ -483,9 +496,7 @@ html.js .s-list {
 .fc-step {
 	display: none;
 	margin: 0 0 10px;
-	font-size: 12px;
-	letter-spacing: 0.24em;
-	text-transform: uppercase;
+	font-size: 13px;
 	color: rgba(233, 233, 233, 0.62);
 }
 .fc-q {
@@ -559,9 +570,7 @@ html.js .s-list {
 }
 .fc-lab {
 	display: block;
-	font-size: 12px;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
+	font-size: 13px;
 	color: rgba(233, 233, 233, 0.62);
 }
 .fc-in {
@@ -904,6 +913,30 @@ textarea.fc-in {
 	color: #fff;
 }
 /* it scrolls only where it cannot fit: short windows and phones */
+/* small laptops and tablets on their side: the list starts below the menu and scrolls if it must */
+@media (min-width: 900px) and (max-width: 1180px) {
+	.writing {
+		width: 44vw;
+		max-height: calc(100vh - 152px);
+		overflow: hidden auto;
+		scrollbar-width: none;
+	}
+	.w-now {
+		min-height: 196px;
+	}
+	.w-title {
+		font-size: 26px;
+	}
+	.w-group {
+		grid-template-columns: 84px 1fr;
+		padding: 8px 0;
+	}
+	.w-link,
+	.w-k {
+		padding: 3px 0;
+		font-size: 13px;
+	}
+}
 @media (max-height: 740px) {
 	.writing {
 		max-height: calc(100vh - 24px);

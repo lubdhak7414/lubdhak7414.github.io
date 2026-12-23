@@ -189,10 +189,11 @@
 .nav-toggle:hover .nav-slot {
 	opacity: 1;
 }
+.nav-home:focus-visible,
 .nav-toggle:focus-visible {
 	outline: none;
 }
-.nav:has(.nav-toggle:focus-visible) {
+.nav:has(:is(.nav-home, .nav-toggle):focus-visible) {
 	outline: 1px solid var(--isle-ink, #161616);
 	outline-offset: 3px;
 }
