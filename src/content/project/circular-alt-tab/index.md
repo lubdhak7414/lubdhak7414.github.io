@@ -11,7 +11,7 @@ tags: ['qml', 'kde', 'linux', 'open-source', 'project']
 homePageIdx: 2
 links:
   - {
-      label: 'Source on GitHub',
+      label: 'source on GitHub',
       url: 'https://github.com/lubdhak7414/CircularAltTab-KWin',
       kind: 'code'
     }

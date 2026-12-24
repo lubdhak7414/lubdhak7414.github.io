@@ -602,17 +602,17 @@ import { createIsland } from '../island.js'
 	let wanted = null
 	const addressOf = (h) => (h ? '#' + h : location.pathname + location.search)
 	function setHash(h) {
-		if (wanted !== null || location.hash.slice(1) === h) return
+		if (wanted !== null || location.hash.slice(1).split('/')[0] === h) return
 		history.pushState(null, '', addressOf(h))
 	}
 	let more = false // on the project's page, one step past its close-up
-	const PLACES = { writing: 'writing', contact: 'work', about: 'about' }
+	const PLACES = { __proto__: null, writing: 'writing', contact: 'work', about: 'about' }
 	const placeHash = () =>
 		focus
 			? focus.id + (more ? '+more' : '')
 			: Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
-	// the place the address asks for. /#writing/<post> is writing with that post's star lit;
-	// for an address that is no place, stay here. Either way the right address is put back.
+	// the place the address asks for. /#writing/<post> is writing with that post's star lit.
+	// For an address that is no place, stay here and put the right one back.
 	function readHash() {
 		const asked = location.hash.slice(1),
 			[id, rest] = asked.toLowerCase().split(/[+/]/)
@@ -621,13 +621,18 @@ import { createIsland } from '../island.js'
 		else if (PLACES[id]) h = id
 		if (id === 'writing' && rest) {
 			const s = far.stars.find((q) => q.post && q.post.el.pathname.split('/')[2] === rest)
-			if (s) focusPost(s, true)
+			if (s) {
+				focusPost(s, true)
+				return h
+			}
 		}
 		if (h !== asked) history.replaceState(null, '', addressOf(h))
 		return h
 	}
 	window.addEventListener('popstate', () => {
 		wanted = readHash()
+		queued = null
+		escLater = false
 	})
 	function routeTick() {
 		if (wanted === null || mode === 'intro' || navMoving()) return
@@ -646,14 +651,16 @@ import { createIsland } from '../island.js'
 
 	// ---- leaving for a real page (a case study, a post): a white bubble opens from the click, onto that white page ----
 	const veil = $('veil')
+	let veilOff
 	function leaveTo(href, x, y) {
+		clearTimeout(veilOff)
 		veil.style.setProperty('--x', x + 'px')
 		veil.style.setProperty('--y', y + 'px')
 		veil.classList.add('on')
 		setTimeout(() => {
 			location.href = href
 			// the load was stopped: give the page back
-			setTimeout(() => veil.classList.remove('on'), 6000)
+			veilOff = setTimeout(() => veil.classList.remove('on'), 6000)
 		}, D(620))
 	}
 	document.addEventListener('click', (e) => {
@@ -661,6 +668,10 @@ import { createIsland } from '../island.js'
 		if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 			return
 		e.preventDefault()
+		// what Back should find again: the star that was lit, or how far down the page was
+		if (mode === 'writing' && farFocus)
+			history.replaceState(null, '', '#writing/' + farFocus.post.el.pathname.split('/')[2])
+		else if (mode === 'page') history.replaceState({ y: pageEl.scrollTop }, '')
 		const star = far.stars.find(
 				(s) => s.post && (s.post.el === a || (a.id === 'wNow' && s === farFocus))
 			),
@@ -674,7 +685,9 @@ import { createIsland } from '../island.js'
 			)
 	})
 	window.addEventListener('pageshow', (e) => {
-		if (e.persisted) veil.classList.remove('on')
+		if (!e.persisted) return
+		clearTimeout(veilOff)
+		veil.classList.remove('on')
 	})
 
 	// ======================= state =======================
@@ -890,14 +903,13 @@ import { createIsland } from '../island.js'
 	// RISE, line by line. All words on a visual line rise together; each next line starts just
 	// before the previous one has eased in, so lines overlap slightly. Side-by-side items share a line.
 	const LINE_GAP = 210 // ms between lines; the 1.15 s ease-out is ~75% in by then
-	function riseIn(els, startMs, pace) {
-		const gap = pace && pace.gap ? pace.gap : LINE_GAP
+	function riseIn(els, startMs) {
 		const t0 = startMs || 0
 		const lines = linesOf(els),
 			all = []
 		lines.forEach((line, k) =>
 			line.forEach((it) => {
-				const d = (t0 + k * gap) / 1000 + 's'
+				const d = (t0 + k * LINE_GAP) / 1000 + 's'
 				it.ri.style.animationDelay = d
 				all.push(it.ri)
 				if (it.li) {
@@ -908,7 +920,7 @@ import { createIsland } from '../island.js'
 		)
 		all.forEach((x) => x.classList.remove('out'))
 		restart(all, ['go'])
-		return t0 + lines.length * gap
+		return t0 + lines.length * LINE_GAP
 	}
 	// RISE, block by block: everything in one block (a header, one section) rises together,
 	// and the blocks follow one another.
@@ -931,11 +943,15 @@ import { createIsland } from '../island.js'
 		all.forEach((x) => x.classList.remove('out'))
 		restart(all, ['go'])
 	}
-	// SINK, line by line and quick: text leaves before the motion starts, so it never overlaps it
+	// SINK, line by line and quick, as the camera sets off. A line that has not risen yet stays unseen.
 	const OUT_GAP = 15
 	function riseOut(els) {
 		const lines = linesOf(els),
 			all = []
+		lines
+			.flat()
+			.map((it) => [it.ri, getComputedStyle(it.ri).opacity])
+			.forEach(([ri, o]) => ri.style.setProperty('--seen', o))
 		lines.forEach((line, k) =>
 			line.forEach((it) => {
 				const d = (k * OUT_GAP) / 1000 + 's'
@@ -1183,6 +1199,7 @@ import { createIsland } from '../island.js'
 					esc(l.url) +
 					'" target="_blank" rel="noopener noreferrer">' +
 					esc(l.label) +
+					' ↗' +
 					'</a>'
 			)
 			.join('')
@@ -1244,13 +1261,14 @@ import { createIsland } from '../island.js'
 		more = true
 		setHash(placeHash())
 		buildPage(focus)
+		ringOn = []
 		// lay the page out invisibly, then find where each section's star will sit
-		pageEl.scrollTop = 0
 		pageEl.classList.add('measure')
+		pageEl.scrollTop = (wanted !== null && history.state?.y) || 0 // back from its case study: where you were
 		targets = Array.from(pageEl.querySelectorAll('.node')).map((n) => {
 			const r = n.getBoundingClientRect()
 			const cy = r.top + r.height / 2
-			return { x: r.left + r.width / 2, y: cy < H + 40 ? cy : H + 60 }
+			return { x: r.left + r.width / 2, y: cy < -40 ? -60 : cy < H + 40 ? cy : H + 60 }
 		})
 		layoutSpine()
 		pageEl.classList.remove('measure')
@@ -1464,9 +1482,10 @@ import { createIsland } from '../island.js'
 			island.dismiss()
 			return
 		}
-		if (mode === 'move' || mode === 'cut' || mode === 'toLens' || mode === 'splitting')
+		if (navMoving()) {
+			queued = null
 			escLater = true
-		else stepOut()
+		} else stepOut()
 	})
 	let escLater = false
 	function stepOut() {
@@ -1534,6 +1553,11 @@ import { createIsland } from '../island.js'
 			if (mv) island.sepIntro()
 			else if (island.introWaiting) setTimeout(island.sepIntro, 1200)
 		}
+		if (!mv && wanted !== null && (escLater || queued !== null)) {
+			// what was picked during a Back or Forward comes after it, and wins
+			wanted = null
+			history.replaceState(null, '', addressOf(placeHash()))
+		}
 		if (!mv && escLater) {
 			escLater = false
 			stepOut()
@@ -1547,7 +1571,8 @@ import { createIsland } from '../island.js'
 	var queued = null
 	function go(target) {
 		if (navMoving()) {
-			queued = target // a pick made mid-move is not lost: it is next
+			queued = target // a pick made mid-move is not lost: it is next, unless another follows
+			escLater = false
 			return
 		}
 		if (mode === 'page' || mode === 'lens') {
@@ -2578,14 +2603,15 @@ import { createIsland } from '../island.js'
 			rk.globalCompositeOperation = 'destination-out'
 			const floor = Math.min(0.55 * rkH, fcStage.offsetTop - 14)
 			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * 0.12 : floor
+			const clear = fcStage.offsetLeft + fcStage.offsetWidth
 			const g = rkNarrow()
 				? rk.createLinearGradient(0, rkFloor, 0, rkFloor - 0.09 * rkH)
-				: rk.createLinearGradient(rkW * 0.45, 0, rkW * 0.56, 0)
+				: rk.createLinearGradient(clear, 0, clear + rkW * 0.06, 0)
 			g.addColorStop(0, 'rgba(0,0,0,' + maskK.v + ')')
 			g.addColorStop(1, 'rgba(0,0,0,0)')
 			rk.fillStyle = g
 			if (rkNarrow()) rk.fillRect(0, rkFloor - 0.09 * rkH, rkW, rkH)
-			else rk.fillRect(0, 0, rkW * 0.56, rkH)
+			else rk.fillRect(0, 0, clear + rkW * 0.06, rkH)
 			if (rkNarrow()) {
 				// and under the menu and the kicker at the top
 				const g2 = rk.createLinearGradient(0, 0, 0, 136)
@@ -2623,6 +2649,21 @@ import { createIsland } from '../island.js'
 		busy: false,
 		entered: false
 	}
+	// the answers are kept for this visit, so its own links do not lose them; who is flying is not
+	const FC_KEY = 'flight'
+	function fcKeep() {
+		try {
+			sessionStorage.setItem(FC_KEY, JSON.stringify([fc.cur, fc.reached, ...fc.ans.slice(0, 4)]))
+		} catch {
+			/* not available here */
+		}
+	}
+	try {
+		const [cur, reached, ...ans] = JSON.parse(sessionStorage.getItem(FC_KEY)) || []
+		if (ans.length === 4) Object.assign(fc, { cur, reached, ans: [...ans, null] })
+	} catch {
+		/* nothing kept */
+	}
 	const GLYPH = {
 		hire: '<svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="35" r="10"/><ellipse cx="60" cy="35" rx="44" ry="13" transform="rotate(-14 60 35)"/><circle cx="101" cy="25" r="3" fill="currentColor" stroke="none"/><circle cx="60" cy="35" r="2" fill="currentColor" stroke="none"/></svg>',
 		site: '<svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="1"><rect x="27" y="8" width="66" height="52" rx="5"/><line x1="27" y1="18" x2="93" y2="18"/><circle cx="33" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="38" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="60" cy="40" r="6"/><ellipse cx="60" cy="40" rx="20" ry="7" transform="rotate(-14 60 40)"/></svg>'
@@ -2650,6 +2691,7 @@ import { createIsland } from '../island.js'
 			b.classList.toggle('done', done)
 			b.disabled = !(done || i <= fc.reached) || i === fc.cur
 		})
+		fcKeep()
 	}
 	const esc = (s) =>
 		String(s).replace(
@@ -2893,7 +2935,7 @@ import { createIsland } from '../island.js'
 
 	// ---- arriving and leaving ----
 	rowsHTML()
-	renderStep(0)
+	renderStep(fc.cur)
 	splitWords(fcKick)
 	workEl.inert = true
 	function fcEnter() {
@@ -3001,6 +3043,7 @@ import { createIsland } from '../island.js'
 			busy: false,
 			entered: false
 		})
+		fcKeep()
 		maskK.v = maskK.from = maskK.to = 1
 		maskK.moving = false
 		place = 'projects'
@@ -3010,6 +3053,7 @@ import { createIsland } from '../island.js'
 		beginReveal()
 		// a mail app may not open, so the address stays on screen too
 		setTimeout(() => {
+			if (place !== 'projects' || focus) return // already gone elsewhere
 			const s = $('sent')
 			s.classList.add('on')
 			riseIn([...s.children], 0)
@@ -3313,7 +3357,8 @@ import { createIsland } from '../island.js'
 		ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
 		ctx.stroke()
 	}
-	let frozen = false // the sky stands still behind the flight check
+	let ringOn = [] // 'see more': how far the ring is in, for each section
+	let frozen = false // the sky behind the flight check: wiped once, then left alone
 	function frame(now) {
 		navWatchMoves()
 		flipTick(now)
@@ -3735,6 +3780,10 @@ import { createIsland } from '../island.js'
 				})
 			}
 			if (fx || mode === 'page') {
+				// the ring is round the section being read, and passes on as the page scrolls
+				const end = pageEl.scrollTop + pageEl.clientHeight >= pageEl.scrollHeight - 2
+				let here = 0
+				for (let i = 1; i < n; i++) if (end || (targets[i] && targets[i].y < H * 0.45)) here = i
 				const posAt = (i, tm) => {
 					const tgt = targets[i] || { x: s.x, y: s.y }
 					const pi = fxProgress(i, tm)
@@ -3783,10 +3832,10 @@ import { createIsland } from '../island.js'
 					} else {
 						dot(p.x, p.y, size, alpha)
 					}
-					// the marker's ring grows in smoothly over the last part of the landing (and out at take-off),
-					// ending exactly like the page's own marker, so the hand-over is invisible
+					// the ring grows in smoothly over the last part of the landing (and out at take-off)
 					const rp = clamp((p.pi - 0.94) / 0.06),
-						ra = rp * rp * (3 - 2 * rp)
+						on = (ringOn[i] = lerp(ringOn[i] ?? +(i === here), +(i === here), RM ? 1 : 0.14)),
+						ra = rp * rp * (3 - 2 * rp) * on
 					if (ra > 0.001) ring(p.x, p.y, lerp(7, 11.5, ra), 0.35 * ra, 1)
 				}
 			}

@@ -152,7 +152,10 @@ const breadcrumbSchema = {
 				meta={(around.next.data.facts.stack ?? []).slice(0, 4).join(' · ')}
 				go='read the case study'
 				image={around.next.data.shot}
-				back={{ href: `/projects/${around.prev.id}/`, label: `← ${short(around.prev)}` }}
+				back={{
+					href: `/projects/${around.prev.id}/`,
+					label: `← previous project: ${short(around.prev)}`
+				}}
 			/>
 		)
 	}

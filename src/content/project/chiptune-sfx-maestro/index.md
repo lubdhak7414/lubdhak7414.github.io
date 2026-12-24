@@ -10,7 +10,7 @@ coverImage:
 tags: ['python', 'pytorch', 'machine-learning', 'game-dev', 'audio', 'project']
 links:
   - {
-      label: 'Source on GitHub',
+      label: 'source on GitHub',
       url: 'https://github.com/lubdhak7414/chiptune-sfx-maestro',
       kind: 'code'
     }

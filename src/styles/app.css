@@ -319,9 +319,6 @@
 		color: var(--text);
 		text-wrap: balance;
 	}
-	.page-head .label {
-		margin-bottom: var(--s2);
-	}
 	.page-note {
 		margin-top: var(--s4);
 		font-size: var(--t-note);
@@ -571,7 +568,6 @@
 		font-size: var(--t-note);
 		line-height: 1;
 		color: var(--faint);
-		transition: color 0.15s ease;
 	}
 	.prow .plinks + .prow-go {
 		margin-left: 0;
@@ -687,9 +683,6 @@
 	   The first screen says what it is: kicker, title and lede, then the screenshot and the spec sheet
 	   (projects) or the date and reading time (articles), then the tinted gist. The write-up follows,
 	   its sections numbered; the page ends on the next thing to read. */
-	.doc-head {
-		margin-bottom: 0;
-	}
 	.doc-kicker {
 		display: flex;
 		align-items: center;
@@ -722,6 +715,7 @@
 		gap: var(--s1) 1.25rem;
 		margin-top: var(--s4);
 		font: 400 var(--t-small) / var(--lh-small) var(--sans);
+		font-variant-numeric: tabular-nums;
 		color: var(--faint);
 	}
 	/* The home page's buttons (orbit.css), in this page's colours. */
@@ -828,7 +822,7 @@
 	.spec-row dt {
 		text-transform: lowercase;
 		font: 400 var(--t-small) / var(--lh-text) var(--sans);
-		color: var(--muted);
+		color: var(--faint);
 	}
 	.spec-row dd {
 		font-size: var(--t-note);
@@ -1106,6 +1100,7 @@
 	.upnext-meta {
 		margin-top: var(--s2);
 		font: 400 var(--t-small) / var(--lh-small) var(--sans);
+		font-variant-numeric: tabular-nums;
 		color: var(--faint);
 	}
 	.upnext-go {
@@ -1597,11 +1592,6 @@
 	}
 	.prose > :not(h2) + h3:not(:first-child) {
 		margin-top: 2em;
-	}
-	/* A body image with a phone drawing beside it arrives as a <picture> (BlogPost.astro): a block,
-	   so it takes the same room above and below as a plain image. */
-	.prose > picture {
-		display: block;
 	}
 	/* Other blockquotes: a tinted rule, the bold first line printed as a small label. */
 	.prose blockquote {

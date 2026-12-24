@@ -455,8 +455,8 @@ html.js .s-list {
 }
 .fc-row {
 	display: grid;
-	grid-template-columns: 8px 18px auto;
-	column-gap: var(--s3);
+	grid-template-columns: 15px 18px auto;
+	column-gap: 10px;
 	row-gap: 3px;
 	align-items: center;
 	padding: 9px 0;
@@ -494,28 +494,21 @@ html.js .s-list {
 .fc-row:disabled {
 	opacity: 1;
 }
+/* a dot for each step, a ring round the one you are at: as in the contents of every long page */
 .fc-mk {
-	width: 8px;
-	height: 8px;
+	box-sizing: border-box;
+	width: 15px;
+	height: 15px;
 	border-radius: 50%;
-	border: 1px solid currentColor;
-	opacity: 0;
-	transition:
-		opacity 400ms ease,
-		transform 400ms ease,
-		background 400ms ease;
+	border: 1px solid transparent;
+	background: radial-gradient(circle, var(--dot, var(--line-strong)) 2.75px, transparent 3.25px);
+	transition: border-color 400ms ease;
+}
+.fc-row:is(.cur, .done) .fc-mk {
+	--dot: var(--text);
 }
 .fc-row.cur .fc-mk {
-	opacity: 1;
-}
-.fc-row.done .fc-mk {
-	opacity: 0.9;
-	background: currentColor;
-	transform: scale(0.55);
-}
-.fc-row.done.cur .fc-mk {
-	background: none;
-	transform: none;
+	border-color: rgb(233 233 233 / 0.55);
 }
 .fc-stage {
 	position: absolute;
@@ -959,7 +952,7 @@ textarea.fc-in {
 	margin: 0;
 	padding: var(--s1) 0;
 	font-size: var(--t-small);
-	font-weight: 500;
+	font-weight: 400;
 	line-height: var(--lh-small);
 	color: var(--faint);
 }
@@ -988,6 +981,7 @@ textarea.fc-in {
 .w-foot {
 	margin: 0;
 	padding-top: var(--s3);
+	padding-bottom: 26px; /* holds the room under the rising line, or there would be something to scroll */
 	border-top: 1px solid var(--line);
 }
 /* it scrolls only where it cannot fit: short windows, small laptops, tablets on their side and phones */
@@ -1014,11 +1008,42 @@ textarea.fc-in {
 		font-size: var(--t-small);
 	}
 }
+/* laptop screens: from just under the menu to the bottom edge, and set closer until it all fits */
 @media (min-width: 900px) and (max-height: 851px) {
 	.writing {
-		max-height: calc(100vh - 152px); /* clear of the menu */
+		top: 88px;
+		bottom: var(--s5);
+		height: fit-content;
+		max-height: calc(100vh - 88px - var(--s5));
+		margin-block: auto;
+		transform: none;
 		overflow: hidden auto;
 		scrollbar-width: none;
+	}
+	.w-now {
+		min-height: 172px;
+	}
+	.w-title {
+		font-size: var(--t-h1);
+	}
+	.w-group {
+		padding: var(--s2) 0;
+	}
+}
+@media (min-width: 900px) and (max-height: 767px) {
+	.w-now {
+		min-height: 152px;
+	}
+	.w-line {
+		margin-top: var(--s2);
+	}
+	.w-link,
+	.w-k {
+		padding: 2px 0;
+		font-size: var(--t-small);
+	}
+	.w-foot {
+		padding-top: var(--s2);
 	}
 }
 .writing.narrow {
@@ -1179,8 +1204,6 @@ textarea.fc-in {
 	display: flex;
 	gap: var(--s3);
 	flex-wrap: wrap;
-}
-.g-actions {
 	contain: paint; /* the room under the rising buttons is not something to scroll to */
 }
 .btn {
@@ -1274,7 +1297,7 @@ a.btn {
 	background-image: repeating-linear-gradient(
 		to bottom,
 		rgba(255, 255, 255, 0.42) 0 1.5px,
-		transparent 1.5px 6.5px
+		transparent 1.5px 5px
 	);
 	clip-path: inset(0 0 100% 0);
 }
@@ -1446,7 +1469,7 @@ a.btn {
 @keyframes sink {
 	0% {
 		transform: translateY(0);
-		opacity: 1;
+		opacity: var(--seen, 1);
 		filter: blur(0);
 	}
 	100% {
@@ -1550,6 +1573,9 @@ html:not(.js) .ab-link {
 	border-color: rgba(233, 233, 233, 0.4);
 }
 @media (max-height: 479px) and (orientation: landscape) {
+	.fc-field {
+		margin-bottom: var(--s2);
+	}
 	.side:not(.stacked) {
 		width: 240px;
 	}
@@ -1623,13 +1649,15 @@ html:not(.js) .ab-link {
 		display: flex;
 		flex-direction: column;
 	}
-	:is(.name, .side) {
-		order: -2;
-	}
 	.about {
 		display: flex !important;
 		flex-direction: column;
 		order: -1;
+	}
+	.ri {
+		animation: none !important;
+		transform: none !important;
+		filter: none !important;
 	}
 	:is(.about, .writing) :is(h1, h2, p) span:not(.ab-avatar) {
 		display: inline !important;
@@ -1665,7 +1693,7 @@ html:not(.js) .ab-link {
 	) {
 		display: none !important;
 	}
-	:is(.name, .side, .about, .writing, .ab-col, .ab-right, .ab-left) {
+	:is(.about, .writing, .ab-col, .ab-right, .ab-left) {
 		position: static !important;
 		width: auto !important;
 		max-height: none !important;
@@ -1676,7 +1704,7 @@ html:not(.js) .ab-link {
 		text-align: left !important;
 		white-space: normal !important;
 	}
-	:is(.name, .side, .about, .writing) :not(img) {
+	:is(.about, .writing) :not(img) {
 		opacity: 1 !important;
 		transform: none !important;
 		color: #161616 !important;

@@ -9,7 +9,7 @@ coverImage:
 tags: ['qml', 'kde', 'linux', 'open-source', 'productivity', 'project']
 homePageIdx: 6
 links:
-  - { label: 'Source on GitHub', url: 'https://github.com/lubdhak7414/KDoit', kind: 'code' }
+  - { label: 'source on GitHub', url: 'https://github.com/lubdhak7414/KDoit', kind: 'code' }
   - { label: 'KDE Store page', url: 'https://www.opendesktop.org/p/2364121/', kind: 'store' }
 facts:
   status: 'Published on the KDE Store'

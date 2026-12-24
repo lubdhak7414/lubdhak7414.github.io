@@ -11,19 +11,16 @@ tags: ['python', 'pytorch', 'machine-learning', 'nlp', 'project']
 links:
   - {
       label: 'ASCII Cartographer source',
-      short: 'maps',
       url: 'https://github.com/lubdhak7414/ascii-cartographer',
       kind: 'code'
     }
   - {
       label: 'Feline Monologue source',
-      short: 'cat',
       url: 'https://github.com/lubdhak7414/feline-monologue',
       kind: 'code'
     }
   - {
       label: 'Hardware Whisperer source',
-      short: 'assembly',
       url: 'https://github.com/lubdhak7414/hardware-whisperer',
       kind: 'code'
     }

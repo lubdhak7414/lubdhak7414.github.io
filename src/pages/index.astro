@@ -93,7 +93,7 @@ const subject = (tags: string[]) =>
 	tags.some((t) => ['wordpress', 'php', 'security'].includes(t))
 		? 'web'
 		: tags.includes('linux')
-			? 'linux'
+			? 'Linux'
 			: 'university'
 const posts = await Promise.all(
 	writingItems(sortByPublishDate(await getAllPosts())).map(async (item) => {
@@ -118,7 +118,7 @@ const posts = await Promise.all(
 		}
 	})
 )
-const subjects = ['web', 'linux', 'university'].map((name) => ({
+const subjects = ['web', 'Linux', 'university'].map((name) => ({
 	name,
 	posts: posts.map((post, i) => ({ ...post, i })).filter((post) => post.subject === name)
 }))
@@ -247,7 +247,9 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 		<Island place='projects' home />
 		{/* the menu names the place in the address from the first paint */}
 		<script is:inline define:vars={{ names }}>
-			const name = names[location.hash.slice(1).toLowerCase().split(/[+/]/)[0]]
+			const name = Object.entries(names).find(
+				([id]) => id === location.hash.slice(1).toLowerCase().split(/[+/]/)[0]
+			)?.[1]
 			if (name) document.querySelector('.nav-word').textContent = name
 		</script>
 

@@ -8,7 +8,7 @@ coverImage:
   src: './cover.webp'
   alt: 'The BIZ BEE homepage in a desktop browser window and on a phone'
 links:
-  - { label: 'Live site', url: 'https://bizbeebracu.org/', kind: 'live' }
+  - { label: 'live site', url: 'https://bizbeebracu.org/', kind: 'live' }
 tags: ['web-development', 'wordpress', 'elementor']
 facts:
   status: 'Live'
