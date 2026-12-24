@@ -46,8 +46,13 @@ async function gatherNow() {
 		dot = document.getElementById('passage')
 	if (still.matches || !page || !dot) return
 	// a page that is still opening turns round where it is
-	const from = root.classList.contains('opening') ? getComputedStyle(dot).transform : atStar(),
+	const from = root.classList.contains('opening')
+			? getComputedStyle(dot).transform
+			: root.classList.contains('passing')
+				? 'none'
+				: atStar(),
 		at = page.getBoundingClientRect()
+	clearTimeout(window.passageTimer)
 	root.classList.remove('opening')
 	root.classList.add('passing')
 	page.style.transformOrigin = `${DOT.x * innerWidth - at.left}px ${DOT.y * innerHeight - at.top}px`
@@ -70,6 +75,7 @@ async function gatherNow() {
 
 /** The page opens out of the circle, which goes up to be the star in the menu. */
 export function open() {
+	clearTimeout(window.passageTimer)
 	going = null
 	const page = document.querySelector('.column'),
 		dot = document.getElementById('passage')
@@ -106,6 +112,9 @@ export function open() {
 		)
 	)
 }
+
+/** The first opening after a full load, unless another page was asked for already. */
+export const openFirst = () => going || open()
 
 /** Tell the next page that it starts from the circle. */
 export function passOn() {

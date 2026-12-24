@@ -60,7 +60,7 @@ html.lit .nav {
 	display: none;
 	position: fixed;
 	left: 50vw;
-	top: 42vh;
+	top: 42%;
 	width: 20px;
 	height: 20px;
 	margin: -10px;
@@ -69,6 +69,11 @@ html.lit .nav {
 }
 html.lit .seed {
 	display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+	html.lit .seed {
+		display: none;
+	}
 }
 body {
 	font-family:

@@ -1797,7 +1797,7 @@ html .expressive-code .copy :is(button, div) {
 .passage {
 	position: fixed;
 	left: 50vw;
-	top: 42vh;
+	top: 42%;
 	z-index: 60;
 	width: 20px;
 	height: 20px;
