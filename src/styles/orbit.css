@@ -54,22 +54,21 @@ html.lit .nav {
 	visibility: visible;
 	transition: none;
 }
-#sky,
-.stage {
-	transition: opacity 260ms ease;
-}
-/* leaving for a real page: white opens from the click onto that page */
-.veil {
+/* the black circle a page of this site ends on, there from the first paint; then the canvas draws it (DOT in
+   engine.js, .passage in app.css) */
+.seed {
+	display: none;
 	position: fixed;
-	inset: 0;
-	z-index: 100;
+	left: 50vw;
+	top: 42vh;
+	width: 20px;
+	height: 20px;
+	margin: -10px;
+	border-radius: 50%;
 	background: #fff;
-	pointer-events: none;
-	clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
 }
-.veil.on {
-	clip-path: circle(150vmax at var(--x, 50%) var(--y, 50%));
-	transition: clip-path 640ms cubic-bezier(0.7, 0, 0.3, 1);
+html.lit .seed {
+	display: block;
 }
 body {
 	font-family:
@@ -330,7 +329,7 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-more, .w-foot) a {
+:is(.s-all, .fc-more) a {
 	display: inline-block;
 	padding: var(--s1) 0;
 	font-size: var(--t-ui);
@@ -344,7 +343,7 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-more, .w-foot) a:hover {
+:is(.s-all, .fc-more) a:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;
 }
@@ -398,14 +397,14 @@ html.js .s-list {
 	position: fixed;
 	inset: 0;
 	pointer-events: none;
-	will-change: transform;
 }
 .work {
 	position: fixed;
-	left: 100vw;
-	top: 0;
-	width: 100vw;
-	height: 100vh;
+	inset: 0;
+	visibility: hidden;
+}
+.work.on {
+	visibility: visible;
 }
 .work button,
 .work input,
@@ -901,7 +900,7 @@ textarea.fc-in {
 /* one piece in focus, set large; its star carries the ring */
 .w-now {
 	display: block;
-	min-height: 218px; /* the longest title and line, so the index below never moves */
+	min-height: 178px; /* the longest title and line, so the index below never moves */
 	color: var(--text);
 	text-decoration: none;
 }
@@ -924,11 +923,15 @@ textarea.fc-in {
 	line-height: var(--lh-text);
 	color: var(--muted);
 }
-.w-meta {
-	display: block;
-	margin-top: var(--s2);
-	font-size: var(--t-small);
-	color: var(--faint);
+/* the way to everything, right under the piece in focus */
+.w-more {
+	margin: 0 0 var(--s5);
+}
+.w-all {
+	gap: var(--s2);
+}
+.w-count {
+	opacity: 0.72;
 }
 /* underlined under the pointer, like the title of a row on every other page */
 .w-title {
@@ -947,6 +950,11 @@ textarea.fc-in {
 	grid-template-columns: calc(var(--key) + var(--key-gap)) 1fr;
 	padding: var(--s3) 0;
 	border-top: 1px solid var(--line);
+	transition: border-color 200ms ease;
+}
+/* the lines go with the words */
+.writing[inert] .w-group {
+	border-color: transparent;
 }
 .w-k {
 	margin: 0;
@@ -978,11 +986,8 @@ textarea.fc-in {
 .w-link.lit {
 	font-weight: 500;
 }
-.w-foot {
-	margin: 0;
-	padding-top: var(--s3);
+.w-group:last-child {
 	padding-bottom: 26px; /* holds the room under the rising line, or there would be something to scroll */
-	border-top: 1px solid var(--line);
 }
 /* it scrolls only where it cannot fit: short windows, small laptops, tablets on their side and phones */
 @media (min-width: 900px) and (max-width: 1180px) {
@@ -993,7 +998,7 @@ textarea.fc-in {
 		scrollbar-width: none;
 	}
 	.w-now {
-		min-height: 196px;
+		min-height: 164px;
 	}
 	.w-title {
 		font-size: var(--t-h1);
@@ -1021,7 +1026,10 @@ textarea.fc-in {
 		scrollbar-width: none;
 	}
 	.w-now {
-		min-height: 172px;
+		min-height: 164px;
+	}
+	.w-more {
+		margin-bottom: var(--s4);
 	}
 	.w-title {
 		font-size: var(--t-h1);
@@ -1034,6 +1042,9 @@ textarea.fc-in {
 	.w-now {
 		min-height: 152px;
 	}
+	.w-more {
+		margin-bottom: var(--s3);
+	}
 	.w-line {
 		margin-top: var(--s2);
 	}
@@ -1041,9 +1052,6 @@ textarea.fc-in {
 	.w-k {
 		padding: 2px 0;
 		font-size: var(--t-small);
-	}
-	.w-foot {
-		padding-top: var(--s2);
 	}
 }
 .writing.narrow {
@@ -1142,10 +1150,6 @@ textarea.fc-in {
 	transform: none;
 	pointer-events: auto;
 	transition: opacity 120ms ease;
-}
-.glance.cut {
-	opacity: 0;
-	transition: opacity 220ms ease;
 }
 .g-name {
 	margin: 0 0 var(--s2);
@@ -1676,7 +1680,7 @@ html:not(.js) .ab-link {
 	canvas,
 	.nav,
 	.day,
-	.veil,
+	.seed,
 	:is(
 		.hit,
 		.start,

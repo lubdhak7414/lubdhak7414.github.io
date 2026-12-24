@@ -95,29 +95,32 @@ const subject = (tags: string[]) =>
 		: tags.includes('linux')
 			? 'Linux'
 			: 'university'
+const items = writingItems(sortByPublishDate(await getAllPosts()))
 const posts = await Promise.all(
-	writingItems(sortByPublishDate(await getAllPosts())).map(async (item) => {
+	items.map(async (item) => {
 		if (item.kind === 'series') {
-			const { title, slug, about, parts } = item.series
+			const { title, slug, about } = item.series
 			return {
 				title,
 				href: `/series/${slug}/`,
 				line: about,
-				meta: `${parts.length} notes`,
 				subject: 'university'
 			}
 		}
 		const { data } = item.entry
-		const { remarkPluginFrontmatter } = await render(item.entry)
 		return {
 			title: curlQuotes(data.title),
 			href: entryHref(item.entry),
 			line: curlQuotes(data.description),
-			meta: `${parseInt(remarkPluginFrontmatter.minutesRead, 10) || 1} min read`,
 			subject: subject(data.tags)
 		}
 	})
 )
+const notes = items.reduce(
+	(n, item) => n + (item.kind === 'series' ? item.series.parts.length : 0),
+	0
+)
+const articles = items.filter((item) => item.kind !== 'series').length
 const subjects = ['web', 'Linux', 'university'].map((name) => ({
 	name,
 	posts: posts.map((post, i) => ({ ...post, i })).filter((post) => post.subject === name)
@@ -176,6 +179,7 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 		{/* what turns the drawing to daylight; first, or an early paint shows it black */}
 		<div class='day' id='day' aria-hidden='true'></div>
 		<canvas id='sky' aria-hidden='true'></canvas>
+		<div class='seed' id='seed' aria-hidden='true'></div>
 		<div class='hit' id='hit' aria-hidden='true'></div>
 		<button class='start' id='start' type='button'>expand the universe</button>
 
@@ -275,9 +279,14 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 					<span class='w-in' id='wIn'>
 						<span class='w-title' id='wTitle' set:text={posts[0].title} />
 						<span class='w-line' id='wLine' set:text={posts[0].line} />
-						<span class='w-meta' id='wMeta' set:text={posts[0].meta} />
 					</span>
 				</a>
+				<p class='w-more'>
+					<a class='btn solid w-all' data-unit data-fly href='/blog/'
+						>all writing, by date <span class='w-count'>({articles} articles, {notes} notes)</span
+						></a
+					>
+				</p>
 				{
 					subjects.map((group) => (
 						<div class='w-group'>
@@ -298,9 +307,6 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 						</div>
 					))
 				}
-				<p class='w-foot'>
-					<a class='w-all' data-unit data-fly href='/blog/'>all writing, by date</a>
-				</p>
 			</section>
 
 			<section class='about' id='about' aria-label='about'>
@@ -375,7 +381,6 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 		<div class='corner'>
 			<button class='replay' id='replay' type='button'>replay</button>
 		</div>
-		<div class='veil' id='veil' aria-hidden='true'></div>
 		<!--/email_off-->
 		<script type='application/json' id='orbit-data' set:html={data} is:inline />
 		<script>

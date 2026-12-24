@@ -40,7 +40,19 @@ const {
 			title={title}
 		/>
 		{/* Pages swap in place (no full reload); scripts re-run on astro:page-load. */}
-		<ClientRouter />
+		<ClientRouter fallback='swap' />
+		<script is:inline>
+			// from the home page: this one opens out of the black circle it ended on (scripts/passage.js)
+			try {
+				if (Date.now() - sessionStorage.getItem('passage') < 15000) {
+					document.documentElement.classList.add('passing')
+					setTimeout(() => document.documentElement.classList.remove('passing'), 4000)
+				}
+				sessionStorage.removeItem('passage')
+			} catch {
+				/* storage is off: the page simply appears */
+			}
+		</script>
 	</head>
 
 	<body>
@@ -51,49 +63,43 @@ const {
 		<!--email_off-->
 		<a class='skip-link' href='#content'>skip to content</a>
 		<slot name='nav' />
+		<div class='passage' id='passage' aria-hidden='true' data-astro-transition-persist='passage'>
+		</div>
 		<main id='content'>
 			<slot />
 		</main>
 		<script>
 			import { createIsland } from '@/scripts/island.js'
+			import { gather, open, passOn } from '@/scripts/passage.js'
 
 			// The menu stays in place while the router swaps the page under it (transition persist), so
 			// it is started once; each new page only tells it where it is now.
 			// The four places live on the home page, and the menu leads there from everywhere. (The links in
 			// the HTML are the ordinary pages, for a browser without scripts.)
 			const SKY = { projects: '/', writing: '/#writing', work: '/#contact', about: '/#about' }
+			let stayed = () => {}
 			const navEl = document.getElementById('nav')
 			if (navEl) {
 				let here = { place: navEl.dataset.place ?? null, word: navEl.dataset.word ?? '' }
 				navEl.querySelectorAll('a').forEach((a) => {
 					a.href = SKY[a.dataset.go as keyof typeof SKY] ?? '/'
-					a.dataset.astroReload = ''
 				})
 				const island = createIsland({
 					navEl,
 					...here,
-					// the menu already says where you are going while the page fades and the sky loads
+					// the menu already says where you are going while the page gathers and the sky loads
 					pick(key: string) {
 						const to = key === 'home' ? 'projects' : key
 						island.setCur(to)
 						island.setPlace(island.words[to])
-						document.documentElement.classList.add('leaving')
-						// the load was stopped or never came: this page and its name come back
-						clearTimeout(stay)
-						stay = setTimeout(stayed, 6000)
 					}
 				})
-				let stay: ReturnType<typeof setTimeout> | undefined
-				const stayed = () => {
-					clearTimeout(stay)
-					document.documentElement.classList.remove('leaving')
+				stayed = () => {
 					island.setCur(here.place)
 					island.placeNow(here.word)
 				}
 				addEventListener('pageshow', (e) => {
-					if (!e.persisted) return
-					stayed()
-					island.close() // the pointer that opened it is long gone
+					if (e.persisted) island.close() // the pointer that opened it is long gone
 				})
 				document.addEventListener('astro:before-swap', (e) => {
 					const to = e.newDocument.getElementById('nav')
@@ -109,6 +115,38 @@ const {
 					)
 				})
 			}
+
+			// Every page change is one move: this page gathers into the black circle while the next one loads,
+			// and that opens out of it. The home page is a full load, and takes the circle over from here.
+			let stay: ReturnType<typeof setTimeout> | undefined
+			const reopen = () => {
+				clearTimeout(stay)
+				open()
+				stayed()
+			}
+			document.addEventListener('astro:before-preparation', (e) => {
+				const load = e.loader
+				clearTimeout(stay)
+				const gone = gather()
+				e.loader = async () => {
+					await Promise.all([load(), gone])
+					if (!e.defaultPrevented) return
+					passOn()
+					stay = setTimeout(reopen, 6000) // the load was stopped or never came: this page comes back
+				}
+			})
+			document.addEventListener('astro:after-swap', () => {
+				if (matchMedia('(prefers-reduced-motion: no-preference)').matches)
+					document.documentElement.classList.add('passing')
+				requestAnimationFrame(() => requestAnimationFrame(open))
+			})
+			addEventListener('pageshow', (e) => {
+				if (e.persisted) reopen()
+			})
+			if (document.documentElement.classList.contains('passing'))
+				Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 400))]).then(
+					open
+				)
 
 			// A window resized in the middle of a page change makes the browser drop the fade: the page is
 			// swapped all the same, so there is nothing to report.

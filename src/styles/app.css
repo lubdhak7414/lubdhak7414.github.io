@@ -154,10 +154,6 @@
 	.main > section + section {
 		margin-top: var(--s8);
 	}
-	.leaving .column {
-		opacity: 0;
-		transition: opacity 0.18s ease;
-	}
 	/* The contents of a long page, in the margin beside the column; under 1340px the drawer above
 	   the text has them instead. */
 	.rail {
@@ -1795,33 +1791,36 @@ html .expressive-code .copy :is(button, div) {
 }
 
 /* ---------- Motion ----------
-   Hover and press feedback (100 to 180 ms, colour and small moves), the section rules drawing in, and a
-   short fade of the text column when the router swaps pages (browsers without view transitions swap
-   without it). The menu keeps its own motion. */
-@keyframes main-out {
-	to {
-		opacity: 0;
-	}
-}
-.main {
-	view-transition-name: main;
-}
-/* The menu stays where it is, on top; only the text column fades, briefly and without moving. */
-::view-transition-group(main),
-::view-transition-group(island) {
-	animation: none;
-}
-::view-transition-old(island) {
+   Hover and press feedback (100 to 180 ms, colour and small moves), the section rules drawing in, and one
+   move between pages: the page gathers into the black circle and the next opens out of it (passage.js). The
+   router's own fades are off. The menu keeps its own motion. */
+.passage {
+	position: fixed;
+	left: 50vw;
+	top: 42vh;
+	z-index: 60;
+	width: 20px;
+	height: 20px;
+	margin: -10px;
+	border-radius: 50%;
+	background: #000;
+	pointer-events: none;
 	display: none;
 }
-::view-transition-new(island) {
-	animation: none;
+:is(.passing, .opening) .passage {
+	display: block;
 }
-::view-transition-old(main) {
-	animation: main-out 0.12s ease-out both;
+.passing .column {
+	opacity: 0;
+	pointer-events: none;
 }
-::view-transition-new(main) {
-	animation: main-out 0.12s ease-out reverse both;
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation: none !important;
+}
+::view-transition-old(*) {
+	display: none;
 }
 @keyframes rule-in {
 	from {
@@ -1838,22 +1837,13 @@ html .expressive-code .copy :is(button, div) {
 		}
 	}
 }
-/* Reduced motion: no moves, no draw-ins; pages still cross-fade, briefly. */
+/* Reduced motion: no moves, no draw-ins; the next page is simply there. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
 	*::after {
 		transition: none !important;
 	}
-	::view-transition-group(*) {
-		animation: none !important;
-	}
-	::view-transition-new(main) {
-		animation: main-out 0.12s ease-out reverse both;
-	}
-}
-.nav {
-	view-transition-name: island;
 }
 
 /* ---------- On paper: the text, its pictures and the address ---------- */
@@ -1862,6 +1852,7 @@ html .expressive-code .copy :is(button, div) {
 		margin: 18mm 16mm;
 	}
 	.nav,
+	.passage,
 	.skip-link,
 	.rail,
 	.toc-mobile,
