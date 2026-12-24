@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-<style>.s{font-family:"IBM Plex Sans";}.m{font-family:"JetBrains Mono";}</style>
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
 <rect width="1600" height="900" fill="#ffffff"/>
-<text class="m" x="72" y="118" font-size="45" font-weight="600" fill="#2451b8" text-anchor="start" letter-spacing="2">THREE CONTAINERS, ONE PORT ON THE HOST</text>
-<rect x="372" y="160" width="868" height="668" rx="6" fill="#f5f6f7" stroke="#c9cdd2" stroke-width="2" stroke-dasharray="14 10"/>
-<text class="m" x="408" y="790" font-size="45" font-weight="500" fill="#6b717b" text-anchor="start" >Docker network</text>
-<rect x="72" y="216" width="250" height="230" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="197.0" y="316" font-size="48" font-weight="600" fill="#15171a" text-anchor="middle" >Browser</text>
-<text class="s" x="197.0" y="386" font-size="45" font-weight="400" fill="#565c66" text-anchor="middle" >you</text>
-<rect x="408" y="216" width="340" height="230" rx="6" fill="#f5f6f7" stroke="#2451b8" stroke-width="3"/>
-<text class="s" x="578.0" y="316" font-size="48" font-weight="600" fill="#15171a" text-anchor="middle" >Caddy</text>
-<text class="m" x="578.0" y="386" font-size="45" font-weight="500" fill="#2451b8" text-anchor="middle" >:80 on host</text>
-<rect x="832" y="216" width="372" height="230" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="1018.0" y="316" font-size="48" font-weight="600" fill="#15171a" text-anchor="middle" >SearXNG</text>
-<text class="m" x="1018.0" y="386" font-size="45" font-weight="400" fill="#565c66" text-anchor="middle" >:8080 inside</text>
-<rect x="1272" y="216" width="256" height="230" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="1400.0" y="316" font-size="48" font-weight="600" fill="#15171a" text-anchor="middle" >Upstream</text>
-<text class="s" x="1400.0" y="386" font-size="45" font-weight="400" fill="#565c66" text-anchor="middle" >engines</text>
-<path d="M328 331.0 H402 M388 317.0 L402 331.0 L388 345.0" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M754 331.0 H826 M812 317.0 L826 331.0 L812 345.0" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 331.0 H1266 M1252 317.0 L1266 331.0 L1252 345.0" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1018.0 454 V530 M1004.0 516 L1018.0 530 L1032.0 516" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="832" y="540" width="372" height="200" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="1018.0" y="624" font-size="52" font-weight="600" fill="#15171a" text-anchor="middle" >Valkey</text>
-<text class="s" x="1018.0" y="690" font-size="45" font-weight="400" fill="#565c66" text-anchor="middle" >cache, inside</text>
+<text class="m" x="72" y="118" font-size="45" font-weight="500" fill="#161616" text-anchor="start" letter-spacing="2">THREE CONTAINERS, ONE PORT ON THE HOST</text>
+<rect x="372" y="160" width="868" height="668" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2" stroke-dasharray="14 10"/>
+<text class="m" x="408" y="790" font-size="45" font-weight="500" fill="#6b6b6b" text-anchor="start" >Docker network</text>
+<rect x="72" y="216" width="250" height="230" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="197.0" y="316" font-size="44" font-weight="500" fill="#161616" text-anchor="middle" >Browser</text>
+<text class="s" x="197.0" y="386" font-size="45" font-weight="400" fill="#494949" text-anchor="middle" >you</text>
+<rect x="408" y="216" width="340" height="230" rx="6" fill="#f5f5f5" stroke="#161616" stroke-width="3"/>
+<text class="s" x="578.0" y="316" font-size="44" font-weight="500" fill="#161616" text-anchor="middle" >Caddy</text>
+<text class="m" x="578.0" y="386" font-size="45" font-weight="500" fill="#161616" text-anchor="middle" >:80 on host</text>
+<rect x="832" y="216" width="372" height="230" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="1018.0" y="316" font-size="44" font-weight="500" fill="#161616" text-anchor="middle" >SearXNG</text>
+<text class="m" x="1018.0" y="386" font-size="45" font-weight="400" fill="#494949" text-anchor="middle" >:8080 inside</text>
+<rect x="1262" y="216" width="266" height="230" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="1395.0" y="316" font-size="44" font-weight="500" fill="#161616" text-anchor="middle" >Upstream</text>
+<text class="s" x="1395.0" y="386" font-size="45" font-weight="400" fill="#494949" text-anchor="middle" >engines</text>
+<path d="M328 331.0 H402 M388 317.0 L402 331.0 L388 345.0" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M754 331.0 H826 M812 317.0 L826 331.0 L812 345.0" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 331.0 H1256 M1242 317.0 L1256 331.0 L1242 345.0" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1018.0 454 V530 M1004.0 516 L1018.0 530 L1032.0 516" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="832" y="540" width="372" height="200" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="1018.0" y="624" font-size="44" font-weight="500" fill="#161616" text-anchor="middle" >Valkey</text>
+<text class="s" x="1018.0" y="690" font-size="45" font-weight="400" fill="#494949" text-anchor="middle" >cache, inside</text>
 </svg>

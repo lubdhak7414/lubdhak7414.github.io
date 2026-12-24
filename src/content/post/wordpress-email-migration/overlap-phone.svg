@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="892" viewBox="0 0 620 892">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="892" fill="#ffffff"/>
+<rect x="40" y="40" width="540" height="134" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="64" y="80" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">SENDING SERVER</text>
+<text class="s" x="64" y="116" font-size="28" font-weight="500" fill="#161616">Looks up MX</text>
+<text class="m" x="64" y="150" font-size="22" fill="#494949" xml:space="preserve">example.com</text>
+<path d="M169 174 V222" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M159 210 L169 224 L179 210" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M169 462 V510" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M159 498 L169 512 L179 498" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M451 174 V222" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M441 210 L451 224 L461 210" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M451 462 V510" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M441 498 L451 512 L461 498" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="230" width="258" height="232" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="60" y="270" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">RESOLVER,</text>
+<text class="s" x="60" y="298" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">OLD CACHE</text>
+<text class="s" x="60" y="334" font-size="26" font-weight="500" fill="#161616">Still has</text>
+<text class="s" x="60" y="368" font-size="26" font-weight="500" fill="#161616">the old MX</text>
+<text class="s" x="60" y="402" font-size="22" fill="#494949">Answer cached</text>
+<text class="s" x="60" y="432" font-size="22" fill="#494949">before the switch</text>
+<rect x="322" y="230" width="258" height="232" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="342" y="270" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">RESOLVER,</text>
+<text class="s" x="342" y="298" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">NEW ANSWER</text>
+<text class="s" x="342" y="334" font-size="26" font-weight="500" fill="#161616">Has the</text>
+<text class="s" x="342" y="368" font-size="26" font-weight="500" fill="#161616">new MX</text>
+<text class="s" x="342" y="402" font-size="22" fill="#494949">Asked the new</text>
+<text class="s" x="342" y="432" font-size="22" fill="#494949">nameservers</text>
+<rect x="40" y="518" width="258" height="204" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="60" y="558" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">OLD HOST</text>
+<text class="s" x="60" y="594" font-size="26" font-weight="500" fill="#161616">Mail is</text>
+<text class="s" x="60" y="628" font-size="26" font-weight="500" fill="#161616">delivered here</text>
+<text class="s" x="60" y="662" font-size="22" fill="#494949">So keep the</text>
+<text class="s" x="60" y="692" font-size="22" fill="#494949">mailbox running</text>
+<rect x="322" y="518" width="258" height="204" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="s" x="342" y="558" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">NEW MAIL HOST</text>
+<text class="s" x="342" y="594" font-size="26" font-weight="500" fill="#161616">Mail is</text>
+<text class="s" x="342" y="628" font-size="26" font-weight="500" fill="#161616">delivered here</text>
+<text class="s" x="342" y="662" font-size="22" fill="#494949">Where everyone</text>
+<text class="s" x="342" y="692" font-size="22" fill="#494949">ends up</text>
+<path d="M169 722 V778 H451 V732" fill="none" stroke="#161616" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M441 744 L451 730 L461 744" fill="none" stroke="#161616" stroke-width="3" stroke-linejoin="round"/>
+<text class="s" x="310" y="820" font-size="22" font-weight="500" fill="#161616" text-anchor="middle" letter-spacing="2">SECOND IMAP COPY</text>
+<text class="s" x="310" y="852" font-size="22" fill="#494949" text-anchor="middle">Moves the stragglers</text>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1130" viewBox="0 0 620 1130">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1130" fill="#ffffff"/>
+<text class="s" x="40" y="66" font-size="30" font-weight="500" fill="#161616">Log loss on 3,800 La Liga</text>
+<text class="s" x="40" y="104" font-size="30" font-weight="500" fill="#161616">matches, 2016-17 to 2025-26</text>
+<text class="s" x="40" y="142" font-size="22" fill="#494949">Lower is better. Each season is predicted by</text>
+<text class="s" x="40" y="172" font-size="22" fill="#494949">models trained only on the seasons before it.</text>
+<text class="m" x="580" y="222" font-size="22" fill="#6b6b6b" text-anchor="end" xml:space="preserve">accuracy</text>
+<line x1="40" y1="238" x2="40" y2="946" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="40" y="978" font-size="22" fill="#6b6b6b" text-anchor="start" xml:space="preserve">0.95</text>
+<line x1="133" y1="238" x2="133" y2="946" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="133" y="978" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">0.98</text>
+<line x1="226" y1="238" x2="226" y2="946" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="226" y="978" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">1.01</text>
+<line x1="319" y1="238" x2="319" y2="946" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="319" y="978" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">1.04</text>
+<line x1="412" y1="238" x2="412" y2="946" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="412" y="978" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">1.07</text>
+<text class="s" x="40" y="268" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Bookmaker odds (averaged, margin removed)</text>
+<line x1="40" y1="296" x2="93.88" y2="296" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="93.88" cy="296" r="8" fill="#161616"/>
+<circle cx="93.88" cy="296" r="14" fill="none" stroke="#161616" stroke-width="2"/>
+<text class="m" x="115.88" y="304" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.967</text>
+<text class="m" x="580" y="304" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">53.8%</text>
+<text class="s" x="40" y="356" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Random forest: form + Elo + odds</text>
+<line x1="40" y1="384" x2="134.05" y2="384" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="134.05" cy="384" r="8" fill="#161616"/>
+<text class="m" x="151.05" y="392" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.980</text>
+<text class="m" x="580" y="392" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">53.4%</text>
+<text class="s" x="40" y="444" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Calibrated random forest: form + Elo + odds</text>
+<line x1="40" y1="472" x2="147.94" y2="472" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="147.94" cy="472" r="8" fill="#161616"/>
+<text class="m" x="164.94" y="480" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.985</text>
+<text class="m" x="580" y="480" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">52.9%</text>
+<text class="s" x="40" y="532" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">LightGBM: form + Elo + odds</text>
+<line x1="40" y1="560" x2="153.96" y2="560" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="153.96" cy="560" r="8" fill="#161616"/>
+<text class="m" x="170.96" y="568" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.987</text>
+<text class="m" x="580" y="568" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">52.6%</text>
+<text class="s" x="40" y="620" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Random forest: form + Elo</text>
+<line x1="40" y1="648" x2="162.76" y2="648" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="162.76" cy="648" r="8" fill="#161616"/>
+<text class="m" x="179.76" y="656" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.990</text>
+<text class="m" x="580" y="656" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">52.3%</text>
+<text class="s" x="40" y="708" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Calibrated random forest: form + Elo</text>
+<line x1="40" y1="736" x2="187.5" y2="736" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="187.5" cy="736" r="8" fill="#161616"/>
+<text class="m" x="204.5" y="744" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.998</text>
+<text class="m" x="580" y="744" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">51.3%</text>
+<text class="s" x="40" y="796" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">LightGBM: form + Elo</text>
+<line x1="40" y1="824" x2="189.48" y2="824" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="189.48" cy="824" r="8" fill="#161616"/>
+<text class="m" x="206.48" y="832" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.998</text>
+<text class="m" x="580" y="832" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">51.7%</text>
+<text class="s" x="40" y="884" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Base rate (past result shares)</text>
+<line x1="40" y1="912" x2="403.75" y2="912" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="403.75" cy="912" r="8" fill="#494949"/>
+<text class="m" x="420.75" y="920" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">1.067</text>
+<text class="m" x="580" y="920" font-size="22" fill="#494949" text-anchor="end" xml:space="preserve">45.5%</text>
+<text class="m" x="40" y="1014" font-size="22" fill="#6b6b6b" xml:space="preserve">log loss (axis starts at 0.95)</text>
+<text class="s" x="40" y="1060" font-size="22" fill="#6b6b6b">Data: football-data.co.uk SP1, 2000-01 to 2025-26.</text>
+<text class="s" x="40" y="1090" font-size="22" fill="#6b6b6b">Accuracy for always picking a home win: 45.5%.</text>
+</svg>
