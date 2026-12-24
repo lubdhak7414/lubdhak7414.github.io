@@ -128,12 +128,25 @@ const {
 			let stay: ReturnType<typeof setTimeout> | undefined
 			const reopen = () => {
 				clearTimeout(stay)
+				stay = undefined
 				open()
 				stayed()
 			}
+			// the load was stopped: by the browser's button, or with Escape
+			const giveBack = () => setTimeout(() => stay && reopen(), 120)
+			;(window as Window & { navigation?: EventTarget }).navigation?.addEventListener(
+				'navigateerror',
+				giveBack
+			)
+			addEventListener('keydown', (e) => {
+				if (e.key !== 'Escape' || !stay) return
+				window.stop()
+				giveBack()
+			})
 			document.addEventListener('astro:before-preparation', (e) => {
 				const load = e.loader
 				clearTimeout(stay)
+				stay = undefined
 				const gone = gather()
 				e.loader = async () => {
 					await Promise.all([load(), gone])

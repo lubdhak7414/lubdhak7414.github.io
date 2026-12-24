@@ -672,9 +672,13 @@ import { createIsland } from '../island.js'
 		escLater = false
 		open(place, focus, more, place === 'writing' && farFocus)
 	}
+	// the load was stopped (Safari and Firefox may not say so; then the wait above ends it). A step back stops it
+	// too, and is answered by turnBack.
+	window.navigation?.addEventListener('navigateerror', () => leaving && setTimeout(reopen, 120))
 	// another place was asked for while the page was loading
 	function turnBack() {
 		if (!leaving) return
+		leaving = false
 		window.stop()
 		divert(placeHash(), true)
 	}
