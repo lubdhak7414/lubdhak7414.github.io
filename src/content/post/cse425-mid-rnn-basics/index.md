@@ -85,7 +85,7 @@ $$\mathbf o_3=(0.7054,\ -0.1358)$$
 
 $$\widehat{\mathbf y}_3=\mathrm{softmax}(\mathbf o_3)=(0.6987,\ 0.3013)$$
 
-Parameters: $W_{xh}$ has 6 entries, $W_{hh}$ has 4, $\mathbf b_h$ has 2, $W_{hy}$ has 4 and $\mathbf b_y$ has 2, so $6+4+2+4+2=18$. The loop on the left of the figure is the real network. The chain on the right draws one copy per time step, which is what unrolling means, and every copy uses the same 18 numbers.
+Parameters: $W_{xh}$ has 6 entries, $W_{hh}$ has 4, $\mathbf b_h$ has 2, $W_{hy}$ has 4 and $\mathbf b_y$ has 2, so $6+4+2+4+2=18$. The loop at the top of the figure is the real network. The chain below it draws one copy per time step, which is what unrolling means, and every copy uses the same 18 numbers.
 
 ![A rolled RNN cell with a W_hh self-loop beside three unrolled copies; every copy uses the same W_xh (2 × 3), W_hh (2 × 2) and W_hy (2 × 2), with the hidden states from the worked example](img/rnn-basics-rnn-unrolled-shapes.svg)
 
