@@ -245,6 +245,21 @@
 	[tabindex='-1']:focus {
 		outline: none;
 	}
+	/* The page fades out behind the menu, so no line of text is cut by it. */
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 10;
+		height: 80px;
+		background: linear-gradient(var(--bg) 55%, transparent);
+		pointer-events: none;
+	}
+	@media print {
+		body::before {
+			display: none;
+		}
+	}
 	.skip-link:focus {
 		left: 0;
 	}

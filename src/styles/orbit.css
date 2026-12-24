@@ -657,7 +657,21 @@ textarea.fc-in {
 	color: var(--faint);
 }
 .fc-hint.wrong {
+	margin-top: var(--s2);
 	color: var(--text);
+}
+/* the ring of the site: here is where to look */
+.fc-hint.wrong::before {
+	content: '';
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	margin: 0 11px 1px 5px;
+	border-radius: 50%;
+	background: var(--text);
+	box-shadow:
+		0 0 0 4px #000,
+		0 0 0 5px var(--muted);
 }
 .fc-count {
 	position: absolute;
@@ -887,6 +901,22 @@ textarea.fc-in {
 }
 .about.narrow .ab-shape {
 	display: none;
+}
+@media (min-width: 640px) {
+	.about.narrow .ab-bio {
+		max-width: 560px;
+	}
+	/* what i build | mostly with */
+	.about.narrow .ab-left {
+		display: grid;
+		grid-template-columns: repeat(2, max-content);
+		grid-auto-flow: column;
+		grid-template-rows: repeat(3, auto);
+		column-gap: var(--s9);
+	}
+	.about.narrow .ab-build + .ab-k {
+		margin-top: 0;
+	}
 }
 
 /* ---- writing: the list beside the constellation ---- */
@@ -1449,7 +1479,7 @@ a.btn {
 	width: 100%;
 	height: auto;
 	box-sizing: border-box;
-	border: 1px solid var(--line-strong);
+	border: 1px solid rgba(20, 20, 20, 0.2); /* the picture is turned over twice, and its frame with it */
 	border-radius: var(--r-box);
 }
 .p-foot {

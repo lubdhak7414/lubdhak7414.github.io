@@ -28,7 +28,7 @@ facts:
 shot:
   src: './shot.webp'
   alt: 'Pacioli: the request in the chat on the left, and on the right the two ledger rows it proposes, waiting to be approved or rejected'
-lens: { x: 0.733, y: 0.49, width: 3.75 }
+lens: { x: 0.706, y: 0.475, width: 3.4 }
 glance:
   tag: 'bookkeeping you drive by chat'
   does: 'A double-entry bookkeeping engine you drive by chat.'
@@ -70,7 +70,7 @@ The most interesting part is semantic self-correction. The model's structured ou
 validated against a Pydantic schema, and when validation fails the exact validator error is fed
 back into the next prompt as explicit `SYSTEM FEEDBACK`:
 
-```text
+```text wrap
 [SYSTEM FEEDBACK - fix these validation errors and retry:]
 write_cell requires cell_ref and new_value
 Remember: debits must equal credits.

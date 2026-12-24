@@ -2167,7 +2167,7 @@ import { createIsland } from '../island.js'
 			name: 'payload',
 			y0: 3.0,
 			y1: 4.38,
-			cam: { fy: 3.6, yaw: 0.9, pitch: 0.55, roll: -0.3, zoom: 2.3 }
+			cam: { fy: 1.95, yaw: 0.75, pitch: 0.28, roll: -0.3, zoom: 1.12 } // all of it first, then closer
 		},
 		{
 			name: 'fuel',
@@ -2219,7 +2219,15 @@ import { createIsland } from '../island.js'
 		const TAU = Math.PI * 2
 		const yaw = c.yaw + TAU * Math.round((y - c.yaw) / TAU) // the same angle, reached the short way round
 		return Object.assign(
-			{ fx: 0, fy: c.fy, fz: c.fz || 0, yaw, pitch: c.pitch, roll: c.roll, zoom: c.zoom },
+			{
+				fx: 0,
+				fy: c.fy,
+				fz: c.fz || 0,
+				yaw,
+				pitch: c.pitch,
+				roll: c.roll,
+				zoom: c.zoom * (i === 0 && rkNarrow() ? 0.7 : 1)
+			},
 			anchorFor(false)
 		)
 	}
@@ -2963,6 +2971,7 @@ import { createIsland } from '../island.js'
 			['aria-invalid', 'aria-describedby'].forEach((k) => el.removeAttribute(k))
 		const hint = (txt, el) => {
 			fcStage.querySelectorAll('.fc-in').forEach(settle)
+			el.closest('.fc-field').appendChild(hintEl) // right under the line it is about
 			say(txt)
 			el.setAttribute('aria-invalid', 'true')
 			el.setAttribute('aria-describedby', 'fcHint')
@@ -2973,6 +2982,7 @@ import { createIsland } from '../island.js'
 				el.addEventListener('input', () => {
 					if (!el.hasAttribute('aria-invalid')) return
 					settle(el)
+					fcStage.appendChild(hintEl)
 					say(rest)
 				})
 			)
@@ -3404,7 +3414,7 @@ import { createIsland } from '../island.js'
 		a.addEventListener('mouseenter', () => focusPost(s))
 		a.addEventListener('focus', () => focusPost(s))
 	})
-	focusPost(far.stars[0], true)
+	focusPost(far.stars[DATA.lead], true)
 	// the stars can be pointed at too (the list holds the real links, so these stay out of the tab order)
 	const nearestStar = (e) => {
 		let b = null

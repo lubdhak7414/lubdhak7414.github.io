@@ -126,6 +126,9 @@ const subjects = ['web', 'Linux', 'university'].map((name) => ({
 	posts: posts.map((post, i) => ({ ...post, i })).filter((post) => post.subject === name)
 }))
 
+// the piece in focus until another is pointed at: the first of the index
+const lead = subjects[0].posts[0]
+
 // A year on GitHub as a field of stars: a column a week, a dot a day, larger on busier days.
 const activity = await githubActivity(github)
 const PITCH = 5.2
@@ -136,6 +139,7 @@ const data = JSON.stringify({
 	email,
 	projects,
 	posts,
+	lead: lead.i,
 	activity: { from: activity.from, counts: activity.counts }
 }).replace(/</g, '\\u003c')
 const names = {
@@ -277,10 +281,10 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 			</div>
 
 			<section class='writing' id='writing' aria-label='writing' inert>
-				<a class='w-now' id='wNow' data-unit data-fly href={posts[0].href}>
+				<a class='w-now' id='wNow' data-unit data-fly href={lead.href}>
 					<span class='w-in' id='wIn'>
-						<span class='w-title' id='wTitle' set:text={posts[0].title} />
-						<span class='w-line' id='wLine' set:text={posts[0].line} />
+						<span class='w-title' id='wTitle' set:text={lead.title} />
+						<span class='w-line' id='wLine' set:text={lead.line} />
 					</span>
 				</a>
 				<p class='w-more'>
