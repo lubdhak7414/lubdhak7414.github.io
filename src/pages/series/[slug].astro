@@ -61,7 +61,11 @@ const schema = [
 ]
 ---
 
-<ShellLayout meta={{ title: series.title, description: series.about }} place='writing'>
+<ShellLayout
+	meta={{ title: series.title, description: series.about }}
+	place='writing'
+	sky={`#writing/${series.slug}`}
+>
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 	</Fragment>

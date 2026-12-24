@@ -630,6 +630,9 @@ html.js .s-list {
 .fc-in:focus {
 	border-bottom-color: var(--text);
 }
+.fc-in[aria-invalid='true'] {
+	border-bottom-color: var(--text);
+}
 .fc-in::placeholder {
 	color: var(--faint);
 }
@@ -646,6 +649,9 @@ textarea.fc-in {
 	min-height: 18px;
 	font-size: var(--t-small);
 	color: var(--faint);
+}
+.fc-hint.wrong {
+	color: var(--text);
 }
 .fc-count {
 	position: absolute;
@@ -728,10 +734,6 @@ textarea.fc-in {
 .about.on {
 	opacity: 1;
 }
-.about.leaving .ri.go.out {
-	animation-duration: 680ms;
-	animation-timing-function: cubic-bezier(0.45, 0, 0.7, 0.4);
-}
 .ab-col {
 	position: absolute;
 	inset: 0;
@@ -758,7 +760,7 @@ textarea.fc-in {
 .ab-k {
 	font-size: var(--t-small);
 	font-weight: 500;
-	opacity: 0.62;
+	opacity: 0.635;
 	margin-bottom: var(--s2) !important;
 }
 .ab-build {
@@ -793,13 +795,13 @@ textarea.fc-in {
 }
 .ab-role {
 	font-size: var(--t-ui);
-	opacity: 0.62;
+	opacity: 0.635;
 	margin-bottom: var(--s4) !important;
 }
 .ab-bio {
 	font-size: var(--t-note);
 	line-height: var(--lh-text);
-	opacity: 0.85;
+	opacity: 0.863;
 	margin-bottom: var(--s3) !important;
 }
 .ab-bio + .ab-k {
@@ -809,6 +811,12 @@ textarea.fc-in {
 	font-size: var(--t-note);
 	line-height: var(--lh-text);
 	margin-bottom: var(--s5) !important;
+}
+/* all four on one line, whatever the curve takes from it, where the screen has the room */
+@media (min-width: 1100px) {
+	.about:not(.narrow) .ab-links {
+		margin-right: calc(-1 * var(--s8));
+	}
 }
 .ab-link {
 	display: inline-flex;
@@ -825,7 +833,7 @@ textarea.fc-in {
 	cursor: pointer;
 	transition: border-color 150ms ease;
 	text-decoration: none;
-	padding: 0 20px;
+	padding: 0 18px;
 	margin: 0 var(--s2) var(--s3) 0;
 	border: 1px solid rgba(20, 20, 20, 0.28);
 	border-radius: var(--r-pill);
@@ -943,7 +951,7 @@ textarea.fc-in {
 /* the rest is an index: subject on the left, titles on the right */
 .w-group {
 	display: grid;
-	grid-template-columns: 100px 1fr;
+	grid-template-columns: calc(var(--key) + var(--key-gap)) 1fr;
 	padding: var(--s3) 0;
 	border-top: 1px solid var(--line);
 }
@@ -1294,19 +1302,12 @@ a.btn {
 	margin-bottom: calc(clamp(6.5rem, 14vh, 9rem) - 64px);
 }
 .p-title {
-	margin: 0 0 var(--s4);
+	margin: 0 0 var(--s8);
 	font-size: var(--t-title);
 	font-weight: 300;
 	letter-spacing: var(--ls-title);
 	line-height: var(--lh-title);
 	color: var(--text);
-}
-.p-lede {
-	margin: 0 0 var(--s8);
-	max-width: var(--measure);
-	font-size: var(--t-read);
-	line-height: var(--lh-text);
-	color: var(--muted);
 }
 .sections {
 	list-style: none;

@@ -74,7 +74,7 @@ import { createIsland } from '../island.js'
 			line.textContent =
 				(counts[i] || 'no') +
 				(counts[i] === 1 ? ' contribution, ' : ' contributions, ') +
-				dayFmt.format(Date.parse(from) + i * 86400000).toLowerCase()
+				dayFmt.format(Date.parse(from) + i * 86400000)
 		})
 		svg.parentNode.addEventListener('pointerleave', () => {
 			at.style.opacity = 0
@@ -598,32 +598,48 @@ import { createIsland } from '../island.js'
 				: 'circle(' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
 		if (flip.v >= 1 !== whiteMode) setWhite(flip.v >= 1)
 	}
-	// ---- one address per place: /#writing, /#pacioli. Back and forward move the camera ----
+	// ---- one address per place: /#writing, /#pacioli, /#pacioli+more. Back and forward move the camera ----
 	let wanted = null
+	const addressOf = (h) => (h ? '#' + h : location.pathname + location.search)
 	function setHash(h) {
 		if (wanted !== null || location.hash.slice(1) === h) return
-		history.pushState(null, '', h ? '#' + h : location.pathname + location.search)
+		history.pushState(null, '', addressOf(h))
 	}
+	let more = false // on the project's page, one step past its close-up
 	const PLACES = { writing: 'writing', contact: 'work', about: 'about' }
 	const placeHash = () =>
-		focus ? focus.id : Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
+		focus
+			? focus.id + (more ? '+more' : '')
+			: Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
+	// the place the address asks for. /#writing/<post> is writing with that post's star lit;
+	// for an address that is no place, stay here. Either way the right address is put back.
+	function readHash() {
+		const asked = location.hash.slice(1),
+			[id, rest] = asked.toLowerCase().split(/[+/]/)
+		let h = asked ? placeHash() : ''
+		if (PROJECTS.some((p) => p.id === id)) h = id + (rest === 'more' ? '+more' : '')
+		else if (PLACES[id]) h = id
+		if (id === 'writing' && rest) {
+			const s = far.stars.find((q) => q.post && q.post.el.pathname.split('/')[2] === rest)
+			if (s) focusPost(s, true)
+		}
+		if (h !== asked) history.replaceState(null, '', addressOf(h))
+		return h
+	}
 	window.addEventListener('popstate', () => {
-		wanted = location.hash.slice(1)
+		wanted = readHash()
 	})
 	function routeTick() {
 		if (wanted === null || mode === 'intro' || navMoving()) return
-		const p = PROJECTS.find((q) => q.id === wanted)
-		if (wanted && !p && !PLACES[wanted]) {
-			// no such place: stay here, and put the right address back
-			history.replaceState(null, '', '#' + placeHash())
-			wanted = null
-			return
-		}
+		const [id, deeper] = wanted.split('+'),
+			p = PROJECTS.find((q) => q.id === id)
 		if (wanted === placeHash()) {
 			wanted = null
 			return
 		}
-		if (!p) go(PLACES[wanted] || 'projects')
+		if (p && p === focus && mode === 'page') closePage(false)
+		else if (p && p === focus && deeper) seeMore()
+		else if (!p) go(PLACES[wanted] || 'projects')
 		else if (mode === 'sky') openLens(p)
 		else cutTo('projects', p)
 	}
@@ -636,6 +652,8 @@ import { createIsland } from '../island.js'
 		veil.classList.add('on')
 		setTimeout(() => {
 			location.href = href
+			// the load was stopped: give the page back
+			setTimeout(() => veil.classList.remove('on'), 6000)
 		}, D(620))
 	}
 	document.addEventListener('click', (e) => {
@@ -933,6 +951,12 @@ import { createIsland } from '../island.js'
 		restart(all, ['out'])
 		return lines.length * OUT_GAP + 300
 	}
+	const glanceBlocks = () => [
+		[$('gName'), $('gLine')],
+		[...$('gList').children],
+		[$('gMeta')],
+		[$('seeMore'), $('closeLens')]
+	]
 	const glanceParts = () => [
 		$('gName'),
 		$('gLine'),
@@ -1057,9 +1081,8 @@ import { createIsland } from '../island.js'
 		setHover(p, false)
 		loadShot(p)
 		setHash(p.id)
-		nameEl.classList.add('dim')
+		dimHome()
 		corner(false)
-		sideEl.classList.add('dim')
 		island.setPlace(p.name)
 		pbtns.forEach((b) => b.classList.remove('on'))
 		// Anchor the camera on the star itself. Now zooming scales the sky around the star,
@@ -1072,7 +1095,7 @@ import { createIsland } from '../island.js'
 				writeGlance(p)
 				glanceEl.inert = false
 				glanceEl.classList.add('on')
-				riseIn(glanceParts(), 0)
+				riseBlocks(glanceBlocks(), 0)
 			},
 			D(CAMERA_MS * TEXT_AT)
 		)
@@ -1094,6 +1117,7 @@ import { createIsland } from '../island.js'
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
 		cam.set(anchoredHome(focus), CAMERA_MS, CAMERA_EASE)
 		lens.set(0, CAMERA_MS, CAMERA_EASE)
+		setTimeout(homeText, D(CAMERA_MS * 0.88))
 		island.setPlace('projects')
 		setTimeout(
 			() => {
@@ -1169,9 +1193,6 @@ import { createIsland } from '../island.js'
 			'<h1 class="p-title" id="pTitle">' +
 			esc(p.name) +
 			'</h1>' +
-			'<p class="p-lede">' +
-			esc(p.line) +
-			'</p>' +
 			'<ol class="sections"><li class="spine" aria-hidden="true"></li>' +
 			secs +
 			'</ol>' +
@@ -1220,6 +1241,8 @@ import { createIsland } from '../island.js'
 	})
 	function seeMore() {
 		if (mode !== 'lens') return
+		more = true
+		setHash(placeHash())
 		buildPage(focus)
 		// lay the page out invisibly, then find where each section's star will sit
 		pageEl.scrollTop = 0
@@ -1253,7 +1276,7 @@ import { createIsland } from '../island.js'
 			pageEl.classList.add('on', 'drawn')
 			// blocks: the header, then each section (number, heading, text, spectrum), then the footer
 			const q = (root, sel) => [...root.querySelectorAll(sel)]
-			const blocks = [q(pageEl, '.page-top .btn, .p-title, .p-lede')]
+			const blocks = [q(pageEl, '.page-top .btn, .p-title')]
 			q(pageEl, '.sec').forEach((sec) =>
 				blocks.push(q(sec, 'h2, p.body, .p-list li, .spectrum, .p-shot'))
 			)
@@ -1273,6 +1296,8 @@ import { createIsland } from '../island.js'
 	}
 	function closePage(toSky) {
 		if (mode !== 'page') return
+		more = false
+		if (!toSky) setHash(placeHash())
 		// measure from where the reader scrolled to, so the stars fly back from the right places
 		targets = Array.from(pageEl.querySelectorAll('.node')).map((n) => {
 			const r = n.getBoundingClientRect()
@@ -1280,6 +1305,10 @@ import { createIsland } from '../island.js'
 			return { x: r.left + r.width / 2, y: cy < -40 ? -60 : cy > H + 40 ? H + 60 : cy }
 		})
 		mode = 'merging'
+		if (toSky) {
+			setHash('')
+			island.setPlace('projects')
+		}
 		// Everything starts at once: the page fades and blurs away while the stars are already
 		// flying home. Each one that lands hits the star and pushes the telescope open a little more.
 		pageEl.classList.add('arriving')
@@ -1296,20 +1325,26 @@ import { createIsland } from '../island.js'
 				() => {
 					glanceEl.inert = false
 					glanceEl.classList.add('on')
-					riseIn(glanceParts(), 0)
+					riseBlocks(glanceBlocks(), 0)
 				},
 				D(settleAt + 120)
 			)
 		}
+		const mine = fx
+		if (toSky)
+			setTimeout(
+				() => {
+					mode = 'lens'
+					closeLens()
+				},
+				D(fx.c + Z0 * SIGMA)
+			)
 		setTimeout(
 			() => {
 				pageEl.classList.remove('arriving')
+				if (fx === mine) fx = null
+				if (toSky) return
 				mode = 'lens'
-				fx = null
-				if (toSky) {
-					closeLens()
-					return
-				}
 				$('seeMore').focus({ preventScroll: true })
 			},
 			D(end + 20)
@@ -1429,13 +1464,19 @@ import { createIsland } from '../island.js'
 			island.dismiss()
 			return
 		}
+		if (mode === 'move' || mode === 'cut' || mode === 'toLens' || mode === 'splitting')
+			escLater = true
+		else stepOut()
+	})
+	let escLater = false
+	function stepOut() {
 		if (mode === 'page') closePage(false)
 		else if (mode === 'lens') closeLens()
 		else if (mode === 'work' || mode === 'about' || mode === 'writing') {
 			byKey = true
 			go('projects')
 		}
-	})
+	}
 
 	// ======================= the menu, work and about =======================
 	const workEl = $('work'),
@@ -1493,7 +1534,10 @@ import { createIsland } from '../island.js'
 			if (mv) island.sepIntro()
 			else if (island.introWaiting) setTimeout(island.sepIntro, 1200)
 		}
-		if (!mv && queued !== null) {
+		if (!mv && escLater) {
+			escLater = false
+			stepOut()
+		} else if (!mv && queued !== null) {
 			const next = queued
 			queued = null
 			go(next)
@@ -1541,18 +1585,21 @@ import { createIsland } from '../island.js'
 	function homeAgain() {
 		mode = 'sky'
 		liveTick()
-		if (nameEl.classList.contains('dim')) {
-			nameEl.classList.remove('dim')
-			riseIn(nameParts(), 0)
-			showSide(120)
-		}
+		homeText()
 		pbtns.forEach((b) => b.classList.add('on'))
 		if (!replayBtn.classList.contains('on')) riseIn(cornerBtns, 0)
 		corner(true)
 		if (byKey) starBtn.focus({ preventScroll: true })
 		byKey = false
 	}
+	function homeText() {
+		if (!nameEl.classList.contains('dim')) return
+		nameEl.classList.remove('dim')
+		riseIn(nameParts(), 0)
+		showSide(120)
+	}
 	function dimHome() {
+		if (!nameEl.classList.contains('dim')) riseOut([...nameParts(), ...sideParts()])
 		nameEl.classList.add('dim')
 		sideEl.classList.add('dim')
 	}
@@ -1560,7 +1607,7 @@ import { createIsland } from '../island.js'
 	// ---- travelling. Every place is one move from every other, never by way of home: ----
 	// home, about and writing are the same star seen from different distances, so the camera flies straight from
 	// one to the other; the flight check lies beside them all, so the page slides straight between it and them.
-	// What the text of a place does when you leave: [ms until it is gone, ms until the move may start]
+	// Leaving, the text of a place sinks while the camera sets off. Each returns the ms until it is gone.
 	const hideText = {
 		projects(to) {
 			if (pbtns.includes(document.activeElement)) document.activeElement.blur()
@@ -1570,28 +1617,33 @@ import { createIsland } from '../island.js'
 			if (to !== 'work') dimHome() // it slides away with the sky otherwise
 			return 0
 		},
-		work: () => fcLeave() * 0.5,
+		work: () => fcLeave(),
 		about() {
 			aboutEl.inert = true
-			aboutEl.classList.add('leaving')
-			const out = riseOut([...aboutRight(), ...aboutLeft()]) + 380 // longer and softer (see .about.leaving)
-			setTimeout(() => aboutEl.classList.remove('on', 'leaving'), D(out))
-			return out * 0.55
+			const out = riseOut([...aboutRight(), ...aboutLeft()])
+			setTimeout(() => aboutEl.classList.remove('on'), D(out))
+			return out
 		},
 		writing() {
 			canvas.style.cursor = ''
 			wrEl.inert = true
 			const out = riseOut(wrParts())
 			setTimeout(() => wrEl.classList.remove('on'), D(out))
-			return out * 0.5
+			return out
 		}
 	}
 	const showText = {
+		projects: homeText,
 		about() {
 			aboutEl.inert = false
 			aboutEl.classList.add('on')
-			riseIn(aboutRight(), 0)
-			riseIn(aboutLeft(), 260)
+			const R = (q) => [...$('abRight').querySelectorAll(q)],
+				L = aboutLeft()
+			riseBlocks(
+				[R('.ab-avatar, .ab-name, .ab-role'), R('.ab-bio'), R('.ab-k, .ab-edu'), R('.ab-link')],
+				0
+			)
+			riseBlocks([L.slice(0, 3), L.slice(3)], BLOCK_GAP)
 			if (byStar) aboutEl.querySelector('.ab-link').focus({ preventScroll: true })
 			byStar = false
 		},
@@ -1618,43 +1670,48 @@ import { createIsland } from '../island.js'
 	}
 	function travel(to) {
 		const from = place,
-			lead = hideText[from](to),
 			sideways = from === 'work' || to === 'work',
 			ms = sideways ? WORK_MS : from === 'writing' || to === 'writing' ? FAR_MS : ABOUT_MS
+		hideText[from](to)
 		mode = 'move'
 		headFor(to)
 		farSide = from === 'about' || to === 'about'
 		if (farSide) layoutAbout()
-		setTimeout(() => {
-			if (to === 'work') {
-				pan.set(W, WORK_MS, WORK_EASE)
-				fcEnter()
-			} else if (from === 'work') {
-				// the sky is off screen: it is already the next place when it slides back in
-				if (to !== 'projects') dimHome()
-				setScene(to)
-				still(pan, W)
-				slideStage()
-				pan.set(0, WORK_MS, WORK_EASE)
-			} else {
-				direct = from !== 'projects' && to !== 'projects'
-				zoomTo(from, to, ms)
+		if (to === 'work') {
+			pan.set(W, WORK_MS, WORK_EASE)
+			fcEnter()
+		} else if (from === 'work') {
+			// the sky is off screen: it is already the next place when it slides back in
+			if (to !== 'projects') dimHome()
+			else {
+				homeText() // it slides in with the sky, already in place
+				;[nameEl, sideEl].forEach((el) =>
+					el.getAnimations({ subtree: true }).forEach((a) => a.finish())
+				)
 			}
-			if (showText[to]) setTimeout(showText[to], D(ms * (sideways ? 0.8 : 0.7)))
-			setTimeout(
-				() => {
-					mode = to
-					if (to === 'work') {
-						still(pan, W)
-						slideStage()
-						return
-					}
-					setScene(to)
-					if (to === 'projects') homeAgain()
-				},
-				D(ms + 30)
-			)
-		}, D(lead))
+			setScene(to)
+			still(pan, W)
+			slideStage()
+			pan.set(0, WORK_MS, WORK_EASE)
+		} else {
+			direct = from !== 'projects' && to !== 'projects'
+			zoomTo(from, to, ms)
+		}
+		if (showText[to])
+			setTimeout(showText[to], D(ms * (to === 'projects' ? 0.88 : sideways ? 0.8 : 0.7)))
+		setTimeout(
+			() => {
+				mode = to
+				if (to === 'work') {
+					still(pan, W)
+					slideStage()
+					return
+				}
+				setScene(to)
+				if (to === 'projects') homeAgain()
+			},
+			D(ms + 30)
+		)
 	}
 	function zoomTo(from, to, ms) {
 		if (from === 'about' || to === 'about') {
@@ -1677,10 +1734,12 @@ import { createIsland } from '../island.js'
 	const CUT_MS = 260
 	function cutTo(to, p) {
 		const old = focus
+		more = false
+		let gone = CUT_MS
 		if (mode === 'lens' || mode === 'page') {
-			if (mode === 'lens') riseOut(glanceParts())
+			if (mode === 'lens') gone = riseOut(glanceParts())
 			glanceEl.inert = true
-		} else hideText[place](to)
+		} else gone = hideText[place](to)
 		mode = 'cut'
 		focus = p || null
 		headFor(to)
@@ -1696,7 +1755,7 @@ import { createIsland } from '../island.js'
 				glanceEl.classList.remove('on', 'cut')
 				appear(to, p)
 			},
-			D(CUT_MS + 40)
+			D(Math.max(CUT_MS, gone) + 40)
 		)
 	}
 	function appear(to, p) {
@@ -1710,7 +1769,7 @@ import { createIsland } from '../island.js'
 			writeGlance(p)
 			glanceEl.inert = false
 			glanceEl.classList.add('on')
-			riseIn(glanceParts(), 0)
+			riseBlocks(glanceBlocks(), 0)
 		} else if (to === 'work') fcEnter()
 		else showText[to]()
 		setTimeout(() => {
@@ -2658,7 +2717,7 @@ import { createIsland } from '../island.js'
 				h +=
 					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" aria-label="tell me in a line" autocomplete="off" placeholder="i have an idea about…" value="' +
 					esc(a[1] || '') +
-					'"></div><button type="button" class="btn line" id="fcNext">next</button>'
+					'"></div><button type="button" class="btn line" id="fcNext">next</button><p class="fc-hint" id="fcHint"></p>'
 		} else if (i === 2) {
 			h +=
 				'<p class="fc-q">' +
@@ -2667,7 +2726,11 @@ import { createIsland } from '../island.js'
 				pills(['asap', 'this month', 'in a few months', 'no rush'], a[2])
 		} else if (i === 3) {
 			h +=
-				'<p class="fc-q">anything i should know?</p><div class="fc-field" data-unit><textarea class="fc-in" id="fcNote" rows="3" placeholder="your site, links, what you need…" aria-label="your note">' +
+				'<p class="fc-q">anything i should know?</p><div class="fc-field" data-unit><textarea class="fc-in" id="fcNote" rows="3" placeholder="' +
+				(a[0] === 'i wanna hire you'
+					? 'the team, the role, a link…'
+					: 'your site, links, what you need…') +
+				'" aria-label="your note">' +
 				esc(a[3] || '') +
 				'</textarea></div><button type="button" class="btn line" id="fcNext">' +
 				(a[3] ? 'next' : 'skip') +
@@ -2687,6 +2750,34 @@ import { createIsland } from '../island.js'
 		fcStage
 			.querySelectorAll('.fc-opt')
 			.forEach((b) => b.addEventListener('click', () => choose(i, b.dataset.v, b)))
+		// what is missing, said once under the button, until the field is touched again
+		const hintEl = $('fcHint'),
+			rest = hintEl ? hintEl.textContent : ''
+		const say = (txt) => {
+			if (hintEl.dataset.msg === txt) return
+			hintEl.dataset.msg = txt
+			hintEl.classList.toggle('wrong', txt !== rest)
+			hintEl.textContent = txt
+			delete hintEl.dataset.split
+			riseIn([hintEl], 0)
+		}
+		const settle = (el) =>
+			['aria-invalid', 'aria-describedby'].forEach((k) => el.removeAttribute(k))
+		const hint = (txt, el) => {
+			fcStage.querySelectorAll('.fc-in').forEach(settle)
+			say(txt)
+			el.setAttribute('aria-invalid', 'true')
+			el.setAttribute('aria-describedby', 'fcHint')
+			el.focus()
+		}
+		if (hintEl)
+			fcStage.querySelectorAll('.fc-in').forEach((el) =>
+				el.addEventListener('input', () => {
+					if (!el.hasAttribute('aria-invalid')) return
+					settle(el)
+					say(rest)
+				})
+			)
 		const next = $('fcNext')
 		if (next) {
 			const field = $('fcLine') || $('fcNote')
@@ -2696,9 +2787,7 @@ import { createIsland } from '../island.js'
 				})
 			const go = () => {
 				if (field.id === 'fcLine' && !field.value.trim()) {
-					field.placeholder = 'a few words are enough'
-					field.setAttribute('aria-invalid', 'true')
-					field.focus()
+					hint('a few words are enough.', field)
 					return
 				}
 				choose(i, field.value.trim() || (i === 3 ? '' : null), null)
@@ -2714,28 +2803,15 @@ import { createIsland } from '../island.js'
 			const tryLaunch = () => {
 				const n = $('fcName').value.trim(),
 					m = $('fcMail').value.trim()
-				const hint = (txt, el) => {
-					const h = $('fcHint')
-					if (h.dataset.msg !== txt) {
-						h.dataset.msg = txt
-						h.textContent = txt
-						delete h.dataset.split
-						riseIn([h], 0)
-					}
-					;[$('fcName'), $('fcMail')].forEach((f) => {
-						if (f === el) {
-							f.setAttribute('aria-invalid', 'true')
-							f.setAttribute('aria-describedby', 'fcHint')
-						} else ['aria-invalid', 'aria-describedby'].forEach((a) => f.removeAttribute(a))
-					})
-					el.focus()
-				}
 				if (!n) {
 					hint('every flight needs a pilot: your name?', $('fcName'))
 					return
 				}
 				if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) {
-					hint('the rocket needs a return address.', $('fcMail'))
+					hint(
+						m ? 'that email doesn’t look right. check it?' : 'the rocket needs a return address.',
+						$('fcMail')
+					)
 					return
 				}
 				fc.name = n
@@ -3080,7 +3156,7 @@ import { createIsland } from '../island.js'
 	// ---- writing: the camera pulls back until this whole system is one star, Sirius, in its constellation.
 	// The other stars of Canis Major, at their real places, are the posts (newest on the brightest).
 	const FAR_ZOOM = 0.03,
-		FAR_MS = 2200
+		FAR_MS = 2000
 	const farK = new Tween(0) // 0 = home, 1 = pulled back; same curve as the zoom
 	var far = {
 		deg: 1,
@@ -3237,6 +3313,7 @@ import { createIsland } from '../island.js'
 		ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
 		ctx.stroke()
 	}
+	let frozen = false // the sky stands still behind the flight check
 	function frame(now) {
 		navWatchMoves()
 		flipTick(now)
@@ -3244,10 +3321,16 @@ import { createIsland } from '../island.js'
 		routeTick()
 		liveTick()
 		titleTick()
-		// on the flight check the sky has slid fully away: freeze it (its last frame stays put) and draw only the rocket
+		// on the flight check the sky has slid fully away: freeze it (empty) and draw only the rocket
 		if (pan.v >= W - 0.5 && !pan.moving && (mode === 'work' || mode === 'launch')) {
 			if (launching && now - launching.t0 > 7000) finishLaunch()
 			if (mode === 'work' || mode === 'launch') {
+				if (!frozen) {
+					// wiped first: with reduced motion the last frame is still the place you left
+					ctx.fillStyle = '#000'
+					ctx.fillRect(0, 0, W, H)
+					frozen = true
+				}
 				if (canvas.style.filter) canvas.style.filter = canvas.style.transform = ''
 				if (stageEl.style.filter) stageEl.style.filter = ''
 				rkFrame(now)
@@ -3255,6 +3338,7 @@ import { createIsland } from '../island.js'
 				return
 			}
 		}
+		frozen = false
 		mx += (tx - mx) * 0.04
 		my += (ty - my) * 0.04
 		ctx.fillStyle = '#000'
@@ -3351,7 +3435,8 @@ import { createIsland } from '../island.js'
 				Math.max(LABEL_REST, p.hover) *
 				easeOutCubic(clamp((t - p.birth) / 700)) *
 				(1 - lens.v) *
-				near
+				near *
+				clamp((zoom - 0.8) / 0.2)
 			if (la > 0.02) holes.push({ x: lx - lw / 2 - 10, y: ly - 15, w: lw + 20, h: 22, own: p })
 			return { sp, label, lx, ly, la, ta: p.tag ? p.hover * la : 0 }
 		})
@@ -3382,7 +3467,7 @@ import { createIsland } from '../island.js'
 		if (lens.v > 0.001 && focus) {
 			const diag = Math.sqrt(W * W + H * H)
 			const isSettled =
-				mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
+				fx || mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
 			const holeR = Math.exp(lerp(Math.log(diag), Math.log(layout.R), lens.v))
 			rim = {
 				x: cam.sx.v * W,
@@ -3543,7 +3628,8 @@ import { createIsland } from '../island.js'
 			}
 			flash += impacts[i].strong * Math.exp(-age / 110)
 		}
-		const settled = mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
+		const settled =
+			fx || mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
 
 		// ===== the telescope =====
 		if (lens.v > 0.001 && focus) {
@@ -3718,10 +3804,13 @@ import { createIsland } from '../island.js'
 	}
 	linesOf([...nameParts(), ...sideParts()])
 	resize() // measured with the text in its final pieces
-	const deep = location.hash.slice(1),
+	const first = readHash(),
+		[deep, deeper] = first.split('+'),
 		deepProject = PROJECTS.find((p) => p.id === deep)
-	if (deepProject) arrive('projects', deepProject)
-	else if (PLACES[deep]) arrive(PLACES[deep])
+	if (deepProject) {
+		arrive('projects', deepProject)
+		if (deeper) wanted = first // on to its page as soon as the close-up is there
+	} else if (PLACES[deep]) arrive(PLACES[deep])
 	else if (seen || lit) {
 		quick = true
 		start()

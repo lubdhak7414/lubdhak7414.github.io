@@ -173,6 +173,8 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 	</head>
 	<body>
 		<!--email_off-->
+		{/* what turns the drawing to daylight; first, or an early paint shows it black */}
+		<div class='day' id='day' aria-hidden='true'></div>
 		<canvas id='sky' aria-hidden='true'></canvas>
 		<div class='hit' id='hit' aria-hidden='true'></div>
 		<button class='start' id='start' type='button'>expand the universe</button>
@@ -215,7 +217,9 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 					}<circle id='ghAt' r='4'></circle></svg
 				></a
 			>
-			<p class='gh-line' id='ghLine' data-unit>{contributions} contributions in the last year</p>
+			<p class='gh-line' id='ghLine' data-unit>
+				{contributions} GitHub contributions in the last year
+			</p>
 			<p class='s-links'>
 				<a
 					class='s-icon'
@@ -243,7 +247,7 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 		<Island place='projects' home />
 		{/* the menu names the place in the address from the first paint */}
 		<script is:inline define:vars={{ names }}>
-			const name = names[location.hash.slice(1)]
+			const name = names[location.hash.slice(1).toLowerCase().split(/[+/]/)[0]]
 			if (name) document.querySelector('.nav-word').textContent = name
 		</script>
 
@@ -334,7 +338,7 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 					</p>
 					<p class='ab-k'>education</p>
 					<p class='ab-edu'>BSc in Computer Science and Engineering, BRAC University</p>
-					<p>
+					<p class='ab-links'>
 						<a class='ab-link' data-unit data-fly href='/about/'>experience and skills</a>
 						<a class='ab-link' data-unit href={`mailto:${email}`}>email</a>
 						<a class='ab-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
@@ -361,15 +365,14 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 			<div class='page' id='page' role='region' aria-labelledby='pTitle'></div>
 
 			<div class='sent' id='sent' role='status'>
-				<p>your mail app should be open with the note ready to send.</p>
-				<p>if it is not: {email}</p>
+				<p>your email app should be open with the note ready to send.</p>
+				<p>if it isn’t, write to {email}</p>
 			</div>
 		</main>
 
 		<div class='corner'>
 			<button class='replay' id='replay' type='button'>replay</button>
 		</div>
-		<div class='day' id='day' aria-hidden='true'></div>
 		<div class='veil' id='veil' aria-hidden='true'></div>
 		<!--/email_off-->
 		<script type='application/json' id='orbit-data' set:html={data} is:inline />

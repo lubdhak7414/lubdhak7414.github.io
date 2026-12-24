@@ -90,6 +90,10 @@ function figure(img: string) {
 	const picture = phone
 		? `<picture><source media="(max-width: 639px)" srcset="${escape(phone.url)}"${phone.width ? ` width="${phone.width}" height="${phone.height}"` : ''}>${img}</picture>`
 		: img
+	return enlarge(src, picture)
+}
+// A drawing opens its full-size file.
+function enlarge(src: string, picture: string) {
 	return `<figure class="fig"><a class="fig-link" href="${src}" data-astro-reload data-astro-prefetch="false">${picture}</a><figcaption class="fig-hint" aria-hidden="true"><span class="fig-tap">tap to enlarge</span><span class="fig-click">click to enlarge</span></figcaption></figure>`
 }
 // Any other article: a body image "<name>.webp" with a "<name>-phone.webp" beside it (a drawing
@@ -121,9 +125,9 @@ const coverPhones = import.meta.glob<ImageMetadata>('/src/content/post/*/cover-p
 	eager: true
 })
 const coverPhone = coverPhones[`/src/content/post/${post.id}/cover-phone.webp`]
-// The drawings (an image with its .svg source beside it) print in ink, like the rest of the site;
-// photos, screenshots and the course figures, where colour carries meaning, keep theirs.
-const sources = Object.keys(import.meta.glob('/src/content/post/*/*.svg', { query: '?url' }))
+// A drawing (an image with its .svg source beside it) opens full size, like the course figures;
+// photos and screenshots stay plain pictures.
+const drawings = Object.keys(import.meta.glob('/src/content/post/*/*.svg', { query: '?url' }))
 	.filter((path) => path.startsWith(`/src/content/post/${post.id}/`))
 	.map((path) =>
 		path
@@ -131,16 +135,13 @@ const sources = Object.keys(import.meta.glob('/src/content/post/*/*.svg', { quer
 			.pop()!
 			.replace(/\.svg$/, '')
 	)
-const inked = (img: string) =>
-	sources.some((name) => img.includes(`/${name}.`)) ? img.replace('<img', '<img data-drawn') : img
-const body = (await Astro.slots.render('default')).replace(/<img\b[^>]*>/g, inked)
-const content = keepCode(
-	series
-		? body.replace(/<img\b[^>]*>/g, figure)
-		: phoneHere.length
-			? body.replace(/<img\b[^>]*>/g, phonePicture)
-			: body
-)
+function articlePicture(img: string) {
+	const src = /\ssrc="([^"]+)"/.exec(img)?.[1]
+	const picture = phonePicture(img)
+	return src && drawings.some((name) => src.includes(`/${name}.`)) ? enlarge(src, picture) : picture
+}
+const body = await Astro.slots.render('default')
+const content = keepCode(body.replace(/<img\b[^>]*>/g, series ? figure : articlePicture))
 
 const postUrl = new URL(`/blog/${post.id}/`, Astro.site).toString()
 const blogUrl = new URL('/blog/', Astro.site).toString()
@@ -189,6 +190,7 @@ const blogPostingSchema = {
 		title
 	}}
 	place='writing'
+	sky={`#writing/${series?.slug ?? post.id}`}
 >
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(blogPostingSchema)} is:inline />
@@ -225,7 +227,7 @@ const blogPostingSchema = {
 		<Gist takeaways={takeaways} />
 		{
 			coverImage && (
-				<div class='doc-cover doc-cover--drawn'>
+				<div class='doc-cover'>
 					<CoverFigure
 						src={coverImage.src}
 						alt={coverImage.alt}
@@ -281,7 +283,7 @@ const blogPostingSchema = {
 					meta={isoDate(next.data.publishDate)}
 					go='read the article'
 					image={next.data.coverImage}
-					drawn
+					wide
 					back={{ href: '/blog/', label: '← all writing' }}
 				/>
 			)
