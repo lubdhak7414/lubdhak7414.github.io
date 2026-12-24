@@ -84,8 +84,8 @@
 	html {
 		-webkit-text-size-adjust: 100%;
 		/* Room for the scrollbar on every page, so the centred frame doesn't shift sideways
-		   between short and long pages. */
-		scrollbar-gutter: stable;
+		   between short and long pages; on both sides, so it sits right under the menu. */
+		scrollbar-gutter: stable both-edges;
 		scroll-padding-top: 5.5rem;
 		scroll-padding-bottom: 1.5rem;
 	}
@@ -241,8 +241,8 @@
 		background: var(--text);
 		color: var(--bg);
 	}
-	/* Headings the router focuses after a page swap: no ring for a mouse click. */
-	[tabindex='-1']:focus:not(:focus-visible) {
+	/* Headings the router focuses after a page swap, for the keyboard to go on from: nothing to press, so no ring. */
+	[tabindex='-1']:focus {
 		outline: none;
 	}
 	.skip-link:focus {
@@ -1796,7 +1796,7 @@ html .expressive-code .copy :is(button, div) {
    router's own fades are off. The menu keeps its own motion. */
 .passage {
 	position: fixed;
-	left: 50vw;
+	left: 50%;
 	top: 42%;
 	z-index: 60;
 	width: 20px;

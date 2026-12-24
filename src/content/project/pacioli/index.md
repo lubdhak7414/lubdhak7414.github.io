@@ -27,8 +27,8 @@ facts:
     ]
 shot:
   src: './shot.webp'
-  alt: 'Pacioli in a browser: the chat on the left, the proposals and ledger tabs on the right'
-lens: { x: 0.29, y: 0.54, width: 3.5 }
+  alt: 'Pacioli: the request in the chat on the left, and on the right the two ledger rows it proposes, waiting to be approved or rejected'
+lens: { x: 0.733, y: 0.49, width: 3.75 }
 glance:
   tag: 'bookkeeping you drive by chat'
   does: 'A double-entry bookkeeping engine you drive by chat.'

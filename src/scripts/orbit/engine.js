@@ -47,7 +47,7 @@ import { createIsland } from '../island.js'
 	setInterval(tickClock, 10000)
 	const sideParts = () => [
 		sideEl.querySelector('.s-pick'),
-		sideEl.querySelector('.s-all a'),
+		...sideEl.querySelectorAll('.s-all a'),
 		sideEl.querySelector('.s-time'),
 		$('gh').parentNode,
 		$('ghLine'),
@@ -81,7 +81,7 @@ import { createIsland } from '../island.js'
 			line.textContent = total
 		})
 	}
-	const nameParts = () => [$('nm'), $('what')] // the name, then what he does one line later
+	const nameParts = () => [$('nm'), $('what'), $('does')] // the name, then the role and the work, a line later each
 	function showSide(delay) {
 		sideEl.classList.remove('dim')
 		sideEl.classList.add('on')
@@ -222,9 +222,10 @@ import { createIsland } from '../island.js'
 		if (a < 0.01 || len < 0.3) return
 		len = cap * (1 - Math.exp(-len / cap)) // huge star, short rays: the longest still leave the text alone
 		const gap = (Math.PI * 2 * (r0 + len * 0.3)) / RAYS
+		const air = 2 + 2.5 * clamp((r0 - 60) / 300) // the edge of a huge star is not hatched
 		ctx.lineWidth = 0.8
 		for (let step = RAYS / 16, first = true; step >= 1; step /= 2, first = false) {
-			const k = first ? 1 : clamp((gap * step - 2) / 1.4) // this half fades in once there is room for it
+			const k = first ? 1 : clamp((gap * step - air) / 1.4) // this half fades in once there is room for it
 			if (k <= 0) break
 			ctx.strokeStyle = 'rgba(255,255,255,' + (a * k).toFixed(3) + ')'
 			ctx.beginPath()
@@ -2061,36 +2062,72 @@ import { createIsland } from '../island.js'
 		(rkNarrow() ? Math.min(0.4 * rkH, 0.8 * rkW) : Math.min(0.68 * rkH, 0.42 * rkW)) / 4.9 // px per rocket unit
 	const easeInCubic = (t) => t * t * t
 
-	// ---- the model: a body of revolution (r, y, isEdge) + fins + porthole ----
-	const PROF = [
-		[0.34, -0.55, 1],
-		[0.315, -0.44],
-		[0.275, -0.32],
-		[0.23, -0.2],
-		[0.19, -0.1],
-		[0.16, -0.03, 1],
-		[0.2, 0],
-		[0.38, 0, 1],
-		[0.5, 0.28, 1]
+	// ---- the model: a body of revolution (its radius at each height) + fins + porthole ----
+	// the engine bell, then the skirt, the straight body and a tangent ogive nose
+	const BELL = [
+		[-0.55, 0.34],
+		[-0.44, 0.315],
+		[-0.32, 0.275],
+		[-0.2, 0.23],
+		[-0.1, 0.19],
+		[-0.03, 0.16]
 	]
-	for (let y = 0.5; y < 3.0; y += 0.25)
-		PROF.push([0.5, +y.toFixed(2), Math.abs(y - 1.5) < 0.01 ? 1 : 0])
-	PROF.push([0.5, 1.62, 1])
-	PROF.sort((a, b) => a[1] - b[1] || 0)
-	PROF.push([0.5, 3.0, 1])
-	;(function () {
-		// tangent ogive nose
-		const R = 0.5,
-			Lh = 1.45,
-			rho = (R * R + Lh * Lh) / (2 * R)
-		for (let i = 1; i <= 14; i++) {
-			const s = i / 14
-			PROF.push([Math.max(0, Math.sqrt(rho * rho - Lh * s * (Lh * s)) - (rho - R)), 3.0 + Lh * s])
-		}
-	})()
-	// keep the profile in order along its length (bell -> base -> body -> tip)
-	const PROF_BODY0 = PROF.findIndex((p) => p[1] === 0.28)
-	const THROAT = 5
+	const bellAt = (y) => {
+		// a smooth curve through those points
+		let i = 0
+		while (i < BELL.length - 2 && y > BELL[i + 1][0]) i++
+		const [y0, r0] = BELL[i],
+			[y1, r1] = BELL[i + 1],
+			t = clamp((y - y0) / (y1 - y0)),
+			slope = (k) => {
+				const a = BELL[Math.max(0, k - 1)],
+					b = BELL[Math.min(BELL.length - 1, k + 1)]
+				return ((b[1] - a[1]) / (b[0] - a[0])) * (y1 - y0)
+			}
+		return (
+			(2 * t ** 3 - 3 * t ** 2 + 1) * r0 +
+			(t ** 3 - 2 * t ** 2 + t) * slope(i) +
+			(3 * t ** 2 - 2 * t ** 3) * r1 +
+			(t ** 3 - t ** 2) * slope(i + 1)
+		)
+	}
+	const NOSE = 1.45,
+		OGIVE = (0.25 + NOSE * NOSE) / 1
+	const rAt = (y) =>
+		// the outer skin, without the bell
+		y < 0.28
+			? 0.38 + (0.12 * Math.max(0, y)) / 0.28
+			: y <= 3
+				? 0.5
+				: Math.max(0, Math.sqrt(Math.max(0, OGIVE * OGIVE - (y - 3) ** 2)) - (OGIVE - 0.5))
+	// each smooth stretch of it as [height, radius, and which way its surface faces: out, up]
+	const stretch = (at, y0, y1, n) =>
+		Array.from({ length: n + 1 }, (_, i) => {
+			const y = lerp(y0, y1, i / n),
+				e = 0.002,
+				a = Math.max(y0, y - e),
+				b = Math.min(y1, y + e),
+				k = (at(b) - at(a)) / (b - a),
+				l = Math.hypot(1, k)
+			return [y, at(y), 1 / l, -k / l]
+		})
+	const SKIN = [
+		stretch(bellAt, -0.55, -0.03, 16),
+		stretch(rAt, 0, 0.28, 8),
+		stretch(rAt, 0.28, 3, 90),
+		stretch(rAt, 3, 4.449, 48)
+	]
+	// the rings where two stretches meet, and two more round the body: height, radius, the surfaces
+	// below and above, and the stretches below and above
+	const EDGES = [
+		[-0.55, 0.34, null, SKIN[0][0], 0, 0],
+		[-0.03, 0.16, SKIN[0][16], null, 0, 0],
+		[0, 0.38, null, SKIN[1][0], 1, 1],
+		[0.28, 0.5, SKIN[1][8], SKIN[2][0], 1, 2],
+		[1.5, 0.5, SKIN[2][1], SKIN[2][1], 2, 2],
+		[1.62, 0.5, SKIN[2][1], SKIN[2][1], 2, 2],
+		[3, 0.5, SKIN[2][1], SKIN[2][1], 2, 3]
+	]
 	const FIN = [
 		[0.5, 1.15],
 		[1.12, 0.12],
@@ -2101,29 +2138,18 @@ import { createIsland } from '../island.js'
 	const FIN_ANG = [Math.PI / 6, (Math.PI * 5) / 6, (Math.PI * 3) / 2]
 	const SEAMS = [Math.PI / 4, (Math.PI * 3) / 4, (Math.PI * 5) / 4, (Math.PI * 7) / 4]
 	const PORT = { ang: 0, y: 3.28 }
-	const RN = 64,
+	const RN = 128,
 		SINS = [],
 		COSS = []
 	for (let k = 0; k < RN; k++) {
 		SINS.push(Math.sin((k / RN) * Math.PI * 2))
 		COSS.push(Math.cos((k / RN) * Math.PI * 2))
 	}
-	const RLUT = (() => {
-		// outer radius of the whole body (bell included) every 0.01 in y
-		const t = []
-		for (let i = 0; i <= 500; i++) {
-			const y = -0.55 + i * 0.01
-			let r = 0
-			for (let j = 0; j < PROF.length - 1; j++) {
-				const [r0, y0] = PROF[j],
-					[r1, y1] = PROF[j + 1]
-				if (y1 !== y0 && y >= Math.min(y0, y1) && y <= Math.max(y0, y1))
-					r = Math.max(r, lerp(r0, r1, (y - y0) / (y1 - y0)))
-			}
-			t.push(r)
-		}
-		return t
-	})()
+	// the outer radius of the whole body (bell included) every 0.01 in height
+	const RLUT = Array.from({ length: 501 }, (_, i) => {
+		const y = -0.55 + i * 0.01
+		return Math.max(y <= -0.03 ? bellAt(y) : 0, y >= 0 ? rAt(y) : 0)
+	})
 	const radAt = (y) => (y < -0.55 || y > 4.45 ? 0 : RLUT[Math.round((y + 0.55) * 100)])
 	function inFin(q, y) {
 		// point (radial q, height y) inside the fin outline?
@@ -2135,18 +2161,6 @@ import { createIsland } from '../island.js'
 		}
 		return inside
 	}
-	function rAt(y) {
-		// body radius at height y (outer skin, ignoring the bell)
-		let r = 0
-		for (let i = PROF_BODY0 - 2; i < PROF.length - 1; i++) {
-			const [r0, y0] = PROF[i],
-				[r1, y1] = PROF[i + 1]
-			if (y >= Math.min(y0, y1) && y <= Math.max(y0, y1) && y1 !== y0)
-				r = Math.max(r, lerp(r0, r1, (y - y0) / (y1 - y0)))
-		}
-		return r || 0.5
-	}
-
 	// ---- the parts the checks visit ----
 	const PARTS = [
 		{
@@ -2364,7 +2378,7 @@ import { createIsland } from '../island.js'
 					hz = camM[2] + t * dz,
 					q = hx * Math.sin(a) + hz * Math.cos(a),
 					hy = camM[1] + t * dy - lift
-				if (q > radAt(hy) + 0.012 && inFin(q, hy)) return true // only the part of the fin outside the body can hide anything
+				if (q > radAt(hy) + 0.003 && inFin(q, hy)) return true // only the part of the fin outside the body can hide anything
 			}
 			return false
 		}
@@ -2432,7 +2446,8 @@ import { createIsland } from '../island.js'
 			for (let k = 0; k < 12; k++) {
 				const s = Math.sin((k / 12) * Math.PI * 2),
 					co = Math.cos((k / 12) * Math.PI * 2)
-				path([V.p(V.v(1.45 * s, gy, 1.45 * co)), V.p(V.v(1.62 * s, gy, 1.62 * co))])
+				const at = [1.45, 1.507, 1.563, 1.62].map((R) => [R * s, gy, R * co])
+				path(at.map((P) => (finHit(P, -1) ? null : V.p(V.v(P[0], P[1], P[2])))))
 				rk.stroke()
 			}
 		}
@@ -2513,71 +2528,33 @@ import { createIsland } from '../island.js'
 			}
 		}
 
-		// rings of the body, in view space and on screen
-		const NR = PROF.length,
-			RV = [],
-			RS = []
-		for (let j = 0; j < NR; j++) {
-			const [r, y] = PROF[j],
-				vs = [],
-				ss = []
-			for (let k = 0; k < RN; k++) {
-				const v = V.v(r * SINS[k], y + lift, r * COSS[k])
-				vs.push(v)
-				ss.push(V.p(v))
-			}
-			RV.push(vs)
-			RS.push(ss)
+		// The outline and the rings, worked out exactly: seen from the camera (at height cy, distance cr from the
+		// axis, in direction ca), the part of a ring that faces it is an arc round ca, `turn` wide on each side.
+		const cr = Math.hypot(camM[0], camM[2]) || 1e-6,
+			ca = Math.atan2(camM[0], camM[2]),
+			cy = camM[1] - lift
+		const turn = ([y, r, out, up]) => {
+			const c = (out * r - up * (cy - y)) / (out * cr)
+			return c >= 1 ? 0 : c <= -1 ? Math.PI : Math.acos(c)
 		}
-		// which way each band faces, per angle
-		const BF = []
-		for (let b = 0; b < NR - 1; b++) {
-			const [r0, y0] = PROF[b],
-				[r1, y1] = PROF[b + 1]
-			const tr = r1 - r0,
-				ty = y1 - y0,
-				tl = Math.hypot(tr, ty) || 1,
-				nr = ty / tl,
-				na = -tr / tl
-			const fs = []
-			for (let k = 0; k < RN; k++) {
-				const n = V.n(nr * SINS[k], na, nr * COSS[k]),
-					p0 = RV[b][k],
-					p1 = RV[b + 1][k]
-				fs.push(V.face(n, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2]))
+		const onSkin = (y, r, a) => [r * Math.sin(a), y + lift, r * Math.cos(a)]
+		const seen = (P) => (finHit(P, -1) ? null : V.p(V.v(P[0], P[1], P[2])))
+		const arc = (y, r, a, b, see) => {
+			const n = Math.max(2, Math.ceil(((b - a) / (Math.PI * 2)) * RN)),
+				pts = []
+			for (let k = 0; k <= n; k++) {
+				const P = onSkin(y, r, a + ((b - a) * k) / n)
+				pts.push(see ? seen(P) : V.p(V.v(P[0], P[1], P[2])))
 			}
-			BF.push(fs)
+			return pts
 		}
-		// silhouette: where a band turns from facing us to facing away
-		const sil = []
-		for (let b = 0; b < NR - 1; b++) {
-			const fs = BF[b],
-				cross = [],
-				r0 = PROF[b][0],
-				r1 = PROF[b + 1][0],
-				y0 = PROF[b][1],
-				y1 = PROF[b + 1][1]
-			for (let k = 0; k < RN; k++) {
-				const f0 = fs[k],
-					f1 = fs[(k + 1) % RN]
-				if (f0 > 0 !== f1 > 0) {
-					const t = f0 / (f0 - f1),
-						a0 = RS[b][k],
-						a1 = RS[b][(k + 1) % RN],
-						b0 = RS[b + 1][k],
-						b1 = RS[b + 1][(k + 1) % RN]
-					const th = ((k + t) / RN) * Math.PI * 2,
-						rm = (r0 + r1) / 2
-					if (a0 && a1 && b0 && b1)
-						cross.push([
-							[lerp(a0[0], a1[0], t), lerp(a0[1], a1[1], t)],
-							[lerp(b0[0], b1[0], t), lerp(b0[1], b1[1], t)],
-							[rm * Math.sin(th), (y0 + y1) / 2 + lift, rm * Math.cos(th)]
-						])
-				}
-			}
-			sil.push(cross)
-		}
+		// left and right edge of each stretch; nothing where all of it faces us, or none
+		const outline = SKIN.map((st) => {
+			const at = st.map((q) => [q, turn(q)])
+			return [-1, 1].map((side) =>
+				at.map(([q, t]) => (t > 0 && t < Math.PI ? onSkin(q[0], q[1], ca + side * t) : null))
+			)
+		})
 		const axisV = (y) => V.v(0, y + lift, 0)
 		const up = V.n(0, 1, 0),
 			exitC = V.v(0, -0.55 + lift, 0)
@@ -2591,7 +2568,7 @@ import { createIsland } from '../island.js'
 			for (let e = 0; e < FIN.length; e++) {
 				const [q0, y0] = FIN[e],
 					[q1, y1] = FIN[(e + 1) % FIN.length]
-				const n = Math.max(4, Math.ceil(Math.hypot(q1 - q0, y1 - y0) * 36))
+				const n = Math.max(4, Math.ceil(Math.hypot(q1 - q0, y1 - y0) * 72))
 				for (let i = 0; i <= n; i++) {
 					if (i === n && e < FIN.length - 1) continue
 					const q = lerp(q0, q1, i / n),
@@ -2606,86 +2583,70 @@ import { createIsland } from '../island.js'
 			rk.stroke()
 		}
 
-		// fill the body so what is behind it stays hidden: every ring's disc + every band between silhouettes
-		rk.fillStyle = '#000'
-		rk.beginPath()
-		RS.forEach((ss) => {
-			if (ss.some((p) => !p)) return
-			rk.moveTo(ss[0][0], ss[0][1])
-			for (let k = 1; k < RN; k++) rk.lineTo(ss[k][0], ss[k][1])
-			rk.closePath()
-		})
-		rk.fill()
-		sil.forEach((cross) => {
-			if (cross.length !== 2) return
-			rk.beginPath()
-			rk.moveTo(cross[0][0][0], cross[0][0][1])
-			rk.lineTo(cross[0][1][0], cross[0][1][1])
-			rk.lineTo(cross[1][1][0], cross[1][1][1])
-			rk.lineTo(cross[1][0][0], cross[1][0][1])
-			rk.closePath()
-			rk.fill()
-		})
-
-		// outline
-		rk.strokeStyle = LN(0.95 * fade)
-		rk.lineWidth = 1.1
-		rk.beginPath()
-		sil.forEach((cross) =>
-			cross.forEach(([a, b, m]) => {
-				if (finHit(m, -1)) return
-				rk.moveTo(a[0], a[1])
-				rk.lineTo(b[0], b[1])
-			})
-		)
-		for (let i = 0; i < sil.length - 1; i++)
-			if (sil[i].length === 2 && sil[i + 1].length === 2 && PROF[i + 1][1] >= 0.28)
-				sil[i].forEach(([, b, m]) => {
-					const n = sil[i + 1]
-						.map(([a]) => a)
-						.reduce((p, q) =>
-							Math.hypot(q[0] - b[0], q[1] - b[1]) < Math.hypot(p[0] - b[0], p[1] - b[1]) ? q : p
-						)
-					if (Math.hypot(n[0] - b[0], n[1] - b[1]) < 0.12 * base * c.zoom && !finHit(m, -1)) {
-						rk.moveTo(b[0], b[1])
-						rk.lineTo(n[0], n[1])
-					}
-				})
-		rk.stroke()
-		// edge rings: the visible part only
-		rk.lineWidth = 0.9
-		rk.strokeStyle = LN(0.85 * fade)
-		PROF.forEach((pr, j) => {
-			if (!pr[2]) return
-			const pts = [],
-				hid = []
-			for (let k = 0; k <= RN; k++) {
-				const kk = k % RN
-				const vis = (j > 0 && BF[j - 1][kk] > 0) || (j < NR - 1 && BF[j][kk] > 0)
-				const behindFin = finHit([pr[0] * SINS[kk], pr[1] + lift, pr[0] * COSS[kk]], -1)
-				pts.push(vis && !behindFin ? RS[j][kk] : null)
-				hid.push(vis || behindFin ? null : RS[j][kk])
-			}
-			path(pts)
-			rk.stroke()
-			if (j === 0 && belowK > 0) {
-				rk.strokeStyle = LN(0.85 * belowK * fade)
-				path(hid)
+		// The body, one stretch after the other, the farthest first: each hides what is behind it.
+		// Seen from below its base the bell is the nearest, otherwise the farthest.
+		const under = cy < 0
+		const ring = ([y, r, below, above]) => {
+			const t = Math.max(...[below, above].map((q) => (q ? turn([y, r, q[2], q[3]]) : 0))),
+				open = !below ? clamp((y - cy) / (0.12 * V.dist)) : 0 // 1 well below an open end: all of its rim shows
+			rk.lineWidth = 0.9
+			rk.strokeStyle = LN(0.85 * fade)
+			if (t > 0) {
+				path(arc(y, r, ca - t, ca + t, true))
 				rk.stroke()
-				rk.strokeStyle = LN(0.85 * fade)
 			}
-		})
-		// looking into the engine bell: the throat and a few lines down its inside, fading in
-		if (belowK > 0) {
-			rk.strokeStyle = LN(0.6 * belowK * fade)
-			path(RS[THROAT].concat([RS[THROAT][0]]))
-			rk.stroke()
-			rk.strokeStyle = LN(0.3 * belowK * fade)
-			for (let k = 0; k < RN; k += 8) {
-				path([RS[0][k], RS[THROAT][k]])
+			if (open > 0 && t < Math.PI) {
+				rk.strokeStyle = LN(0.85 * open * fade)
+				path(arc(y, r, ca + t, ca + Math.PI * 2 - t, true))
 				rk.stroke()
 			}
 		}
+		const order = [0, 1, 2, 3]
+		if (under) order.reverse()
+		order.forEach((i) => {
+			const st = SKIN[i],
+				step = [4, 8, 45, 8][i]
+			rk.fillStyle = '#000'
+			// discs along it, and the outline between them
+			rk.beginPath()
+			for (let j = 0; j < st.length; j += step) {
+				const pts = arc(st[j][0], st[j][1], 0, Math.PI * 2)
+				if (pts.some((p) => !p)) continue
+				rk.moveTo(pts[0][0], pts[0][1])
+				for (const p of pts) rk.lineTo(p[0], p[1])
+				rk.closePath()
+			}
+			rk.fill()
+			const [l, m] = outline[i]
+			path(
+				[...l, ...m.slice().reverse()].filter(Boolean).map((P) => V.p(V.v(P[0], P[1], P[2]))),
+				true
+			)
+			rk.fill()
+			// looking into the engine bell: the throat and a few lines down its inside, fading in
+			if (i === 0 && belowK > 0) {
+				rk.lineWidth = 0.9
+				rk.strokeStyle = LN(0.6 * belowK * fade)
+				path(arc(-0.03, 0.16, 0, Math.PI * 2))
+				rk.stroke()
+				rk.strokeStyle = LN(0.3 * belowK * fade)
+				for (let k = 0; k < 8; k++) {
+					const a = (k / 8) * Math.PI * 2
+					path(SKIN[0].map(([y, r]) => V.p(V.v(...onSkin(y, r, a)))))
+					rk.stroke()
+				}
+			}
+			rk.strokeStyle = LN(0.95 * fade)
+			rk.lineWidth = 1.1
+			;[l, m].forEach((side) => {
+				path(side.map((P) => P && seen(P)))
+				rk.stroke()
+			})
+			// its rings; one shared by two stretches comes with the nearer
+			EDGES.forEach((e) => {
+				if ((under ? e[4] : e[5]) === i) ring(e)
+			})
+		})
 		// four faint seams down the body: they show the spin
 		rk.lineWidth = 0.8
 		rk.strokeStyle = LN(0.38 * fade)
@@ -2709,17 +2670,17 @@ import { createIsland } from '../island.js'
 				r = rAt(PORT.y) + 0.004
 			const cv = V.v(r * s, PORT.y + lift, r * co),
 				n = V.n(s, 0, co)
+			// its two rings lie on the skin and bend with it
 			;[0.15, 0.105].forEach((rr, j) => {
 				const pts = []
-				for (let k = 0; k <= 40; k++) {
-					const a = (k / 40) * Math.PI * 2,
-						ex = Math.cos(a) * rr,
-						ey = Math.sin(a) * rr
-					const px = r * s + ex * co,
-						pz = r * co - ex * s,
-						pl = Math.hypot(px, pz) || 1
-					const v = V.v(px, PORT.y + ey + lift, pz)
-					pts.push(V.face(V.n(px / pl, 0, pz / pl), v) > 0 ? V.p(v) : null)
+				for (let k = 0; k <= 72; k++) {
+					const a = (k / 72) * Math.PI * 2,
+						y = PORT.y + Math.sin(a) * rr,
+						rad = rAt(y),
+						th = PORT.ang + Math.asin(clamp1((Math.cos(a) * rr) / rad)),
+						slope = (rAt(y + 0.002) - rAt(y - 0.002)) / 0.004,
+						v = V.v(rad * Math.sin(th), y + lift, rad * Math.cos(th))
+					pts.push(V.face(V.n(Math.sin(th), -slope, Math.cos(th)), v) > 0 ? V.p(v) : null)
 				}
 				rk.strokeStyle = LN((j ? 0.7 : 0.95) * fade)
 				rk.lineWidth = j ? 0.8 : 1
@@ -3273,11 +3234,14 @@ import { createIsland } from '../island.js'
 		aboutEl.classList.toggle('narrow', narrow)
 		let a, b, R
 		if (narrow) {
-			R = 2.4 * Math.max(W, H)
-			a = R - 140
-			b = H / 2
-		} // the star simply fills the screen
-		else {
+			// its edge crosses the top, under the menu, highest right of the middle; the star fills the rest
+			const top = 94,
+				drop = Math.min(0.15 * W, 0.16 * H), // how much lower the edge is at the left
+				dx = 0.75 * W
+			R = (dx * dx + drop * drop) / (2 * drop)
+			a = dx
+			b = top + R
+		} else {
 			// a big circle whose edge runs from (37% of the width, top) to (55%, bottom): a curved diagonal
 			R = 1.6 * Math.max(W, H)
 			const x1 = 0.37 * W,
@@ -3300,10 +3264,15 @@ import { createIsland } from '../island.js'
 			;[shR, shL].forEach((el) => {
 				el.style.cssText = ''
 			})
-			$('abRight').style.cssText = ''
+			// the text starts below the edge, and what scrolls up ends at it
+			const pad = parseFloat(getComputedStyle($('abLeft')).paddingLeft) || 20,
+				edge = b - Math.sqrt(R * R - (a - pad) * (a - pad))
+			$('abRight').style.cssText = 'padding-top:' + Math.round(edge + 36) + 'px'
 			$('abLeft').style.cssText = ''
+			aboutEl.style.clipPath = `circle(${(R - 2).toFixed(1)}px at ${a.toFixed(1)}px ${b.toFixed(1)}px)`
 			return
 		}
+		aboutEl.style.clipPath = ''
 		const curveX = (y) => a - Math.sqrt(Math.max(0, R * R - (y - b) * (y - b)))
 		const PAD = 64,
 			ptR = 0.22 * H,
@@ -3506,7 +3475,8 @@ import { createIsland } from '../island.js'
 				tw = RM || whiteMode ? 1 : 0.88 + 0.12 * Math.sin(now / 700 + i * 2.1)
 			glow(s.at.x, s.at.y, r, 0.7 * a * tw, 5)
 			dot(s.at.x, s.at.y, r, (s.post ? 1 : 0.4) * a * tw)
-			if (s.hover > 0.01) ring(s.at.x, s.at.y, r + 6 + 3 * s.hover, 0.7 * s.hover * a, 0.8)
+			if (s.hover > 0.01)
+				ring(s.at.x, s.at.y, r + (W < 700 ? 3 : 6) + 3 * s.hover, 0.7 * s.hover * a, 0.8)
 		})
 	}
 
@@ -3788,7 +3758,7 @@ import { createIsland } from '../island.js'
 			ce.y,
 			lerp(starR + Math.min(2.6 * k, 8), big * 0.26, burst),
 			lerp(26 * k * (1 + 0.45 * starHover.v) + 16 * farK.v, big, burst) * shoot,
-			62 + 6000 * burst,
+			(W < 900 ? 30 : 62) + 6000 * burst,
 			0.85 * dim * lerp(1, 0.12, lens.v) * (1 - g),
 			now
 		)

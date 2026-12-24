@@ -7,7 +7,7 @@
 	--nav-spring-gain: 2.5;
 	position: fixed;
 	top: 16px;
-	left: 50vw; /* of the window, scroll bar included: the same spot on pages with one and without */
+	left: 50%; /* pages keep the same room on both sides (scrollbar-gutter), so this is the middle of the window */
 	z-index: 20;
 	max-width: calc(100vw - 12px);
 	box-sizing: border-box;
