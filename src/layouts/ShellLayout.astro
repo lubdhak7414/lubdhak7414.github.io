@@ -4,6 +4,7 @@ import type { SiteMeta } from '@/types'
 import Footer from '@/components/layout/Footer.astro'
 import Island from '@/components/layout/Island.astro'
 import type { Place } from '@/components/layout/Island.astro'
+import SkyWay from '@/components/layout/SkyWay.astro'
 
 import PageLayout from './BaseLayout.astro'
 
@@ -15,15 +16,18 @@ interface Props {
 	word?: string | undefined
 	/** The same thing on the home page, as its hash ("#writing"). */
 	sky?: string | undefined
+	/** Off where the page itself has a button home. */
+	way?: boolean
 }
 
-const { meta, place, word, sky } = Astro.props
+const { meta, place, word, sky, way = true } = Astro.props
 const inSky: Record<Place, string> = {
 	projects: '',
 	writing: '#writing',
 	work: '#contact',
 	about: '#about'
 }
+const back = `/${sky ?? (place ? inSky[place] : '')}`
 ---
 
 {
@@ -42,9 +46,10 @@ long page (beside the column where there is room); `head` takes JSON-LD. */
 			)
 		}
 		<div class='main'>
+			{way && <SkyWay sky={back} />}
 			<slot />
 		</div>
-		<Footer sky={`/${sky ?? (place ? inSky[place] : '')}`} />
+		<Footer sky={back} />
 	</div>
 	<slot name='after' />
 </PageLayout>

@@ -47,7 +47,7 @@ import { createIsland } from '../island.js'
 	setInterval(tickClock, 10000)
 	const sideParts = () => [
 		sideEl.querySelector('.s-pick'),
-		...sideEl.querySelectorAll('.s-all a'),
+		sideEl.querySelector('.s-all a'),
 		sideEl.querySelector('.s-time'),
 		$('gh').parentNode,
 		$('ghLine'),

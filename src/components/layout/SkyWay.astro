@@ -1,0 +1,25 @@
+---
+import { skyLabel } from '@/utils/skyLabel'
+
+interface Props {
+	/** This page's counterpart on the home page. */
+	sky: string
+}
+
+const { sky } = Astro.props
+---
+
+{
+	/* The way back to the main site, on every page: level with the menu and always there on a wide screen, above
+the title on a phone. */
+}
+<p class='skyway' data-nosnippet>
+	<a class='skyway-a' href={sky}
+		><svg class='mark' viewBox='-6 -6 12 12' aria-hidden='true'
+			><circle r='1.7' fill='currentColor'></circle><path
+				d='M0-3.2V-6M0 3.2V6M-3.2 0H-6M3.2 0H6M2.3-2.3l1.1-1.1M2.3 2.3l1.1 1.1M-2.3 2.3l-1.1 1.1M-2.3-2.3l-1.1-1.1'
+				stroke='currentColor'
+				stroke-width='.9'></path></svg
+		>{skyLabel(sky)}</a
+	>
+</p>

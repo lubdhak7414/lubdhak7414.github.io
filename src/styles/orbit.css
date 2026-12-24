@@ -338,10 +338,6 @@ button {
 .s-all {
 	margin: 2px 0 18px;
 }
-.s-all a + a,
-.s-all .rw + .rw {
-	margin-left: var(--s4);
-}
 /* the text links of every place here: the underline of every other page */
 :is(.s-all, .fc-more) a {
 	display: inline-block;

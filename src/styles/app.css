@@ -180,6 +180,49 @@
 			display: none !important;
 		}
 	}
+	/* The way back to the main site: a pill with the star, above the title. On a wide screen it stays level with
+	   the menu, so the way out is there however far down the page is. */
+	.skyway {
+		margin: -24px 0 var(--s5); /* close under the menu */
+	}
+	.skyway-a {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		min-height: 44px;
+		padding: 0 18px 0 15px;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-pill);
+		background: var(--bg);
+		font-size: var(--t-ui);
+		font-weight: 500;
+		color: var(--text);
+		transition: border-color 0.15s ease;
+	}
+	.skyway-a:hover,
+	.skyway-a:active {
+		border-color: var(--text);
+	}
+	.skyway .mark {
+		width: 12px;
+		height: 12px;
+		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+	.skyway-a:hover .mark {
+		transform: rotate(45deg);
+	}
+	@media (min-width: 720px) {
+		.skyway {
+			position: sticky;
+			top: 20px;
+			z-index: 11; /* over the fade behind the menu */
+			width: max-content;
+			margin: calc(20px - clamp(6.5rem, 14vh, 9rem)) 0 calc(clamp(6.5rem, 14vh, 9rem) - 64px);
+		}
+		.foot-sky {
+			display: none; /* the pill is still in sight there */
+		}
+	}
 	/* The end of every page. */
 	.foot {
 		display: grid;
