@@ -1,4 +1,4 @@
-<svg role="img" aria-label="Plain autoencoder versus VAE latent space" xmlns:xlink="http://www.w3.org/1999/xlink" width="792" height="400" viewBox="0 0 792 400" xmlns="http://www.w3.org/2000/svg" version="1.1"><style id="fig-fonts">@font-face{font-family:'IBM Plex Sans';font-weight:400;unicode-range:U+20,U+28,U+29,U+2C,U+2D,U+30,U+31,U+32,U+33,U+34,U+37,U+3A,U+41,U+44,U+45,U+49,U+4E,U+50,U+56,U+61,U+62,U+63,U+64,U+65,U+66,U+67,U+68,U+69,U+6A,U+6B,U+6C,U+6D,U+6E,U+6F,U+70,U+72,U+73,U+74,U+75,U+76,U+77,U+79,U+7A,U+3C3,U+2212;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-weight:700;unicode-range:U+20,U+28,U+29,U+2C,U+2D,U+30,U+31,U+32,U+33,U+34,U+37,U+3A,U+41,U+44,U+45,U+49,U+4E,U+50,U+56,U+61,U+62,U+63,U+64,U+65,U+66,U+67,U+68,U+69,U+6A,U+6B,U+6C,U+6D,U+6E,U+6F,U+70,U+72,U+73,U+74,U+75,U+76,U+77,U+79,U+7A,U+3C3,U+2212;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;unicode-range:U+20,U+28,U+29,U+2C,U+2D,U+30,U+31,U+32,U+33,U+34,U+37,U+3A,U+41,U+44,U+45,U+49,U+4E,U+50,U+56,U+61,U+62,U+63,U+64,U+65,U+66,U+67,U+68,U+69,U+6A,U+6B,U+6C,U+6D,U+6E,U+6F,U+70,U+72,U+73,U+74,U+75,U+76,U+77,U+79,U+7A,U+3C3,U+2212;src:url(data:font/woff2;base64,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) format('woff2')}</style>
+<svg role="img" aria-label="Plain autoencoder versus VAE latent space" xmlns:xlink="http://www.w3.org/1999/xlink" width="792" height="400" viewBox="0 0 792 400" xmlns="http://www.w3.org/2000/svg" version="1.1"><style id="fig-fonts">@font-face{font-family:Montserrat;font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAAnwAAwAAAAAFoQAAAmhAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG5BwHDAGYACBIAqVAJBCATYCJAOBIAtSAAQgBQYHIBshE6OipBG6RPFXCfGAodppVtKlGSkpkWHT0y7XVf5+am8xMmFE8x1eTm1m1rPg+Xe//t3nJDeTm1wYwM+ERVYz9rWuq7pdHkgBqy7/ZR2QUHUhKJZz79A4hCpVMwjFIAyDbS2JUq9kjI5T8aXfFG7WcpNqThQqIkDwCAnSUIJpxQQ4EfHKm557/nsDFMD/4LmnwonPetLk0tWj42oNtXcBIIUsHLpEsbL3m9xPLojokIUDcqSQVSaeWhWh6zJV6GpEZZytcSyMrzN9jeb44nvhYSNrV/E/HQKCNfZgF8sTF5h2fPuV55h2feXhs0x7uvvaC0xjAekXQB7Pr7yAB0qAcjbIeValb5ZFhII1hIJdhMK8EAr7Sc4TnlC4higAiDYhcqKg+QsLfW1hagOt+6eD02kTnspp1HSDtT3IkBoZVhO2YhOpnPcoAN55l2+i9rbgKI83p244EW94GG/arfhdcxIf/L68uNp6wPOVawCo69EgyIV2O41QNMm/VGrh8ACBR08ip+uvqX/OSSMAfRcjQEdcI78jj2ijOfY/3EWewBlxF7ui5QKpLljnYhA0e2BDoK71p95VNCm6XhlXPVm/UZ1IKO/eu2/lCA+CglcZiuaaq2+++QYWWWRIiEUMIZRVcDLI5ICjzndolaIcNHirgCqzfkFWUIgENrDWKimjCYalwveTCzINUa2lr6epC6BQ8do6PPUrC574jzW4R2gTJCi84X1SI3UlNoLpVhppPzWAr24l4Tkq2F5YuZF5FlLGqGQGCTJBwNeWQYlYYEpmYeKkKL5fZtZotWWykbJJ9LnrvUal7ezBuDyxS5I+oG/qfxeFM810M8w0ywJimkhkLDAAALhOgsOK49CIipOEd6Nf/xaMay6ubNJ6NgXBOL4g3I32I87XCvzbCm/yEPzd+5IDbA/ss9JLjYCyo4zNMG618HVITPMbPK6O6YD0LemO71ypkVlgrkUcMVKynCCX8QCEggYjSLCSj4JgDgUTQJ7+deissIoR7PrM+t8QnRVgtbfNDTFPBm3SBY6T+cjGukCBGQF7+OZePLF3Dj+Z022ba8XDruMyEIC29TswhwEKDOgyBHRZ7wGzNBmVOZZaaYPNtjnAUU7xNC/xBu/Ma6cf5lhihTVBOnd5jlcAvoJ+kcr5ouy4wzbaYL01D0UATLPQmGs+iSVe5gywHqYDuwIzwPDJoNn2NzSkfhd1U2K7IJoy1jXBitEW7eHAgOasgXPi4jbUQU0OZJcMOEfRZsYAO/CF5hZmzg50sWjZqrJFzMp3u7vBuKsr+BI8s7eXNenpCQ5TULSK2NPBcjY8E1XKtGWl4KmuFP7ZXjguEeiFGcHEQliRcMSadA+Mu1PkI7H7ukoHKh1ZlsGMODvOLRAgFm7o3O0dz9PtsUIqB7L13Tkk5mMXp8PAtiy3CBRSLql4ySL4qS44m8zbXk7lLjkSPHUOMFOvsfqRIppQnh4Yq5yXwDrucmzdNkspOIs67SuvVA1mYmfa+FnFl7IP+6LQpqyeSNamY282iJUUc9js6txXAaKYscQSCfRidIwM2X6yZSdnbvT03LiQKlrKPRGbCManr9dB188nhuwXYpmo4/N1bjpv27Wqs+XpgCXrpV8gG2T0eRd8C3YH58MFMOtxaCElFWklx1EUzlYGiTYy9uzFjTeVGGbgo/wwIXptwI+UPtd3EeSS+UJ1VadUwxWiGhsrXqLGZ1OL3QSpqbFP7WBNdiLaPm2b3TnTVHPRsqE2p/TDfoAhzrhHIfaLY4gj7j7Idj2oM43q06zTdiqyZZurcHV1tULI+i0P5HcLp2mYcTY7M5ZEFt4FQUHaU3Mh/J/imJJcxH8/E7CrI+6CUktrkfzY7x9amxOIqqaK6pwvFnUkZaoyU5MUrhTmsPCgbnNKplooxxwi5A1ShoNWSN1IyL12B+lpxFWMR6H0moxKn0fphh7RHUG1/rVrLkslTj5SgBNIfrmOROLi8/MJnF9ArgkwyDBCpfYZjGrvCKVBWY/8q9xqTMyWuPlIPhGF3F7ZxptvUf5TLwAIxHiUSp/RpPR6FIy6ASc9Drvc20CQRGLNApzg50dLxE6BSBwpIDv9kK7xrw2q7aAfAQqyjNzeczUovB2qXG2bgvIZ/YL9rws3HpJyXVaeWGTnZbtlMCbIK+LjXEvsg9GpNemg2ZhjtuujxsZ0vBjFyXzLMw38ddN9VI0CxRXNxNQpQrIhCa8oLCibGOT2d69V3Z42acycXxgvqWpnGFWbV87kNEupVotFWbcZfSVzcxGHVIrYSSGZNI/LtxsC+Q64C1D+iK79ZVojqSNLuKJyHY9Os1psjMSSkWHDhoLyfnQ/T/ZoOptqzjZfHZmrr9cN0J1o7jBYyCKugGfUYNOIDBlp3BIZJYVGWPZv3o5tpEkgne8qnMOr1Bt8SpXXaFD5hqt0hNSZWeS0JtkOtEKqRoL0OBxyTyOuvur0whAodOquao1/DcYWXfgOGMcIQgRxOKS3fW5NfjWhV0MtkLWworAveM1R7Qnw5708TsxQWcmR5L5cWDPgjDozPVtZkKREKsP8niQbh6bQCm5SFHVBA2sG3lKlZ/EVJQkg0GqNxtyX9NOsvzOyn01QrGf3XKI3B4WU5TxROcOjU20WGyM2ZaTZsSF0P9W87dNrSPCs6KvtfhT/06Ocp31BWnbhicfV6NqsgpMcDwq0fubRNnpNSwu9ZrTNbMAarKlsooh8BTKuqEghJI7ACgsCPxqwZ83by+TLUyAZiYvwjHjIwS1qM1GUyEmfOxYx0tUZErssbjDF1bwM9kMPkADKdFO401IGt2WqnAUMSeYxZXxhb/+VU8gLSG//pPAxo5pdqLiwRQiSjwra7pqa79Yj5MOjx6I35KwAezNXFu9XbKEv9kESpoFaiP2aE/KSzX4ZwnkNxPPTj43gdJz+Njh32YHRVn3qdIC+JvwJ8KsuysNezZiBvRG5VLIq0aMpUxRSpoHk86iOwF9GJXGhb2Y06CtJHlDL0YMoSB/H/n3YsN/Y7F+HsW/voEMlaFhcInRkDuSZMwd4zAGcB77VRzbW7UMdTECOrz+7SBbX2JuP5h/Ab+8+Bvh9/n4jKcFczefAUQCCv6fMAfn/KAS4TVeRS5JRDLVkXpEsMZO5rhpszi3uK2IV4QAVFAmrVu42FN3kvvTjPAjcF7OJ4AjRdgYBNL+IPDEtlrCOv84tjSKRqGkusSFq5blFOwVkuw8sSb054Q88sVHBm6xujDF2RK6nSNCLyR0C/idgifWMISVm3qjomAWRpNYB) format('woff2')}@font-face{font-family:Montserrat;font-weight:600;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'Noto Sans Math';font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAAGIAAwAAAAAArwAAAE8AAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgADQKXHgBNgIkAwgLBgAEIAUGByAb/QFInoexMeuxF1LbmUfar2eKeCjWXt/uXQjQh0tgiRULT2gNueoPtlPhWxWYuvnD8HnptzdH3VsTQwmkbZzV/1GQWPtq7C2OTg701jzHRKMo5ggTTQMLNLFANWjJLQ+S8BY//KhAq3GT4tyFoADNSjgBCLRatCyJdT4iAsOwB2XucQ3k1xyudiYeuAjPCL22jItxbIPvxa/iV7lxfJv2mZb/CMjh/I1piUSBfoVAv9I0SqWg+HXCjx/uCwAJSiQmsQ4oAdnT8fhrLd7U621t4NpT9bpSufGtHm9q+61fK15X1+Plm7evNJaV8m99CZtPLYumZCgIVaaR39knXTvVYQ9AoODpvP182LX7r7kJf/Cnd3Uf/n4cXnFwcpyXsxuNEgQneD4DMK1jCYDMxkOdBtKkBCHcqCCd5CIAAAA=) format('woff2')}</style>
  <title>Plain autoencoder versus VAE latent space</title>
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -27,103 +27,100 @@ z
       <defs>
        <path id="m675445b6e9" d="M 0 0 
 L 0 3.5 
-" style="stroke: #6b717b; stroke-width: 0.8"/>
+" style="stroke: #6b6b6b; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m675445b6e9" x="61.543559" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="61.543559" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="61.543559" y="363.53" transform="rotate(-0 61.543559 363.53)">−4</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="61.543559" y="363.53" transform="rotate(-0 61.543559 363.53)">−4</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m675445b6e9" x="100.432448" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="100.432448" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="100.432448" y="363.53" transform="rotate(-0 100.432448 363.53)">−3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="100.432448" y="363.53" transform="rotate(-0 100.432448 363.53)">−3</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m675445b6e9" x="139.321337" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="139.321337" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="139.321337" y="363.53" transform="rotate(-0 139.321337 363.53)">−2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="139.321337" y="363.53" transform="rotate(-0 139.321337 363.53)">−2</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m675445b6e9" x="178.210226" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="178.210226" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="178.210226" y="363.53" transform="rotate(-0 178.210226 363.53)">−1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="178.210226" y="363.53" transform="rotate(-0 178.210226 363.53)">−1</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m675445b6e9" x="217.099115" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="217.099115" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="217.099115" y="363.53" transform="rotate(-0 217.099115 363.53)">0</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="217.099115" y="363.53" transform="rotate(-0 217.099115 363.53)">0</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m675445b6e9" x="255.988004" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="255.988004" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="255.988004" y="363.53" transform="rotate(-0 255.988004 363.53)">1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="255.988004" y="363.53" transform="rotate(-0 255.988004 363.53)">1</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#m675445b6e9" x="294.876893" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="294.876893" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="294.876893" y="363.53" transform="rotate(-0 294.876893 363.53)">2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="294.876893" y="363.53" transform="rotate(-0 294.876893 363.53)">2</text>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m675445b6e9" x="333.765782" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="333.765782" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="333.765782" y="363.53" transform="rotate(-0 333.765782 363.53)">3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="333.765782" y="363.53" transform="rotate(-0 333.765782 363.53)">3</text>
      </g>
     </g>
     <g id="xtick_9">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m675445b6e9" x="372.654671" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="372.654671" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="372.654671" y="363.53" transform="rotate(-0 372.654671 363.53)">4</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="372.654671" y="363.53" transform="rotate(-0 372.654671 363.53)">4</text>
      </g>
     </g>
     <g id="text_10">
      <!-- $\mathit{z}_1$ -->
-     <g style="fill: #15171a" transform="translate(209.419115 380.98)">
-      <text>
-       <tspan x="0" y="-0.75" style="font-style: italic; font-size: 16px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">z</tspan>
-       <tspan x="7.168015" y="1.725" style="font-size: 12.8px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">1</tspan>
-      </text>
+     <g style="fill: #161616" transform="translate(209.419115 380.98)">
+      <text text-anchor="middle" x="7.93"><tspan x="7.93" y="-0.75" style="font-style: italic; font-size: 16px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">z</tspan><tspan dy="2.475" style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">1</tspan></text>
      </g>
     </g>
    </g>
@@ -133,105 +130,102 @@ L 0 3.5
       <defs>
        <path id="m046dd4940e" d="M 0 0 
 L -3.5 0 
-" style="stroke: #6b717b; stroke-width: 0.8"/>
+" style="stroke: #6b6b6b; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="322.666667" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="322.666667" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="327.931667" transform="rotate(-0 54.543559 327.931667)">−3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="327.931667" transform="rotate(-0 54.543559 327.931667)">−3</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="283.777778" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="283.777778" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="289.042778" transform="rotate(-0 54.543559 289.042778)">−2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="289.042778" transform="rotate(-0 54.543559 289.042778)">−2</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="244.888889" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="244.888889" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="250.153889" transform="rotate(-0 54.543559 250.153889)">−1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="250.153889" transform="rotate(-0 54.543559 250.153889)">−1</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_13">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="206" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="206" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="211.265" transform="rotate(-0 54.543559 211.265)">0</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="211.265" transform="rotate(-0 54.543559 211.265)">0</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_14">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="167.111111" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="167.111111" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_15">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="172.376111" transform="rotate(-0 54.543559 172.376111)">1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="172.376111" transform="rotate(-0 54.543559 172.376111)">1</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_15">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="128.222222" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="128.222222" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="133.487222" transform="rotate(-0 54.543559 133.487222)">2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="133.487222" transform="rotate(-0 54.543559 133.487222)">2</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_16">
       <g>
-       <use xlink:href="#m046dd4940e" x="61.543559" y="89.333333" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="61.543559" y="89.333333" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_17">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="54.543559" y="94.598333" transform="rotate(-0 54.543559 94.598333)">3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="54.543559" y="94.598333" transform="rotate(-0 54.543559 94.598333)">3</text>
      </g>
     </g>
     <g id="text_18">
      <!-- $\mathit{z}_2$ -->
-     <g style="fill: #15171a" transform="translate(32.823559 213.68) rotate(-90)">
-      <text>
-       <tspan x="0" y="-0.75" style="font-style: italic; font-size: 16px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">z</tspan>
-       <tspan x="7.168015" y="1.7375" style="font-size: 12.8px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">2</tspan>
-      </text>
+     <g style="fill: #161616" transform="translate(32.823559 213.68) rotate(-90)">
+      <text text-anchor="middle" x="7.93"><tspan x="7.93" y="-0.75" style="font-style: italic; font-size: 16px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">z</tspan><tspan dy="2.487" style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">2</tspan></text>
      </g>
     </g>
    </g>
    <g id="patch_3">
     <path d="M 61.543559 346 
 L 61.543559 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
     <path d="M 372.654671 346 
 L 372.654671 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_5">
     <path d="M 61.543559 346 
 L 372.654671 346 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_6">
     <path d="M 61.543559 66 
 L 372.654671 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="PathCollection_1">
     <defs>
@@ -474,11 +468,11 @@ L 213.207351 194.046159
 " style="fill: none; stroke: #b8322a; stroke-width: 1.4; stroke-linecap: round"/>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #b8322a" transform="translate(69.321337 232.298572)">random z lands in a gap</text>
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #b8322a" transform="translate(69.321337 249.254783)">the decoder never saw: junk</text>
+    <text style="font-weight: 600; font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #b8322a" transform="translate(69.321337 232.298572)">random z lands in a gap</text>
+    <text style="font-weight: 600; font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #b8322a" transform="translate(69.321337 249.254783)">the decoder never saw: junk</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 15.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="61.543559" y="60" transform="rotate(-0 61.543559 60)">Plain autoencoder: islands with empty gaps</text>
+    <text style="font-weight: 600; font-size: 14.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="61.543559" y="60" transform="rotate(-0 61.543559 60)">Plain autoencoder: islands with empty gaps</text>
    </g>
    <g id="PathCollection_4">
     <defs>
@@ -513,7 +507,7 @@ Q 103.128529 70.05 103.128529 72.75
 L 103.128529 88.95 
 Q 103.128529 91.65 105.828529 91.65 
 z
-" style="fill: #ffffff; opacity: 0.8; stroke: #e4e6e9; stroke-linejoin: miter"/>
+" style="fill: #ffffff; opacity: 0.8; stroke: #dedede; stroke-linejoin: miter"/>
     </g>
     <g id="PathCollection_5">
      <g>
@@ -521,7 +515,7 @@ z
      </g>
     </g>
     <g id="text_21">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="135.528529" y="84.63" transform="rotate(-0 135.528529 84.63)">digit 0</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="131.529" y="84.63" transform="rotate(-0 131.529 84.63)">digit 0</text>
     </g>
     <g id="PathCollection_6">
      <g>
@@ -529,7 +523,7 @@ z
      </g>
     </g>
     <g id="text_22">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="212.40892" y="84.63" transform="rotate(-0 212.40892 84.63)">digit 1</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="208.409" y="84.63" transform="rotate(-0 208.409 84.63)">digit 1</text>
     </g>
     <g id="PathCollection_7">
      <g>
@@ -537,7 +531,7 @@ z
      </g>
     </g>
     <g id="text_23">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="289.28931" y="84.63" transform="rotate(-0 289.28931 84.63)">digit 7</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="285.289" y="84.63" transform="rotate(-0 285.289 84.63)">digit 7</text>
     </g>
    </g>
   </g>
@@ -554,100 +548,97 @@ z
     <g id="xtick_10">
      <g id="line2d_17">
       <g>
-       <use xlink:href="#m675445b6e9" x="458.945329" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="458.945329" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_24">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="458.945329" y="363.53" transform="rotate(-0 458.945329 363.53)">−4</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="458.945329" y="363.53" transform="rotate(-0 458.945329 363.53)">−4</text>
      </g>
     </g>
     <g id="xtick_11">
      <g id="line2d_18">
       <g>
-       <use xlink:href="#m675445b6e9" x="497.834218" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="497.834218" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_25">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="497.834218" y="363.53" transform="rotate(-0 497.834218 363.53)">−3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="497.834218" y="363.53" transform="rotate(-0 497.834218 363.53)">−3</text>
      </g>
     </g>
     <g id="xtick_12">
      <g id="line2d_19">
       <g>
-       <use xlink:href="#m675445b6e9" x="536.723107" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="536.723107" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_26">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="536.723107" y="363.53" transform="rotate(-0 536.723107 363.53)">−2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="536.723107" y="363.53" transform="rotate(-0 536.723107 363.53)">−2</text>
      </g>
     </g>
     <g id="xtick_13">
      <g id="line2d_20">
       <g>
-       <use xlink:href="#m675445b6e9" x="575.611996" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="575.611996" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_27">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="575.611996" y="363.53" transform="rotate(-0 575.611996 363.53)">−1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="575.611996" y="363.53" transform="rotate(-0 575.611996 363.53)">−1</text>
      </g>
     </g>
     <g id="xtick_14">
      <g id="line2d_21">
       <g>
-       <use xlink:href="#m675445b6e9" x="614.500885" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="614.500885" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_28">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="614.500885" y="363.53" transform="rotate(-0 614.500885 363.53)">0</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="614.500885" y="363.53" transform="rotate(-0 614.500885 363.53)">0</text>
      </g>
     </g>
     <g id="xtick_15">
      <g id="line2d_22">
       <g>
-       <use xlink:href="#m675445b6e9" x="653.389774" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="653.389774" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_29">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="653.389774" y="363.53" transform="rotate(-0 653.389774 363.53)">1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="653.389774" y="363.53" transform="rotate(-0 653.389774 363.53)">1</text>
      </g>
     </g>
     <g id="xtick_16">
      <g id="line2d_23">
       <g>
-       <use xlink:href="#m675445b6e9" x="692.278663" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="692.278663" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_30">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="692.278663" y="363.53" transform="rotate(-0 692.278663 363.53)">2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="692.278663" y="363.53" transform="rotate(-0 692.278663 363.53)">2</text>
      </g>
     </g>
     <g id="xtick_17">
      <g id="line2d_24">
       <g>
-       <use xlink:href="#m675445b6e9" x="731.167552" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="731.167552" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_31">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="731.167552" y="363.53" transform="rotate(-0 731.167552 363.53)">3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="731.167552" y="363.53" transform="rotate(-0 731.167552 363.53)">3</text>
      </g>
     </g>
     <g id="xtick_18">
      <g id="line2d_25">
       <g>
-       <use xlink:href="#m675445b6e9" x="770.056441" y="346" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m675445b6e9" x="770.056441" y="346" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_32">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: middle; fill: #15171a" x="770.056441" y="363.53" transform="rotate(-0 770.056441 363.53)">4</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: middle; fill: #161616" x="770.056441" y="363.53" transform="rotate(-0 770.056441 363.53)">4</text>
      </g>
     </g>
     <g id="text_33">
      <!-- $\mathit{z}_1$ -->
-     <g style="fill: #15171a" transform="translate(606.820885 380.98)">
-      <text>
-       <tspan x="0" y="-0.75" style="font-style: italic; font-size: 16px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">z</tspan>
-       <tspan x="7.168015" y="1.725" style="font-size: 12.8px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">1</tspan>
-      </text>
+     <g style="fill: #161616" transform="translate(606.820885 380.98)">
+      <text text-anchor="middle" x="7.93"><tspan x="7.93" y="-0.75" style="font-style: italic; font-size: 16px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">z</tspan><tspan dy="2.475" style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">1</tspan></text>
      </g>
     </g>
    </g>
@@ -655,80 +646,77 @@ z
     <g id="ytick_8">
      <g id="line2d_26">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="322.666667" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="322.666667" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_34">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="327.931667" transform="rotate(-0 451.945329 327.931667)">−3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="327.931667" transform="rotate(-0 451.945329 327.931667)">−3</text>
      </g>
     </g>
     <g id="ytick_9">
      <g id="line2d_27">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="283.777778" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="283.777778" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_35">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="289.042778" transform="rotate(-0 451.945329 289.042778)">−2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="289.042778" transform="rotate(-0 451.945329 289.042778)">−2</text>
      </g>
     </g>
     <g id="ytick_10">
      <g id="line2d_28">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="244.888889" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="244.888889" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_36">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="250.153889" transform="rotate(-0 451.945329 250.153889)">−1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="250.153889" transform="rotate(-0 451.945329 250.153889)">−1</text>
      </g>
     </g>
     <g id="ytick_11">
      <g id="line2d_29">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="206" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="206" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_37">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="211.265" transform="rotate(-0 451.945329 211.265)">0</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="211.265" transform="rotate(-0 451.945329 211.265)">0</text>
      </g>
     </g>
     <g id="ytick_12">
      <g id="line2d_30">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="167.111111" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="167.111111" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_38">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="172.376111" transform="rotate(-0 451.945329 172.376111)">1</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="172.376111" transform="rotate(-0 451.945329 172.376111)">1</text>
      </g>
     </g>
     <g id="ytick_13">
      <g id="line2d_31">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="128.222222" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="128.222222" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_39">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="133.487222" transform="rotate(-0 451.945329 133.487222)">2</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="133.487222" transform="rotate(-0 451.945329 133.487222)">2</text>
      </g>
     </g>
     <g id="ytick_14">
      <g id="line2d_32">
       <g>
-       <use xlink:href="#m046dd4940e" x="458.945329" y="89.333333" style="fill: #6b717b; stroke: #6b717b; stroke-width: 0.8"/>
+       <use xlink:href="#m046dd4940e" x="458.945329" y="89.333333" style="fill: #6b6b6b; stroke: #6b6b6b; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_40">
-      <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: end; fill: #15171a" x="451.945329" y="94.598333" transform="rotate(-0 451.945329 94.598333)">3</text>
+      <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: end; fill: #161616" x="451.945329" y="94.598333" transform="rotate(-0 451.945329 94.598333)">3</text>
      </g>
     </g>
     <g id="text_41">
      <!-- $\mathit{z}_2$ -->
-     <g style="fill: #15171a" transform="translate(430.225329 213.68) rotate(-90)">
-      <text>
-       <tspan x="0" y="-0.75" style="font-style: italic; font-size: 16px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">z</tspan>
-       <tspan x="7.168015" y="1.7375" style="font-size: 12.8px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #15171a">2</tspan>
-      </text>
+     <g style="fill: #161616" transform="translate(430.225329 213.68) rotate(-90)">
+      <text text-anchor="middle" x="7.93"><tspan x="7.93" y="-0.75" style="font-style: italic; font-size: 16px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">z</tspan><tspan dy="2.487" style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #161616">2</tspan></text>
      </g>
     </g>
    </g>
@@ -744,7 +732,7 @@ C 575.611996 216.313454 579.709575 226.205884 587.002288 233.498597
 C 594.295001 240.79131 604.187431 244.888889 614.500885 244.888889 
 L 614.500885 244.888889 
 z
-" clip-path="url(#p83ea0313a8)" style="fill: none; stroke-dasharray: 4.4,2.75; stroke-dashoffset: 0; stroke: #6b717b; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p83ea0313a8)" style="fill: none; stroke-dasharray: 4.4,2.75; stroke-dashoffset: 0; stroke: #6b6b6b; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 614.500885 283.777778 
@@ -758,27 +746,27 @@ C 536.723107 226.626908 544.918264 246.411768 559.503691 260.997194
 C 574.089117 275.58262 593.873977 283.777778 614.500885 283.777778 
 L 614.500885 283.777778 
 z
-" clip-path="url(#p83ea0313a8)" style="fill: none; stroke-dasharray: 4.4,2.75; stroke-dashoffset: 0; stroke: #6b717b; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p83ea0313a8)" style="fill: none; stroke-dasharray: 4.4,2.75; stroke-dashoffset: 0; stroke: #6b6b6b; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 458.945329 346 
 L 458.945329 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_13">
     <path d="M 770.056441 346 
 L 770.056441 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_14">
     <path d="M 458.945329 346 
 L 770.056441 346 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_15">
     <path d="M 458.945329 66 
 L 770.056441 66 
-" style="fill: none; stroke: #6b717b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #6b6b6b; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="PathCollection_8">
     <defs>
@@ -1021,14 +1009,14 @@ L 611.921518 195.010641
 " style="fill: none; stroke: #b8322a; stroke-width: 1.4; stroke-linecap: round"/>
    </g>
    <g id="text_42">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #b8322a" transform="translate(466.723107 92.81115)">z drawn from N(0, I) lands</text>
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; fill: #b8322a" transform="translate(466.723107 109.173572)">among training codes</text>
+    <text style="font-weight: 600; font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #b8322a" transform="translate(466.723107 92.81115)">z drawn from N(0, I) lands</text>
+    <text style="font-weight: 600; font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; fill: #b8322a" transform="translate(466.723107 109.173572)">among training codes</text>
    </g>
    <g id="text_43">
-    <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #565c66" x="670.889774" y="312.944444" transform="rotate(-0 670.889774 312.944444)">N(0, I): 1σ, 2σ</text>
+    <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #6b6b6b" x="670.889774" y="312.944444" transform="rotate(-0 670.889774 312.944444)">N(0, I): 1σ, 2σ</text>
    </g>
    <g id="text_44">
-    <text style="font-weight: 700; font-size: 15.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="458.945329" y="60" transform="rotate(-0 458.945329 60)">VAE: overlapping clouds around N(0, I)</text>
+    <text style="font-weight: 600; font-size: 14.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="458.945329" y="60" transform="rotate(-0 458.945329 60)">VAE: overlapping clouds around N(0, I)</text>
    </g>
    <g id="PathCollection_11">
     <g clip-path="url(#p83ea0313a8)">
@@ -1047,7 +1035,7 @@ Q 691.82605 70.05 691.82605 72.75
 L 691.82605 129.45 
 Q 691.82605 132.15 694.52605 132.15 
 z
-" style="fill: #ffffff; opacity: 0.8; stroke: #e4e6e9; stroke-linejoin: miter"/>
+" style="fill: #ffffff; opacity: 0.8; stroke: #dedede; stroke-linejoin: miter"/>
     </g>
     <g id="PathCollection_12">
      <g>
@@ -1055,7 +1043,7 @@ z
      </g>
     </g>
     <g id="text_45">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="724.22605" y="84.63" transform="rotate(-0 724.22605 84.63)">digit 0</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="720.226" y="84.63" transform="rotate(-0 720.226 84.63)">digit 0</text>
     </g>
     <g id="PathCollection_13">
      <g>
@@ -1063,7 +1051,7 @@ z
      </g>
     </g>
     <g id="text_46">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="724.22605" y="104.88" transform="rotate(-0 724.22605 104.88)">digit 1</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="720.226" y="104.88" transform="rotate(-0 720.226 104.88)">digit 1</text>
     </g>
     <g id="PathCollection_14">
      <g>
@@ -1071,12 +1059,12 @@ z
      </g>
     </g>
     <g id="text_47">
-     <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #15171a" x="724.22605" y="125.13" transform="rotate(-0 724.22605 125.13)">digit 7</text>
+     <text style="font-size: 12.8px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #161616" x="720.226" y="125.13" transform="rotate(-0 720.226 125.13)">digit 7</text>
     </g>
    </g>
   </g>
   <g id="text_48">
-   <text style="font-size: 13.5px; font-family: 'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; text-anchor: start; fill: #565c66" x="59.4" y="21.78" transform="rotate(-0 59.4 21.78)">Illustrative 2-D codes for three digit classes (made-up points, same classes in both panels)</text>
+   <text style="font-size: 13.5px; font-family: Montserrat,'Noto Sans Math',sans-serif; text-anchor: start; fill: #6b6b6b" x="59.4" y="21.78" transform="rotate(-0 59.4 21.78)">Illustrative 2-D codes for three digit classes (made-up points, same classes in both panels)</text>
   </g>
  </g>
  <defs>
