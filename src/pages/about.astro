@@ -1,7 +1,7 @@
 ---
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import { getAllPosts, getAllProjects, getSeries, jsonLdScript, personSchema } from '@/utils'
-import { entryHref, type Entry } from '@/utils/post'
+import { entryLink, type Entry } from '@/utils/post'
 import { typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
 
@@ -117,7 +117,7 @@ const aboutPageSchema = {
 									<span class='proof-see'>see</span>
 									<span class='proof-links'>
 										{freelance.map((entry) => (
-											<a href={entryHref(entry)} set:text={typeset(label(entry))} />
+											<a {...entryLink(entry)} set:text={typeset(label(entry))} />
 										))}
 									</span>
 								</p>

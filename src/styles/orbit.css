@@ -339,7 +339,7 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-more) a {
+:is(.s-all, .fc-more, .g-all) a {
 	display: inline-block;
 	padding: var(--s1) 0;
 	font-size: var(--t-ui);
@@ -353,7 +353,7 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-more) a:hover {
+:is(.s-all, .fc-more, .g-all) a:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;
 }
@@ -393,13 +393,6 @@ html.js .s-list {
 	display: block;
 	font-size: var(--t-ui);
 	color: var(--faint);
-}
-
-/* the project page starts below the island on narrow screens, where the two would meet */
-@media (max-width: 719px) {
-	.page-inner {
-		padding-top: 76px !important;
-	}
 }
 
 /* ---- the stage + the work page ---- */
@@ -1248,9 +1241,13 @@ textarea.fc-in {
 	margin: -8px -4px 0;
 	background: #000;
 	display: flex;
+	align-items: center;
 	gap: var(--s3);
 	flex-wrap: wrap;
 	contain: paint; /* the room under the rising buttons is not something to scroll to */
+}
+.g-all {
+	margin: 0;
 }
 .btn {
 	box-sizing: border-box; /* 44px with its line, on a link as on a button */
@@ -1291,199 +1288,6 @@ a.btn {
 /* press: the first answer to a click, within 100 ms (the hover state, reached faster) */
 .btn:active {
 	transition-duration: 100ms;
-}
-
-/* the full project page */
-.page {
-	position: fixed;
-	inset: 0;
-	overflow-y: auto;
-	scrollbar-color: #5c5c5c #000; /* turned over by .day: grey on white */
-	background: transparent;
-	opacity: 0;
-	pointer-events: none;
-	transform: scale(1.015);
-	filter: blur(6px);
-	transition:
-		opacity 650ms ease,
-		transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1),
-		filter 650ms ease;
-}
-.page.cut {
-	transition-duration: 260ms;
-}
-.page.on {
-	opacity: 1;
-	pointer-events: auto;
-	transform: none;
-	filter: none;
-	transition: opacity 150ms ease;
-}
-.page.measure {
-	visibility: hidden;
-	transform: none;
-	filter: none;
-	transition: none;
-}
-/* the node markers on the page are hidden while the real stars are flying to them */
-.page.arriving .node {
-	opacity: 0;
-}
-/* the spine line draws downward once the pieces are in place */
-/* the spine: dashed like the sky's dotted circles. It is REVEALED along its length (not stretched,
-     so the dashes never distort), with a slow start and a slow end. Gaps around each marker are cut
-     out with a mask (set in JS), so the line never runs through a ring. */
-.spine {
-	position: absolute;
-	left: 11px;
-	width: 1px;
-	top: 12px;
-	height: 0;
-	pointer-events: none;
-	background-image: repeating-linear-gradient(
-		to bottom,
-		rgba(255, 255, 255, 0.42) 0 1.5px,
-		transparent 1.5px 5px
-	);
-	clip-path: inset(0 0 100% 0);
-}
-.page.drawn .spine {
-	clip-path: inset(0 0 0 0);
-	transition: clip-path 2s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.rw.unit.block {
-	display: block;
-}
-.spectrum.ri {
-	display: block;
-}
-.page-inner {
-	box-sizing: border-box;
-	max-width: calc(var(--column) + 2 * var(--pad-x)); /* the column of every other page */
-	margin: 0 auto;
-	padding: 20px var(--pad-x) 120px; /* its buttons on the menu's line */
-}
-.page-top {
-	display: flex;
-	justify-content: space-between;
-	gap: var(--s3);
-	flex-wrap: wrap;
-	margin-bottom: calc(clamp(6.5rem, 14vh, 9rem) - 64px);
-}
-.p-title {
-	margin: 0 0 var(--s8);
-	font-size: var(--t-title);
-	font-weight: 300;
-	letter-spacing: var(--ls-title);
-	line-height: var(--lh-title);
-	color: var(--text);
-}
-.sections {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	position: relative;
-}
-.sec {
-	position: relative;
-	display: grid;
-	grid-template-columns: 24px minmax(0, 1fr);
-	column-gap: var(--s6);
-	padding-bottom: var(--s9);
-}
-.node {
-	position: relative;
-	width: 24px;
-	height: 24px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-.node i {
-	width: 9px;
-	height: 9px;
-	border-radius: 50%;
-	background: #fff;
-}
-.node::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	border-radius: 50%;
-	border: 1px solid rgba(255, 255, 255, 0.35);
-}
-.sec h2 {
-	margin: -5px 0 14px;
-	font-size: var(--t-h1);
-	font-weight: 400;
-	line-height: var(--lh-head);
-	letter-spacing: var(--ls-title);
-	color: var(--text);
-} /* centred on its marker */
-.sec p.body {
-	margin: 0;
-	max-width: var(--measure);
-	font-size: var(--t-read);
-	line-height: var(--lh-read);
-	color: var(--text-body);
-}
-.spectrum {
-	position: relative;
-	margin: 26px 0 var(--s2);
-	height: 46px;
-	border-radius: var(--r-chip);
-	max-width: var(--measure);
-	background: linear-gradient(
-		90deg,
-		rgba(255, 255, 255, 0.04),
-		rgba(255, 255, 255, 0.16) 30%,
-		rgba(255, 255, 255, 0.22) 55%,
-		rgba(255, 255, 255, 0.1) 80%,
-		rgba(255, 255, 255, 0.03)
-	);
-}
-.spectrum .ln {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	width: 2px;
-	background: #000;
-}
-.p-list {
-	margin: 0;
-	list-style: disc; /* the browser gives a list inside a list hollow rings */
-	padding: 0 0 0 18px;
-	max-width: var(--measure);
-	font-size: var(--t-read);
-	line-height: var(--lh-read);
-	color: var(--text-body);
-}
-.p-list li::marker {
-	color: var(--faint);
-}
-.p-list li + li {
-	margin-top: 10px;
-}
-.p-shot.ri {
-	display: block;
-}
-.p-shot {
-	margin-top: 26px;
-}
-.p-shot img {
-	display: block;
-	width: 100%;
-	height: auto;
-	box-sizing: border-box;
-	border: 1px solid rgba(20, 20, 20, 0.2); /* the picture is turned over twice, and its frame with it */
-	border-radius: var(--r-box);
-}
-.p-foot {
-	margin-top: var(--s2);
-	padding-left: var(--s8);
-	display: flex;
-	gap: var(--s3);
-	flex-wrap: wrap;
 }
 
 /* ===== text rise (from the reference animation) =====
@@ -1591,8 +1395,7 @@ html:not(.js) body {
 	box-sizing: border-box;
 	height: auto;
 }
-html:not(.js)
-	:is(canvas, .hit, .start, .stage, .glance, .page, .sent, .s-pick, .s-time, .ab-shape) {
+html:not(.js) :is(canvas, .hit, .start, .stage, .glance, .sent, .s-pick, .s-time, .ab-shape) {
 	display: none;
 }
 html:not(.js) :is(.name, .side, .about, .writing, .ab-col, .corner) {
@@ -1732,7 +1535,6 @@ html:not(.js) .ab-link {
 		.start,
 		.stage,
 		.glance,
-		.page,
 		.sent,
 		.s-pick,
 		.s-time,

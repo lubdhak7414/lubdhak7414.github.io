@@ -9,6 +9,8 @@ interface Props {
 	/** A position like "3 of 9", printed at the label's right. */
 	count?: string | undefined
 	href: string
+	/** A project opens its close-up first (`entryLink` in utils/post.ts). */
+	'data-closeup'?: string | undefined
 	title: string
 	text: string
 	meta?: string | undefined
@@ -18,10 +20,11 @@ interface Props {
 	/** The image is a drawn card, not a screenshot: it keeps its own wider shape. */
 	wide?: boolean
 	/** A quieter link back (the previous project or note, or the list), under the main one. */
-	back?: { href: string; label: string } | undefined
+	back?: { href: string; label: string; 'data-closeup'?: string | undefined } | undefined
 }
 
 const { label, count, href, title, text, meta, go, image, wide = false, back } = Astro.props
+const closeup = Astro.props['data-closeup']
 ---
 
 {
@@ -47,7 +50,7 @@ is one link (the title's link stretches over it). */
 			)
 		}
 		<span class='upnext-body'>
-			<a class='upnext-title' href={href} set:text={typeset(title)} />
+			<a class='upnext-title' href={href} data-closeup={closeup} set:text={typeset(title)} />
 			<span class='upnext-text' set:text={typeset(text)} />
 			{meta && <span class='upnext-meta'>{meta}</span>}
 			<span class='upnext-go' aria-hidden='true'>
@@ -59,7 +62,7 @@ is one link (the title's link stretches over it). */
 	{
 		back && (
 			<p class='upnext-foot'>
-				<a href={back.href} set:text={back.label} />
+				<a href={back.href} data-closeup={back['data-closeup']} set:text={back.label} />
 			</p>
 		)
 	}

@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content'
 
 import ProjectIcon from './ProjectIcon.astro'
 import ProjectLinks from './ProjectLinks.astro'
+import { entryLink } from '@/utils/post'
 import { shorten, typeset } from '@/utils/typeset'
 
 interface Props {
@@ -31,7 +32,7 @@ sit above it, so nothing nests. */
 	<ProjectIcon id={project.id} />
 	<div class='prow-body'>
 		<p class='prow-head'>
-			<a class='prow-name' href={`/projects/${project.id}/`} set:text={name} />
+			<a class='prow-name' {...entryLink(project)} set:text={name} />
 			{/* Phones: the arrow sits on the name's line (the foot row is hidden there). */}
 			<span class='prow-go prow-go--head' aria-hidden='true'>→</span>
 			{context && <span class='prow-ctx' set:text={context} />}

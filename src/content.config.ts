@@ -48,7 +48,8 @@ const post = defineCollection({
 		})
 })
 
-// Things that were built, at /projects/<id>/; the first five are the planets on the home page.
+// Things that were built, at /projects/<id>/, each with a close-up on the home page (/#<id>); the first
+// five are the planets there.
 // `name` is the short name every list prints (the title is the page headline). `links` and `facts`
 // render in the case study's spec sheet. Every key is optional and only rendered when present:
 // never fill a slot the write-up doesn't state.

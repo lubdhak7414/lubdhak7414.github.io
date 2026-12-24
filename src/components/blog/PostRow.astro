@@ -1,6 +1,6 @@
 ---
 import type { Entry } from '@/utils'
-import { entryHref, isoDate } from '@/utils'
+import { entryLink, isoDate } from '@/utils'
 import { typeset } from '@/utils/typeset'
 
 interface Props {
@@ -19,7 +19,7 @@ const meta = isProject ? (entry.data.facts.stack ?? []).slice(0, 4).join(' · ')
 
 {/* Date | title and summary (projects add their stack). */}
 <li class='row'>
-	<a class='row-link' href={entryHref(entry)}>
+	<a class='row-link' {...entryLink(entry)}>
 		{
 			isProject ? (
 				<span class='row-date'>project</span>

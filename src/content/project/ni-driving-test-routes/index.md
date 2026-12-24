@@ -19,6 +19,7 @@ facts:
 shot:
   src: './homepage.png'
   alt: 'NI Driving Test Routes homepage: headline, call-to-action buttons and a road-sign photo'
+lens: { x: 0.79, y: 0.438, width: 4.6 }
 glance:
   does: 'A shop selling driving test route guides for the test centres in Northern Ireland.'
   did: 'Built the site and have looked after it since launch.'

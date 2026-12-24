@@ -31,6 +31,18 @@ export function entryHref(entry: Entry) {
 	return entry.collection === 'project' ? `/projects/${entry.id}/` : `/blog/${entry.id}/`
 }
 
+/**
+ * The attributes of a link to it. A project opens one way from everywhere: its close-up on the home page
+ * (/#<id>) first, then the case study. `data-closeup` is what BaseLayout.astro goes by; the address stays
+ * the case study's, for search engines and for a browser without scripts.
+ */
+export function entryLink(entry: Entry) {
+	return {
+		href: entryHref(entry),
+		'data-closeup': entry.collection === 'project' ? entry.id : undefined
+	}
+}
+
 /** Topics whose name is more than their slug with spaces. */
 const TOPIC: Record<string, string> = {
 	alsa: 'ALSA',

@@ -9,19 +9,25 @@ import { createIsland } from '../island.js'
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
 	// five of the poster's planets (x, y, size), spread round the star; the first project gets the largest
-	const PROJECTS = DATA.projects
-	;[
+	const SPOTS = [
 		[168.4, 122.9, 4.48],
 		[464.5, 397, 4.3],
 		[352, 141.5, 3.6],
 		[195.2, 328.6, 4.41],
 		[355.5, 518.3, 4.15]
-	].forEach(([x, y, r], i) => Object.assign(PROJECTS[i] || {}, { px: x, py: y, r }))
+	]
+	// every project has a close-up; the first five are also planets. The others have nothing at home: their
+	// close-up looks at a spot in the empty sky, far from everything that is drawn
+	const PROJECTS = DATA.projects,
+		PLANETS = PROJECTS.slice(0, SPOTS.length),
+		NOWHERE = [2850, 290, 4.15]
 	// poster px -> sky units (1 unit = 250 poster px), centred on the star
 	const POSTER = { sx: 347.3, sy: 289.5, unit: 250 }
-	PROJECTS.forEach((p) => {
-		p.x = (p.px - POSTER.sx) / POSTER.unit
-		p.y = (p.py - POSTER.sy) / POSTER.unit
+	PROJECTS.forEach((p, i) => {
+		const [x, y, r] = SPOTS[i] || NOWHERE
+		p.x = (x - POSTER.sx) / POSTER.unit
+		p.y = (y - POSTER.sy) / POSTER.unit
+		p.r = r
 	})
 
 	// ======================= setup =======================
@@ -87,8 +93,7 @@ import { createIsland } from '../island.js'
 		sideEl.classList.add('on')
 		riseIn(sideParts(), delay || 0)
 	}
-	const glanceEl = $('glance'),
-		pageEl = $('page')
+	const glanceEl = $('glance')
 	const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 	const D = (ms) => (RM ? 1 : ms)
 
@@ -155,7 +160,7 @@ import { createIsland } from '../island.js'
 			y = o.ry * Math.sin(a)
 		return [o.x + x * Math.cos(r) - y * Math.sin(r), o.y + x * Math.sin(r) + y * Math.cos(r)]
 	}
-	PROJECTS.forEach((p, i) => {
+	PLANETS.forEach((p, i) => {
 		let best = null
 		orbitLines.forEach((o) => {
 			for (let k = 0; k < 720; k++) {
@@ -176,7 +181,7 @@ import { createIsland } from '../island.js'
 		driftLast = now
 		if (RM || mode !== 'sky') return
 		driftT += dt
-		PROJECTS.forEach((p) => {
+		PLANETS.forEach((p) => {
 			const d = p.drift
 			;[p.x, p.y] = onLine(d.o, d.a + d.amp * Math.sin(driftT * d.w))
 		})
@@ -186,7 +191,7 @@ import { createIsland } from '../island.js'
 	// the whole composition (orbits + title) is centred on screen, not the star
 	const COMP = { cx: P2U(250 - POSTER.sx), cy: P2U(367 - POSTER.sy), w: P2U(470), h: P2U(650) }
 	const TITLE = { barY: P2U(612 - POSTER.sy) }
-	PROJECTS.forEach((p, i) => {
+	PLANETS.forEach((p, i) => {
 		p.birth = 2300 + i * 110
 		p.hover = 0
 	})
@@ -361,7 +366,12 @@ import { createIsland } from '../island.js'
 			layout.lx = short ? layout.R + 44 : Math.max(layout.R + 60, W * 0.5 - 220)
 			layout.ly = H * 0.5 + (short ? 22 : 0)
 			const left = layout.lx + layout.R + (short ? 44 : 64)
-			glanceAt(left, Math.max(76, H / 2 - 190), Math.min(400, W - left - (short ? 20 : 32)))
+			// on its side, a phone has the room for all three ways out in one row, and needs it
+			glanceAt(
+				left,
+				Math.max(76, H / 2 - 190),
+				Math.min(short ? 460 : 400, W - left - (short ? 20 : 32))
+			)
 		} else {
 			layout.R = Math.min(W * 0.32, H * (H < 720 ? 0.16 : 0.2))
 			layout.lx = W / 2
@@ -404,7 +414,7 @@ import { createIsland } from '../island.js'
 		labelFont()
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
-		const dots = PROJECTS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
+		const dots = PLANETS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
 			{ x: homeX, y: homeY, r: 27 * k },
 			{ ...at(moon), r: moon.r * k + 4 }
 		])
@@ -458,14 +468,14 @@ import { createIsland } from '../island.js'
 		}
 		const far = (p) => Math.hypot(p.x, p.y)
 		const best = [
-			PROJECTS,
-			PROJECTS.slice().reverse(),
-			PROJECTS.slice().sort((a, b) => far(a) - far(b)),
-			PROJECTS.slice().sort((a, b) => far(b) - far(a))
+			PLANETS,
+			PLANETS.slice().reverse(),
+			PLANETS.slice().sort((a, b) => far(a) - far(b)),
+			PLANETS.slice().sort((a, b) => far(b) - far(a))
 		]
 			.map(place)
 			.reduce((m, o) => (o.total < m.total ? o : m))
-		PROJECTS.forEach((p) => {
+		PLANETS.forEach((p) => {
 			p.side = best.sides.get(p)
 		})
 		try {
@@ -563,8 +573,6 @@ import { createIsland } from '../island.js'
 	}
 
 	const lens = new Tween(0) // 0 = no telescope, 1 = telescope fully in
-	const split = new Tween(0) // 0 = star whole, 1 = components out at the page's spine
-	const pageDim = new Tween(0) // dims the sky behind the page
 	const details = new Tween(1) // ticks, crosshair, star rings: only shown at rest
 
 	const flip = new Tween(0),
@@ -586,27 +594,24 @@ import { createIsland } from '../island.js'
 				: 'circle(' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
 		if (flip.v >= 1 !== whiteMode) setWhite(flip.v >= 1)
 	}
-	// ---- one address per place: /#writing, /#pacioli, /#pacioli+more. Back and forward move the camera ----
+	// ---- one address per place: /#writing, /#pacioli. Back and forward move the camera ----
 	let wanted = null
 	const addressOf = (h) => (h ? '#' + h : location.pathname + location.search)
 	function setHash(h) {
 		if (wanted !== null || location.hash.slice(1).split('/')[0] === h) return
 		history.pushState(null, '', addressOf(h))
 	}
-	let more = false // on the project's page, one step past its close-up
 	const PLACES = { __proto__: null, writing: 'writing', contact: 'work', about: 'about' }
 	const placeHash = () =>
-		focus
-			? focus.id + (more ? '+more' : '')
-			: Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
+		focus ? focus.id : Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
 	// the place the address asks for. /#writing/<post> is writing with that post's star lit.
-	// For an address that is no place, stay here and put the right one back.
+	// For an address that is no place, stay here and put the right one back. (/#pacioli+more was once a page of
+	// its own; it opens the close-up.)
 	function readHash() {
 		const asked = location.hash.slice(1),
 			[id, rest] = asked.toLowerCase().split(/[+/]/)
 		let h = asked ? placeHash() : ''
-		if (PROJECTS.some((p) => p.id === id)) h = id + (rest === 'more' ? '+more' : '')
-		else if (PLACES[id]) h = id
+		if (PLACES[id] || PROJECTS.some((p) => p.id === id)) h = id
 		if (id === 'writing' && rest) {
 			const s = far.stars.find((q) => q.post && q.post.el.pathname.split('/')[2] === rest)
 			if (s) {
@@ -625,17 +630,14 @@ import { createIsland } from '../island.js'
 	})
 	function routeTick() {
 		if (wanted === null || navMoving()) return
-		const [id, deeper] = wanted.split('+'),
-			p = PROJECTS.find((q) => q.id === id)
 		if (wanted === placeHash()) {
 			wanted = null
 			return
 		}
-		if (p && p === focus && mode === 'page') closePage(false)
-		else if (p && p === focus && deeper) seeMore()
-		else if (!p) go(PLACES[wanted] || 'projects')
-		else if (mode === 'sky') openLens(p)
-		else cutTo('projects', p, !!deeper)
+		const p = PROJECTS.find((q) => q.id === wanted)
+		if (!p) go(PLACES[wanted] || 'projects')
+		else if (mode === 'sky' && PLANETS.includes(p)) openLens(p)
+		else cutTo('projects', p)
 	}
 
 	// ---- leaving for a real page (a case study, a post): this place gathers into the black circle, and the
@@ -671,7 +673,7 @@ import { createIsland } from '../island.js'
 		if (!leaving) return
 		queued = flyNext = null
 		escLater = false
-		open(place, focus, more, place === 'writing' && farFocus)
+		open(place, focus, place === 'writing' && farFocus)
 	}
 	// the load was stopped (Safari and Firefox may not say so; then the wait above ends it). A step back stops it
 	// too, and is answered by turnBack.
@@ -691,20 +693,19 @@ import { createIsland } from '../island.js'
 		const went = wanted
 		let h = wanted ?? mine
 		if (escLater) {
-			h = h.endsWith('+more') ? h.slice(0, -5) : ''
-			byKey = true
+			h = ''
+			standAt = starBtn
 		} else if (queued !== null) h = Object.keys(PLACES).find((k) => PLACES[k] === queued) || ''
 		queued = flyNext = wanted = null
 		escLater = false
-		const [id, deeper] = h.split('+'),
-			p = PROJECTS.find((q) => q.id === id),
-			to = PLACES[id] || 'projects'
+		const p = PROJECTS.find((q) => q.id === h),
+			to = PLACES[h] || 'projects'
 		if (forPage && went === null) setHash(h)
 		else if (h !== went) history.replaceState(null, '', addressOf(h)) // never seen: no step of its own
 		place = to
 		setCur()
 		island.setPlace(p ? p.name : island.words[to])
-		open(to, p, !!deeper, location.hash.startsWith('#writing/') && farFocus)
+		open(to, p, location.hash.startsWith('#writing/') && farFocus)
 		return true
 	}
 	document.addEventListener('click', (e) => {
@@ -712,11 +713,10 @@ import { createIsland } from '../island.js'
 		if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 			return
 		e.preventDefault()
-		// what Back should find again: the star that was lit, or how far down the page was
+		// what Back should find again: the star that was lit
 		const inWriting = place === 'writing' && !focus
 		if (inWriting && farFocus)
 			history.replaceState(null, '', '#writing/' + farFocus.post.el.pathname.split('/')[2])
-		else if (more) history.replaceState({ y: pageEl.scrollTop }, '')
 		leaveTo(
 			a.href,
 			inWriting &&
@@ -728,11 +728,10 @@ import { createIsland } from '../island.js'
 	})
 
 	// ======================= state =======================
-	let mode = 'intro' // intro | reveal | sky | toLens | lens | splitting | page | merging | toSky,
+	let mode = 'intro' // intro | reveal | sky | toLens | lens | toSky,
 	// move | gather | away | open (between places), and at each place: work, about, writing; launch
 	let t0 = 0,
-		focus = null,
-		targets = []
+		focus = null
 	let mx = 0,
 		my = 0,
 		tx = 0,
@@ -759,7 +758,7 @@ import { createIsland } from '../island.js'
 	;['mouseleave', 'blur'].forEach((e) => starBtn.addEventListener(e, () => (starHover.on = false)))
 	$('pbtns').appendChild(starBtn)
 	// project buttons (real buttons over the stars, for mouse and keyboard)
-	const pbtns = PROJECTS.map((p) => {
+	const pbtns = PLANETS.map((p) => {
 		const b = document.createElement('button')
 		b.type = 'button'
 		b.className = 'pbtn'
@@ -882,9 +881,8 @@ import { createIsland } from '../island.js'
 	function wrapUnit(btn) {
 		if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains('rw'))
 			return
-		const blockish = btn.tagName === 'DIV' || btn.tagName === 'NAV'
-		const o = document.createElement(blockish ? 'div' : 'span')
-		o.className = 'rw unit' + (blockish ? ' block' : '')
+		const o = document.createElement('span')
+		o.className = 'rw unit'
 		btn.parentNode.insertBefore(o, btn)
 		o.appendChild(btn)
 		btn.classList.add('ri')
@@ -894,11 +892,7 @@ import { createIsland } from '../island.js'
 		const items = []
 		els.forEach((el) => {
 			if (!el) return
-			if (
-				el.classList.contains('btn') ||
-				el.classList.contains('spectrum') ||
-				el.hasAttribute('data-unit')
-			) {
+			if (el.classList.contains('btn') || el.hasAttribute('data-unit')) {
 				wrapUnit(el)
 				items.push({ ri: el, box: el.parentNode })
 				return
@@ -997,16 +991,9 @@ import { createIsland } from '../island.js'
 		[$('gName'), $('gLine')],
 		[...$('gList').children],
 		[$('gMeta')],
-		[$('seeMore'), $('closeLens')]
+		[$('gCase'), $('closeLens'), $('gAll')]
 	]
-	const glanceParts = () => [
-		$('gName'),
-		$('gLine'),
-		...$('gList').children,
-		$('gMeta'),
-		$('seeMore'),
-		$('closeLens')
-	]
+	const glanceParts = () => glanceBlocks().flat()
 
 	// ---- what the telescope sees: the project's own screenshot. It comes in out of focus and sharpens, and the
 	// mouse looks around in it. The day layer shows everything as its negative, so by day the picture is
@@ -1016,7 +1003,7 @@ import { createIsland } from '../island.js'
 	function loadShot(p) {
 		if (p.img) return
 		p.img = new Image()
-		p.img.src = p.shot.src
+		p.img.src = p.shot
 	}
 	function shotLayers(p) {
 		if (!p.img || !p.img.complete || !p.img.naturalWidth) return null
@@ -1107,6 +1094,7 @@ import { createIsland } from '../island.js'
 		})
 		$('gMeta').textContent = stackLine(p.stack)
 		$('gMeta').style.whiteSpace = 'pre-line'
+		$('gCase').href = p.href
 		;['gName', 'gLine', 'gMeta'].forEach((id) => {
 			$(id).dataset.split = ''
 		})
@@ -1144,13 +1132,19 @@ import { createIsland } from '../island.js'
 		setTimeout(
 			() => {
 				mode = 'lens'
-				$('seeMore').focus({ preventScroll: true })
+				$('gCase').focus({ preventScroll: true })
 			},
 			D(CAMERA_MS * 0.8)
 		)
 	}
 	function closeLens() {
 		if (mode !== 'lens') return
+		if (!PLANETS.includes(focus)) {
+			// no planet to go back to: home opens out of the circle, and the keyboard is at the way to the list
+			standAt = sideEl.querySelector('.s-all a')
+			cutTo('projects')
+			return
+		}
 		mode = 'toSky'
 		setHash('')
 		pic.set(0, 260, easeOutCubic)
@@ -1164,332 +1158,13 @@ import { createIsland } from '../island.js'
 		setTimeout(
 			() => {
 				cam.jump(HOME_CAM)
-				const i = PROJECTS.indexOf(focus)
+				const i = PLANETS.indexOf(focus)
 				focus = null
 				homeAgain()
-				if (i >= 0) pbtns[i].focus({ preventScroll: true })
+				pbtns[i].focus({ preventScroll: true })
 			},
 			D(CAMERA_MS + 50)
 		)
-	}
-
-	// the project page: one piece of the star for each section, all from the case study's own frontmatter
-	function buildPage(p) {
-		const secs = p.sections
-			.map((s) => {
-				const n = p.stack.length
-				const spectrum =
-					s.spectrum && n > 1
-						? '<div class="spectrum" aria-hidden="true">' +
-							p.stack
-								.map(
-									(_, k) =>
-										'<span class="ln" style="left:' +
-										(12 + (76 * k) / Math.max(1, n - 1)) +
-										'%"></span>'
-								)
-								.join('') +
-							'</div>'
-						: ''
-				const body = s.p ? '<p class="body">' + esc(s.p) + '</p>' : ''
-				const list = s.list
-					? '<ul class="p-list">' + s.list.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>'
-					: ''
-				const shot = s.shot
-					? '<div class="p-shot" data-unit><img class="keep" src="' +
-						esc(p.shot.src) +
-						'" alt="' +
-						esc(p.shot.alt) +
-						'" width="' +
-						p.shot.width +
-						'" height="' +
-						p.shot.height +
-						'"></div>'
-					: ''
-				return (
-					'<li class="sec"><span class="node" aria-hidden="true"><i></i></span><div><h2>' +
-					esc(s.h) +
-					'</h2>' +
-					body +
-					list +
-					spectrum +
-					shot +
-					'</div></li>'
-				)
-			})
-			.join('')
-		const links = p.links
-			.map(
-				(l) =>
-					'<a class="btn line" href="' +
-					esc(l.url) +
-					'" target="_blank" rel="noopener noreferrer">' +
-					esc(l.label) +
-					' ↗' +
-					'</a>'
-			)
-			.join('')
-		pageEl.innerHTML =
-			'<div class="page-inner">' +
-			'<div class="page-top"><button class="btn line" type="button" data-act="back">back to the planet</button>' +
-			'<button class="btn line" type="button" data-act="sky">back to the sky</button></div>' +
-			'<h1 class="p-title" id="pTitle">' +
-			esc(p.name) +
-			'</h1>' +
-			'<ol class="sections"><li class="spine" aria-hidden="true"></li>' +
-			secs +
-			'</ol>' +
-			'<div class="p-foot"><a class="btn solid" data-fly href="' +
-			esc(p.href) +
-			'">read the case study</a>' +
-			links +
-			'</div>' +
-			'</div>'
-		pageEl
-			.querySelectorAll('[data-act]')
-			.forEach((b) => b.addEventListener('click', () => closePage(b.dataset.act === 'sky')))
-	}
-
-	function layoutSpine() {
-		const list = pageEl.querySelector('.sections'),
-			spine = pageEl.querySelector('.spine')
-		if (!list || !spine) return
-		const base = list.getBoundingClientRect().top
-		const cs = [...list.querySelectorAll('.node')].map((n) => {
-			const r = n.getBoundingClientRect()
-			return r.top + r.height / 2 - base
-		})
-		if (cs.length < 2) return
-		const top = cs[0],
-			len = cs[cs.length - 1] - cs[0],
-			GAP = 18 // ring radius 12 + 6 px of air
-		spine.style.top = top + 'px'
-		spine.style.height = len + 'px'
-		const stops = []
-		cs.forEach((c) => {
-			const y = c - top
-			stops.push(
-				'#000 ' + Math.max(0, y - GAP) + 'px',
-				'transparent ' + Math.max(0, y - GAP) + 'px',
-				'transparent ' + (y + GAP) + 'px',
-				'#000 ' + (y + GAP) + 'px'
-			)
-		})
-		const m = 'linear-gradient(to bottom, ' + stops.join(', ') + ')'
-		spine.style.webkitMaskImage = m
-		spine.style.maskImage = m
-	}
-	window.addEventListener('resize', () => {
-		if (mode === 'page') layoutSpine()
-	})
-	function seeMore() {
-		if (mode !== 'lens') return
-		more = true
-		setHash(placeHash())
-		buildPage(focus)
-		ringOn = []
-		// lay the page out invisibly, then find where each section's star will sit
-		pageEl.classList.add('measure')
-		pageEl.scrollTop = (wanted !== null && history.state?.y) || 0 // forward again: where you were
-		targets = Array.from(pageEl.querySelectorAll('.node')).map((n) => {
-			const r = n.getBoundingClientRect()
-			const cy = r.top + r.height / 2
-			return { x: r.left + r.width / 2, y: cy < -40 ? -60 : cy < H + 40 ? cy : H + 60 }
-		})
-		layoutSpine()
-		pageEl.classList.remove('measure')
-		mode = 'splitting'
-		// Everything starts at once: the panel leaves, the components launch one after another
-		// (each launch kicks the telescope smaller), and the page fades in while they are still flying.
-		// 1) the panel's lines sink away quickly, and the telescope's details go with them
-		const outMs = riseOut(glanceParts())
-		glanceEl.inert = true
-		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))
-		details.set(0, 180, easeOutCubic)
-		pic.set(0, 180, easeOutCubic)
-		// 2) while the pieces fly, nothing else is on screen: only the star, one ring and the streaks
-		startFx('split')
-		pageDim.set(1, 1100, easeInOutCubic)
-		pageEl.classList.add('arriving')
-		// 3) the page's text rises while the pieces are making their long, soft landing
-		// the last piece is within ~4 px and barely moving at 78% of its flight: that is "in place"
-		const n = focus.sections.length
-		const inPlace = fx.start[n - 1] + fx.dur * 0.78
-		pageEl.classList.remove('drawn')
-		setTimeout(() => {
-			pageEl.classList.add('on', 'drawn')
-			risePage()
-		}, D(inPlace))
-		const end = fxEnd()
-		setTimeout(() => {
-			// NO hand-over: the page's own markers stay hidden and the canvas keeps drawing the very
-			// same dots, following the page as it scrolls (two renderers never draw the same dot)
-			mode = 'page'
-			fx = null
-			liveTick()
-			const first = pageEl.querySelector('[data-act="back"]')
-			if (first) first.focus({ preventScroll: true })
-		}, D(end))
-	}
-	// blocks: the header, then each section (number, heading, text, spectrum), then the footer
-	function risePage() {
-		const q = (root, sel) => [...root.querySelectorAll(sel)]
-		riseBlocks(
-			[
-				q(pageEl, '.page-top .btn, .p-title'),
-				...q(pageEl, '.sec').map((sec) => q(sec, 'h2, p.body, .p-list li, .spectrum, .p-shot')),
-				q(pageEl, '.p-foot .btn')
-			],
-			0
-		)
-	}
-	function closePage(toSky) {
-		if (mode !== 'page') return
-		more = false
-		if (!toSky) setHash(placeHash())
-		// measure from where the reader scrolled to, so the stars fly back from the right places
-		targets = Array.from(pageEl.querySelectorAll('.node')).map((n) => {
-			const r = n.getBoundingClientRect()
-			const cy = r.top + r.height / 2
-			return { x: r.left + r.width / 2, y: cy < -40 ? -60 : cy > H + 40 ? H + 60 : cy }
-		})
-		mode = 'merging'
-		if (toSky) {
-			setHash('')
-			island.setPlace('projects')
-		}
-		// Everything starts at once: the page fades and blurs away while the stars are already
-		// flying home. Each one that lands hits the star and pushes the telescope open a little more.
-		pageEl.classList.add('arriving')
-		pageEl.classList.remove('on')
-		startFx('merge')
-		details.set(0, 1, easeOutCubic)
-		pageDim.set(0, 1200, easeInOutCubic)
-		const end = fxEnd()
-		if (!toSky) {
-			// the hits are over and the telescope is easing down: reveal its details during that settle
-			const settleAt = fx.c + Z0 * SIGMA
-			setTimeout(() => details.set(1, D(end - settleAt), easeInOutCubic), D(settleAt))
-			setTimeout(
-				() => {
-					glanceEl.inert = false
-					glanceEl.classList.add('on')
-					riseBlocks(glanceBlocks(), 0)
-				},
-				D(settleAt + 120)
-			)
-		}
-		const mine = fx
-		if (toSky)
-			setTimeout(
-				() => {
-					mode = 'lens'
-					closeLens()
-				},
-				D(fx.c + Z0 * SIGMA)
-			)
-		setTimeout(
-			() => {
-				pageEl.classList.remove('arriving')
-				if (fx === mine) fx = null
-				if (toSky) return
-				mode = 'lens'
-				$('seeMore').focus({ preventScroll: true })
-			},
-			D(end + 20)
-		)
-	}
-
-	// ---- split / merge choreography ----
-	// The hits follow a tight bell curve: sparse at the start, densest in the middle, sparse at the end.
-	// The telescope opens on the SAME bell (its opening speed IS the bell), so every hit lands
-	// exactly as the ring passes another equal step of its way open. One motion, not five.
-	const SPLIT_EASE = bezier(0.2, 0.7, 0.2, 1) // launches hard, lands softly on the page
-	const MERGE_EASE = bezier(0.55, 0, 0.9, 0.45) // accelerates all the way in, so it lands with impact
-	const SIGMA = 120 // width of the bell in ms: smaller = tighter peak
-	const Z0 = 2.3 // how far out on the bell the motion starts and ends
-	// the long settle: the bell does most of the opening, then a slow ease-out carries the last part
-	const BELL_SHARE = 0.8 // how much of the opening the hits do
-	const TAIL_MS = 1150 // length of the settle (it starts a little before the peak)
-	const TAIL_EASE = bezier(0.3, 0, 0.1, 1) // starts at zero speed, so it blends in, then eases down long
-	function erf(x) {
-		const sg = Math.sign(x)
-		x = Math.abs(x)
-		const t = 1 / (1 + 0.3275911 * x)
-		const y =
-			1 -
-			((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
-				t *
-				Math.exp(-x * x)
-		return sg * y
-	}
-	const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2))
-	const bellP = (z) => clamp((Phi(z) - Phi(-Z0)) / (Phi(Z0) - Phi(-Z0))) // 0..1 progress along the bell
-	function bellInv(p) {
-		let lo = -Z0,
-			hi = Z0
-		for (let k = 0; k < 40; k++) {
-			const m = (lo + hi) / 2
-			if (bellP(m) < p) lo = m
-			else hi = m
-		}
-		return (lo + hi) / 2
-	}
-	let fx = null
-	const impacts = [] // brightness flicks on the star
-	function startFx(kind) {
-		const n = focus.sections.length
-		const dur = kind === 'split' ? 1050 : 760
-		// each hit (merge) or launch (split) sits at an equal step of the bell
-		const zs = Array.from({ length: n }, (_, i) => bellInv((i + 0.5) / n))
-		const c = kind === 'merge' ? dur + Z0 * SIGMA : Z0 * SIGMA // the bell's peak, ms after start
-		const hit = zs.map((z) => c + z * SIGMA)
-		const start = kind === 'merge' ? hit.map((h) => h - dur) : hit.slice()
-		const strong = zs.map((z) => 0.55 + 0.45 * Math.exp((-z * z) / 2)) // strongest in the middle
-		fx = {
-			kind,
-			t0: performance.now(),
-			dur,
-			c,
-			hit,
-			start,
-			strong,
-			fired: new Array(n).fill(false),
-			tailStart: c - SIGMA
-		}
-		if (RM) {
-			fx.c = 0
-			fx.dur = 1
-			fx.hit = fx.hit.map(() => 0)
-			fx.start = fx.start.map(() => 0)
-		}
-	}
-	function fxEnd() {
-		const bellEnd = fx.kind === 'merge' ? fx.tailStart + TAIL_MS : fx.c + Z0 * SIGMA
-		return Math.max(bellEnd, ...fx.start.map((t) => t + fx.dur))
-	}
-	// how open the telescope is right now: 0 = nothing, 1 = fully open
-	function openAmount(now) {
-		if (!fx) return mode === 'page' ? 0 : 1
-		if (RM) return fx.kind === 'merge' ? 1 : 0
-		const p = bellP((now - fx.t0 - fx.c) / SIGMA)
-		if (fx.kind !== 'merge') return 1 - p
-		const tail = TAIL_EASE(clamp((now - fx.t0 - fx.tailStart) / TAIL_MS))
-		return BELL_SHARE * p + (1 - BELL_SHARE) * tail
-	}
-	function fxProgress(i, now) {
-		if (!fx) return mode === 'page' || mode === 'splitting' ? 1 : 0
-		const raw = clamp((now - fx.t0 - fx.start[i]) / fx.dur)
-		// 0 = at the star, 1 = at the page
-		return fx.kind === 'split' ? SPLIT_EASE(raw) : 1 - MERGE_EASE(raw)
-	}
-	function fxEvents(now) {
-		if (!fx) return
-		for (let i = 0; i < fx.hit.length; i++) {
-			if (fx.fired[i] || now < fx.t0 + fx.hit[i]) continue
-			fx.fired[i] = true
-			impacts.push({ t: now, strong: fx.kind === 'merge' ? fx.strong[i] : fx.strong[i] * 0.5 })
-		}
 	}
 
 	// the gate opens to any key, click, tap or scroll, and by itself after a few seconds; it is shown once per visit
@@ -1505,7 +1180,6 @@ import { createIsland } from '../island.js'
 	riseIn([startBtn], 400) // the very first text on screen
 	hit.addEventListener('click', start)
 	replayBtn.addEventListener('click', replay)
-	$('seeMore').addEventListener('click', seeMore)
 	$('closeLens').addEventListener('click', closeLens)
 	window.addEventListener('keydown', (e) => {
 		if (e.key !== 'Escape') return
@@ -1521,10 +1195,9 @@ import { createIsland } from '../island.js'
 	})
 	let escLater = false
 	function stepOut() {
-		if (mode === 'page') closePage(false)
-		else if (mode === 'lens') closeLens()
+		if (mode === 'lens') closeLens()
 		else if (mode === 'work' || mode === 'about' || mode === 'writing') {
-			byKey = true
+			standAt = starBtn
 			go('projects')
 		}
 	}
@@ -1564,7 +1237,7 @@ import { createIsland } from '../island.js'
 		island.setCur(place)
 	}
 	function navMoving() {
-		return !['writing', 'sky', 'lens', 'page', 'work', 'about'].includes(mode)
+		return !['writing', 'sky', 'lens', 'work', 'about'].includes(mode)
 	}
 	let navWasMoving = true
 	function navWatchMoves() {
@@ -1602,9 +1275,8 @@ import { createIsland } from '../island.js'
 			turnBack()
 			return
 		}
-		if (mode === 'page' || mode === 'lens') {
+		if (mode === 'lens') {
 			if (target !== 'projects') cutTo(target)
-			else if (mode === 'page') closePage(true)
 			else closeLens()
 		} else if (target !== place) travel(target)
 	}
@@ -1622,8 +1294,6 @@ import { createIsland } from '../island.js'
 		const on = mode === 'sky'
 		if (on !== homeLive) homeOnly.forEach((el) => (el.inert = !on))
 		homeLive = on
-		const open = mode === 'page'
-		if (pageEl.inert === open) pageEl.inert = !open
 	}
 	// each place has its own name in the tab and in the browser's history
 	const homeTitle = document.title,
@@ -1634,7 +1304,7 @@ import { createIsland } from '../island.js'
 			title = name ? name + homeTitle.slice(homeTitle.indexOf(' • ')) : homeTitle
 		if (document.title !== title) document.title = title
 	}
-	let byKey = false // left a place with Escape: the keyboard needs somewhere to stand at home
+	let standAt = null // where the keyboard goes on at home, when the way there was not from a planet
 	function homeAgain() {
 		mode = 'sky'
 		liveTick()
@@ -1642,8 +1312,8 @@ import { createIsland } from '../island.js'
 		pbtns.forEach((b) => b.classList.add('on'))
 		if (!replayBtn.classList.contains('on')) riseIn(cornerBtns, 0)
 		corner(true)
-		if (byKey) starBtn.focus({ preventScroll: true })
-		byKey = false
+		standAt?.focus({ preventScroll: true })
+		standAt = null
 	}
 	function homeText() {
 		if (!nameEl.classList.contains('dim')) return
@@ -1666,7 +1336,7 @@ import { createIsland } from '../island.js'
 		projects() {
 			if (pbtns.includes(document.activeElement)) document.activeElement.blur()
 			pbtns.forEach((b) => b.classList.remove('on'))
-			PROJECTS.forEach((p) => setHover(p, false))
+			PLANETS.forEach((p) => setHover(p, false))
 			corner(false)
 			dimHome()
 		},
@@ -1720,7 +1390,7 @@ import { createIsland } from '../island.js'
 		workEl.classList.toggle('on', to === 'work')
 		still(lens, p ? 1 : 0)
 		still(details, 1)
-		;[split, pageDim, pic, focusPull].forEach((tw) => still(tw, 0))
+		;[pic, focusPull].forEach((tw) => still(tw, 0))
 	}
 	function travel(to) {
 		const from = place
@@ -1773,7 +1443,7 @@ import { createIsland } from '../island.js'
 	let gateAt = null, // the place that is gathering or opening
 		gateR = 0, // the size of the star it gathers round, at the place itself
 		gatePic = false // the telescope has its picture; without one, its planet is what becomes the circle
-	const spot = () => (mode === 'lens' || mode === 'page' ? mode : place)
+	const spot = () => (mode === 'lens' ? mode : place)
 	const dotCam = (c, zoom) => ({ fx: c.fx, fy: c.fy, zoom, sx: DOT.x, sy: DOT.y })
 	// the sky at a place, described as "this star, where it sits on screen"; and how small it is in the circle
 	function anchored(at, star) {
@@ -1796,12 +1466,6 @@ import { createIsland } from '../island.js'
 		sx: DOT.x,
 		sy: DOT.y
 	})
-	const nodesNow = () =>
-		[...pageEl.querySelectorAll('.node')].map((n) => {
-			const r = n.getBoundingClientRect(),
-				y = r.top + r.height / 2
-			return { x: r.left + r.width / 2, y: Math.max(-60, Math.min(H + 60, y)) }
-		})
 	function gather(then, star) {
 		const at = spot()
 		mode = 'gather'
@@ -1812,10 +1476,6 @@ import { createIsland } from '../island.js'
 			setTimeout(() => glanceEl.classList.remove('on'), D(out))
 			details.set(0, 220, easeOutCubic)
 			gatePic = pic.v > 0.5 && !!shotLayers(focus)
-		} else if (at === 'page') {
-			targets = nodesNow()
-			pageEl.classList.add('cut')
-			pageEl.classList.remove('on')
 		} else hideText[at]()
 		still(gate, 0)
 		gate.set(1, GATHER_MS, GATHER_EASE)
@@ -1836,7 +1496,6 @@ import { createIsland } from '../island.js'
 		}
 		setTimeout(
 			() => {
-				pageEl.classList.remove('cut')
 				workEl.classList.remove('on')
 				rkIdle()
 				then()
@@ -1844,15 +1503,13 @@ import { createIsland } from '../island.js'
 			D(GATHER_MS * 0.95)
 		)
 	}
-	// p: a project's close-up; deep: its page, one step further
-	function open(to, p, deep, star) {
-		const at = p ? (deep ? 'page' : 'lens') : to,
+	// p: a project's close-up
+	function open(to, p, star) {
+		const at = p ? 'lens' : to,
 			ms = at === 'about' ? OPEN_MS + 200 : OPEN_MS
 		clearTimeout(stay)
 		leaving = false
-		fx = null
 		focus = p || null
-		more = !!deep
 		dimHome()
 		setScene(to, p)
 		mode = 'open'
@@ -1863,17 +1520,15 @@ import { createIsland } from '../island.js'
 			loadShot(p)
 			writeGlance(p)
 			still(details, 0)
-			gatePic = !deep && !!shotLayers(p)
-			if (deep) openPage(p, ms)
-			else
-				setTimeout(
-					() => {
-						glanceEl.inert = false
-						glanceEl.classList.add('on')
-						riseBlocks(glanceBlocks(), 0)
-					},
-					D(ms * TEXT_AT)
-				)
+			gatePic = !!shotLayers(p)
+			setTimeout(
+				() => {
+					glanceEl.inert = false
+					glanceEl.classList.add('on')
+					riseBlocks(glanceBlocks(), 0)
+				},
+				D(ms * TEXT_AT)
+			)
 		} else if (to === 'about') {
 			dive = makeDive(aboutDot())
 			cam.jump(dive.base)
@@ -1893,45 +1548,19 @@ import { createIsland } from '../island.js'
 				mode = p ? at : to
 				gateAt = null
 				if (p) {
-					if (deep) {
-						layoutSpine()
-						pageEl.querySelector('[data-act="back"]').focus({ preventScroll: true })
-					} else {
-						details.set(1, 420, easeOutCubic)
-						if (gatePic) [pic, focusPull].forEach((tw) => still(tw, 1))
-						else still(pic, 0)
-					}
+					details.set(1, 420, easeOutCubic)
+					if (gatePic) [pic, focusPull].forEach((tw) => still(tw, 1))
+					else still(pic, 0)
 				} else if (to !== 'work') setScene(to)
 				if (at === 'projects') homeAgain()
 			},
 			D(ms + 30)
 		)
 	}
-	function openPage(p, ms) {
-		buildPage(p)
-		ringOn = []
-		pageEl.classList.add('measure', 'arriving')
-		pageEl.classList.remove('drawn')
-		pageEl.scrollTop = history.state?.y || 0 // back from its case study: where you were
-		targets = nodesNow()
-		layoutSpine()
-		pageEl.classList.remove('measure')
-		still(pageDim, 1)
-		setTimeout(
-			() => {
-				pageEl.classList.add('on', 'drawn')
-				risePage()
-			},
-			D(ms * TEXT_AT)
-		)
-	}
-	function cutTo(to, p, deep) {
+	function cutTo(to, p) {
 		const old = focus,
-			mine = p
-				? p.id + (deep ? '+more' : '')
-				: Object.keys(PLACES).find((k) => PLACES[k] === to) || ''
-		gather(() => divert(mine) || open(to, p, deep))
-		more = !!deep
+			mine = p ? p.id : Object.keys(PLACES).find((k) => PLACES[k] === to) || ''
+		gather(() => divert(mine) || open(to, p))
 		focus = p || null
 		headFor(to)
 		if (p) island.setPlace(p.name)
@@ -1954,7 +1583,7 @@ import { createIsland } from '../island.js'
 			ctx.stroke()
 		}
 	}
-	// the flight check, a telescope or a project's page on its way into the circle or out of it
+	// the flight check or a telescope on its way into the circle or out of it
 	function drawGate(now) {
 		gate.update(now)
 		const g = mode === 'away' ? 1 : gate.v,
@@ -1972,7 +1601,7 @@ import { createIsland } from '../island.js'
 			// the circle rides on the rocket, which grows out of it
 			const q = clamp((rkc.zl.v / Math.log(TINY) - 0.62) / 0.38)
 			dot(rkc.ax.v * W, rkc.ay.v * H, DOT.r * q * q * (3 - 2 * q), 1)
-		} else if (gateAt === 'lens') {
+		} else {
 			// the eyepiece itself is the circle: it closes over the picture, or opens on it
 			const lx = lerp(layout.lx, x, g),
 				ly = lerp(layout.ly, y, g),
@@ -1986,13 +1615,6 @@ import { createIsland } from '../island.js'
 			}
 			details.update(now)
 			eyepiece(lx, ly, gatePic ? r : lerp(layout.R, DOT.r, g), 1 - soft(0, 0.5), now)
-		} else {
-			const n = targets.length
-			targets.forEach((q, i) => {
-				const k = clamp(g * 1.25 - (0.25 * i) / Math.max(1, n - 1))
-				dot(lerp(q.x, x, k), lerp(q.y, y, k), 4.5, 1)
-			})
-			dot(x, y, DOT.r * soft(0.55, 1), 1)
 		}
 	}
 	// the next page starts from the circle this one ended on
@@ -2005,7 +1627,7 @@ import { createIsland } from '../island.js'
 	}
 	// from another page of the site, or straight to one place: the page is white with the circle on it from its
 	// first paint (.seed), and the place opens out of that. No opening, no stop at home.
-	function arrive(to, p, deep, star) {
+	function arrive(to, p, star) {
 		mode = 'away'
 		noteSeen()
 		startBtn.classList.add('gone')
@@ -2026,13 +1648,14 @@ import { createIsland } from '../island.js'
 		setCur()
 		island.placeNow(p ? p.name : island.words[to])
 		if (p) loadShot(p)
-		// the text splits into lines when it rises, so its fonts come first (but never hold the page up for long)
+		// the text splits into lines when it rises, so its fonts come first, and the close-up opens on its picture
+		// (but neither holds the page up for long)
 		Promise.race([
-			document.fonts ? document.fonts.ready : null,
+			Promise.all([document.fonts?.ready, p?.img.decode().catch(() => {})]),
 			new Promise((done) => setTimeout(done, 500))
 		]).then(() => {
 			resize()
-			open(to, p, deep, star)
+			open(to, p, star)
 		})
 	}
 
@@ -3517,7 +3140,6 @@ import { createIsland } from '../island.js'
 		ctx.stroke()
 	}
 	let seedEl = $('seed')
-	let ringOn = [] // 'see more': how far the ring is in, for each section
 	let frozen = false // the sky behind the flight check: wiped once, then left alone
 	function frame(now) {
 		navWatchMoves()
@@ -3554,7 +3176,7 @@ import { createIsland } from '../island.js'
 			seedEl.remove() // from here on the circle is drawn on the canvas
 			seedEl = null
 		}
-		if (mode === 'away' || gateAt === 'work' || gateAt === 'lens' || gateAt === 'page') {
+		if (mode === 'away' || gateAt === 'work' || gateAt === 'lens') {
 			drawGate(now)
 			requestAnimationFrame(frame)
 			return
@@ -3572,8 +3194,6 @@ import { createIsland } from '../island.js'
 		cam.update(now)
 		applyDive()
 		lens.update(now)
-		split.update(now)
-		pageDim.update(now)
 		details.update(now)
 		pic.update(now)
 		focusPull.update(now)
@@ -3609,7 +3229,6 @@ import { createIsland } from '../island.js'
 			x: cam.sx.v * W + (x * ex - cam.fx.v) * U * zoom - mx * 14 * (depth || 1) * par,
 			y: cam.sy.v * H + (y * ex - cam.fy.v) * U * zoom - my * 14 * (depth || 1) * par
 		})
-		const dim = 1 - pageDim.v * 0.75
 
 		// ---- text and the telescope rim: lines stay clear of them ----
 		const holes = [],
@@ -3617,7 +3236,7 @@ import { createIsland } from '../island.js'
 		labelFont()
 		// names stay on screen at home; once the camera goes in, they leave with their planets
 		const slack = 2 * U * Math.max(0, zoom - 1)
-		const projPos = PROJECTS.map((p) => {
+		const projPos = PLANETS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
 			const label = p.name
@@ -3639,11 +3258,11 @@ import { createIsland } from '../island.js'
 		tagFont()
 		projPos.forEach((q, i) => {
 			if (q.ta < 0.02) return
-			const tw = ctx.measureText(PROJECTS[i].tag).width
+			const tw = ctx.measureText(PLANETS[i].tag).width
 			q.tx = Math.max(tw / 2 + 14, Math.min(W - tw / 2 - 14, q.lx))
 			const w = (tw + 20) * q.ta // the lines draw back as it fades in
-			q.ty = q.ly + (PROJECTS[i].side.startsWith('above') ? -18 : 18)
-			holes.push({ x: q.tx - w / 2, y: q.ty - 13, w, h: 20, own: PROJECTS[i] })
+			q.ty = q.ly + (PLANETS[i].side.startsWith('above') ? -18 : 18)
+			holes.push({ x: q.tx - w / 2, y: q.ty - 13, w, h: 20, own: PLANETS[i] })
 		})
 		labelFont()
 		if (sideEl.classList.contains('on') && !sideEl.classList.contains('dim') && lens.v < 0.01) {
@@ -3660,14 +3279,12 @@ import { createIsland } from '../island.js'
 		}
 		let rim = null
 		if (lens.v > 0.001 && focus) {
-			const diag = Math.sqrt(W * W + H * H)
-			const isSettled =
-				fx || mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
-			const holeR = Math.exp(lerp(Math.log(diag), Math.log(layout.R), lens.v))
+			// the lens closes in log space on the camera curve, all the way to the end, and rides with the star
+			// (the camera's anchor), so it closes around it in sync
 			rim = {
 				x: cam.sx.v * W,
 				y: cam.sy.v * H,
-				r: holeR * (0.33 + 0.67 * (isSettled ? openAmount(now) : 1))
+				r: Math.exp(lerp(Math.log(Math.hypot(W, H)), Math.log(layout.R), lens.v))
 			}
 		}
 		const behindText = (p, planet) =>
@@ -3702,7 +3319,7 @@ import { createIsland } from '../island.js'
 					const p = B(b, 0.4)
 					if (p.x < -4 || p.x > W + 4 || p.y < -4 || p.y > H + 4 || behindText(p)) return
 					const tw = b.w && !RM ? 0.7 + 0.3 * Math.sin(now * b.w + b.ph) : 1
-					dot(p.x, p.y, b.size, b.alpha * a * dim * k * tw)
+					dot(p.x, p.y, b.size, b.alpha * a * k * tw)
 				})
 		}
 		drawStars(bgStars, day * (1 - g))
@@ -3714,7 +3331,7 @@ import { createIsland } from '../island.js'
 		if (system) {
 			lctx.clearRect(0, 0, W, H)
 			lctx.lineWidth = 0.8
-			lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * dim * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
+			lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
 			orbitLines.forEach((o) => {
 				const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
 				if (prog <= 0) return
@@ -3769,34 +3386,33 @@ import { createIsland } from '../island.js'
 			lerp(starR + Math.min(2.6 * k, 8), big * 0.26, burst),
 			lerp(26 * k * (1 + 0.45 * starHover.v) + 16 * farK.v, big, burst) * shoot,
 			(W < 900 ? 30 : 62) + 6000 * burst,
-			0.85 * dim * lerp(1, 0.12, lens.v) * (1 - g),
+			0.85 * lerp(1, 0.12, lens.v) * (1 - g),
 			now
 		)
-		glow(ce.x, ce.y, starR, sa * dim * (1 - lens.v), 5)
-		dot(ce.x, ce.y, gateAt === 'writing' ? starR * (1 - g * g) : starR, sa * dim)
+		glow(ce.x, ce.y, starR, sa * (1 - lens.v), 5)
+		dot(ce.x, ce.y, gateAt === 'writing' ? starR * (1 - g * g) : starR, sa)
 		// the black circle: what everything here gathers into (inside the star, the star itself is the circle)
 		if (g > 0 && gateAt !== 'about')
 			dot(cam.sx.v * W, cam.sy.v * H, lerp(gateR, DOT.r, g), clamp(g * 6))
 		const me = easeOutCubic(clamp((t - 1700) / 700))
 		if (me > 0 && system) {
 			const mp = S(moon.x, moon.y)
-			dot(mp.x, mp.y, moon.r * k, me * dim * near)
+			dot(mp.x, mp.y, moon.r * k, me * near)
 		}
-		PROJECTS.forEach((p, i) => {
+		PLANETS.forEach((p, i) => {
 			const { sp, label, lx, ly, la, ta, tx, ty } = projPos[i]
 			const e = easeOutCubic(clamp((t - p.birth) / 700))
 			if (!system || e <= 0 || p === focus || behindText(sp, true)) return // a planet is never hidden by a name
-			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * dim * near)
+			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * near)
 			// on hover: a thin ring; the project's name is always there
-			if (p.hover > 0.01)
-				ring(sp.x, sp.y, (p.size + 6 + 3 * p.hover) * zs, 0.6 * p.hover * dim, 0.8)
+			if (p.hover > 0.01) ring(sp.x, sp.y, (p.size + 6 + 3 * p.hover) * zs, 0.6 * p.hover, 0.8)
 			if (la > 0.01) {
 				ctx.textAlign = 'center'
-				ctx.fillStyle = 'rgba(232,232,228,' + (la * dim).toFixed(3) + ')'
+				ctx.fillStyle = 'rgba(232,232,228,' + la.toFixed(3) + ')'
 				ctx.fillText(label, lx, ly)
 				if (ta > 0.02) {
 					tagFont()
-					ctx.fillStyle = 'rgba(232,232,228,' + (ta * 0.62 * dim).toFixed(3) + ')'
+					ctx.fillStyle = 'rgba(232,232,228,' + (ta * 0.62).toFixed(3) + ')'
 					ctx.fillText(p.tag, tx, ty)
 					labelFont()
 				}
@@ -3813,172 +3429,57 @@ import { createIsland } from '../island.js'
 			/* not available here */
 		}
 
-		// ===== the telescope's opening and the hits =====
-		fxEvents(now)
-		const openAmt = openAmount(now)
-		let flash = 0
-		for (let i = impacts.length - 1; i >= 0; i--) {
-			const age = now - impacts[i].t
-			if (age > 500) {
-				impacts.splice(i, 1)
-				continue
-			}
-			flash += impacts[i].strong * Math.exp(-age / 110)
-		}
-		const settled =
-			fx || mode === 'lens' || mode === 'splitting' || mode === 'page' || mode === 'merging'
-
 		// ===== the telescope =====
-		if (lens.v > 0.001 && focus) {
+		if (rim) {
 			const L = lens.v,
-				R = layout.R
-			const diag = Math.sqrt(W * W + H * H)
-			// flying in/out: the lens closes in log space on the camera curve.
-			// once there: it follows the bell.
-			const open = settled ? openAmt : 1
-			// the lens size ALWAYS follows the camera curve (log space), all the way to the end.
-			// (switching to a fixed size when the panel appears made it jump the last few px.)
-			const holeR = Math.exp(lerp(Math.log(diag), Math.log(R), L))
-			// during a split or merge, the ring starts at a third of its size and opens on the bell
-			const r = holeR * (0.33 + 0.67 * open)
-			// the eyepiece rides with the star (the camera's anchor), so it closes around it in sync
-			const lx = cam.sx.v * W,
-				ly = cam.sy.v * H
-			// darken everything outside the lens
+				{ x, y, r } = rim
+			// the background fades out fully as the telescope comes in
 			ctx.save()
 			ctx.beginPath()
 			ctx.rect(0, 0, W, H)
-			ctx.arc(lx, ly, holeR, 0, Math.PI * 2, true)
+			ctx.arc(x, y, r, 0, Math.PI * 2, true)
 			ctx.fillStyle = 'rgba(0,0,0,' + L + ')'
-			ctx.fill() // the background fades out fully as the telescope comes in
+			ctx.fill()
 			ctx.restore()
-			// the sky inside the lens stays hidden while it builds, and appears with the details
-			if (settled && det < 0.999) {
+			// opening out of the circle, the sky inside the lens appears with the details
+			if (mode === 'lens' && det < 0.999) {
 				ctx.fillStyle = 'rgba(0,0,0,' + L * (1 - det) + ')'
 				ctx.beginPath()
-				ctx.arc(lx, ly, holeR + 1, 0, Math.PI * 2)
+				ctx.arc(x, y, r + 1, 0, Math.PI * 2)
 				ctx.fill()
 			}
-			if (settled || mode === 'toSky') drawShot(lx, ly, r - 1, now)
-			// eyepiece: rings, ticks and a crosshair (the ticks fill in as the telescope opens)
-			const fi = clamp(open / 0.35)
-			const ra = L * fi * fi * (3 - 2 * fi) * (1 - pageDim.v * 0.7) // fades in over the first third
-			eyepiece(lx, ly, r, ra, now)
+			if (mode === 'lens' || mode === 'toSky') drawShot(x, y, r - 1, now)
+			// eyepiece: rings, ticks and a crosshair
+			eyepiece(x, y, r, L, now)
 			if (det > 0.01) {
-				const rd = ra * det
 				ctx.lineWidth = 1
-				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * rd * (1 - pic.v) + ')' // no scratches on the picture
+				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * L * det * (1 - pic.v) + ')' // no scratches on the picture
 				;[0, 1, 2, 3].forEach((k) => {
 					const a = (k * Math.PI) / 2 + Math.PI / 4 // diagonals: never on top of the axis
 					ctx.beginPath()
-					ctx.moveTo(lx + Math.cos(a) * r * 0.8, ly + Math.sin(a) * r * 0.8)
-					ctx.lineTo(lx + Math.cos(a) * r * 0.94, ly + Math.sin(a) * r * 0.94)
+					ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8)
+					ctx.lineTo(x + Math.cos(a) * r * 0.94, y + Math.sin(a) * r * 0.94)
 					ctx.stroke()
 				})
 			}
 		}
 
-		// ===== the focused star, and its components =====
+		// ===== the planet in the telescope, until its picture is there =====
 		if (focus) {
-			const L = lens.v
-			const s = S(focus.x, focus.y)
-			// the star grows on the same bell as the telescope
-			const open = settled ? openAmt : 1
-			const base = focus.size * zs * (1 + L * 0.9)
-			const core = base * Math.pow(Math.max(0, open), 0.75) // size follows the bell, never the hits
-			glow(s.x, s.y, core, Math.min(1.25, 0.55 + 0.45 * open + 0.35 * flash) * (1 - pic.v), 5) // hits: a small brightness flick
-			const bare = 1 - pic.v // the planet gives way to the picture of it
+			const L = lens.v,
+				s = S(focus.x, focus.y),
+				core = focus.size * zs * (1 + L * 0.9),
+				bare = 1 - pic.v // it gives way to the picture of it
+			glow(s.x, s.y, core, bare, 5)
 			dot(s.x, s.y, core, bare)
-			if (det > 0.01) ring(s.x, s.y, core * 2.2, 0.32 * L * open * det * bare, 1)
-			const n = focus.sections.length
-			const orbitR = core * 2.2 + 14
-			let flying = false // is any piece still travelling?
-			if (fx)
-				for (let i = 0; i < n; i++) {
-					if (fxProgress(i, now) > 0.01) {
-						flying = true
-						break
-					}
-				}
-
-			// resting state: the small dots circling the star. They are a "detail", so they only
-			// show when the telescope is at rest, and fade in with the ticks.
 			if (det > 0.01) {
+				ring(s.x, s.y, core * 2.2, 0.32 * L * det * bare, 1)
+				// small dots circle it, one for each thing it is built with
+				const n = focus.stack.length
 				for (let i = 0; i < n; i++) {
-					const ang = (i / n) * Math.PI * 2 + now / 9000
-					const ox = s.x + Math.cos(ang) * orbitR,
-						oy = s.y + Math.sin(ang) * orbitR
-					dot(ox, oy, 1.6, 0.85 * L * det * bare * (flying ? 0 : 1))
-				}
-			}
-
-			// in flight: each piece travels in a straight line between the star's CENTRE and its
-			// marker on the page. Nothing else is drawn: no orbit dots, no rings, no lines.
-			// on the page: keep every marker where its section is, as the reader scrolls
-			if (mode === 'page') {
-				targets = Array.from(pageEl.querySelectorAll('.node')).map((nd) => {
-					const r = nd.getBoundingClientRect()
-					return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-				})
-			}
-			if (fx || mode === 'page') {
-				// the ring is round the section being read, and passes on as the page scrolls
-				const end = pageEl.scrollTop + pageEl.clientHeight >= pageEl.scrollHeight - 2
-				let here = 0
-				for (let i = 1; i < n; i++) if (end || (targets[i] && targets[i].y < H * 0.45)) here = i
-				const posAt = (i, tm) => {
-					const tgt = targets[i] || { x: s.x, y: s.y }
-					const pi = fxProgress(i, tm)
-					return { x: lerp(s.x, tgt.x, pi), y: lerp(s.y, tgt.y, pi), pi }
-				}
-				for (let i = 0; i < n; i++) {
-					const p = posAt(i, now)
-					if (p.pi < 0.01) continue // still inside the star (or already absorbed by it)
-					const prev = posAt(i, now - 16.7)
-					const vx = p.x - prev.x,
-						vy = p.y - prev.y
-					const speed = Math.sqrt(vx * vx + vy * vy)
-					const size = lerp(1.6, 4.5, p.pi)
-					// ONE shape that morphs continuously: faster = longer, thinner, dimmer; at rest it is
-					// exactly a round dot. No switch between "streak" and "dot", so no skipped-frame look.
-					const fade = 1 / (1 + speed * 0.06)
-					const alpha = L * (0.75 + 0.25 * p.pi) * fade
-					const w = clamp(speed / 4) // 0 = at rest, 1 = clearly moving
-					const toStar = Math.sqrt((p.x - s.x) * (p.x - s.x) + (p.y - s.y) * (p.y - s.y))
-					const len = Math.min(160, speed * 1.15, toStar / 2) // stretch beyond the round dot
-					const thick = Math.max(0.7, size / (1 + speed * 0.035))
-					const ang = Math.atan2(vy, vx)
-					// its soft glow comes up as it slows down
-					glow(p.x, p.y, size, L * (0.4 + 0.2 * p.pi) * (1 - w), 4) // matches the page marker's halo
-					if (len > 0.3) {
-						const g = ctx.createLinearGradient(
-							p.x,
-							p.y,
-							p.x - Math.cos(ang) * len * 2,
-							p.y - Math.sin(ang) * len * 2
-						)
-						g.addColorStop(0, 'rgba(255,255,255,' + alpha + ')')
-						g.addColorStop(1, 'rgba(255,255,255,' + alpha * (1 - w) + ')') // the tail fills in as it slows
-						ctx.fillStyle = g
-						ctx.beginPath()
-						ctx.ellipse(
-							p.x - Math.cos(ang) * len,
-							p.y - Math.sin(ang) * len,
-							len + thick,
-							thick,
-							ang,
-							0,
-							Math.PI * 2
-						)
-						ctx.fill()
-					} else {
-						dot(p.x, p.y, size, alpha)
-					}
-					// the ring grows in smoothly over the last part of the landing (and out at take-off)
-					const rp = clamp((p.pi - 0.94) / 0.06),
-						on = (ringOn[i] = lerp(ringOn[i] ?? +(i === here), +(i === here), RM ? 1 : 0.14)),
-						ra = rp * rp * (3 - 2 * rp) * on
-					if (ra > 0.001) ring(p.x, p.y, lerp(7, 11.5, ra), 0.35 * ra, 1)
+					const a = (i / n) * Math.PI * 2 + now / 9000,
+						d = core * 2.2 + 14
+					dot(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 1.6, 0.85 * L * det * bare)
 				}
 			}
 		}
@@ -3989,11 +3490,10 @@ import { createIsland } from '../island.js'
 	linesOf([...nameParts(), ...sideParts()])
 	resize() // measured with the text in its final pieces
 	const first = readHash(),
-		[deep, deeper] = first.split('+'),
-		deepProject = PROJECTS.find((p) => p.id === deep)
-	if (deepProject) arrive('projects', deepProject, !!deeper)
-	else if (PLACES[deep])
-		arrive(PLACES[deep], null, false, location.hash.startsWith('#writing/') && farFocus)
+		firstProject = PROJECTS.find((p) => p.id === first)
+	if (firstProject) arrive('projects', firstProject)
+	else if (PLACES[first])
+		arrive(PLACES[first], null, location.hash.startsWith('#writing/') && farFocus)
 	else if (lit) arrive('projects')
 	else setTimeout(anyStart, 6000)
 })()

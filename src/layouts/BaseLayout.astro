@@ -76,6 +76,7 @@ const {
 			<slot />
 		</main>
 		<script>
+			import { navigate } from 'astro:transitions/client'
 			import { createIsland } from '@/scripts/island.js'
 			import { gather, open, openFirst, passOn } from '@/scripts/passage.js'
 
@@ -122,6 +123,20 @@ const {
 					)
 				})
 			}
+
+			// A project opens one way from everywhere: its close-up in the sky first, and the case study from there.
+			// So a link that names a project (data-closeup) goes to the close-up; the address in it is the case
+			// study's. Ahead of the router, which leaves a handled click alone.
+			document.addEventListener(
+				'click',
+				(e) => {
+					const link = (e.target as Element).closest<HTMLElement>('a[data-closeup]')
+					if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+					e.preventDefault()
+					navigate(`/#${link.dataset.closeup}`)
+				},
+				true
+			)
 
 			// Every page change is one move: this page gathers into the black circle while the next one loads,
 			// and that opens out of it. The home page is a full load, and takes the circle over from here.

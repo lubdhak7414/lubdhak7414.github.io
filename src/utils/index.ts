@@ -2,6 +2,7 @@ export {
 	getAllPosts,
 	getAllProjects,
 	entryHref,
+	entryLink,
 	displayTags,
 	sortByPublishDate,
 	getUniqueTags,

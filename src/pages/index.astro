@@ -28,10 +28,10 @@ here comes from the content collections and the site config; the engine only mov
 JavaScript the same HTML reads as a plain page with working links. */
 const { email, github, linkedin } = siteConfig.socials
 
-// The first five by homePageIdx are the planets; the plain list has them all.
+// Every project has a close-up here (/#<id>); the first five by homePageIdx are also the planets.
 const all = await getAllProjects()
 const projects = await Promise.all(
-	all.slice(0, 5).map(async (entry) => {
+	all.map(async (entry) => {
 		const { data } = entry
 		const { remarkPluginFrontmatter } = await render(entry)
 		const picture = data.shot ?? data.coverImage
@@ -52,7 +52,7 @@ const projects = await Promise.all(
 				.replace(/&quot;/g, '"')
 				.replace(/&amp;/g, '&')
 		)
-		const { status, license, client, stack = [] } = data.facts
+		const { status, stack = [] } = data.facts
 		return {
 			id: entry.id,
 			href: entryHref(entry),
@@ -61,33 +61,12 @@ const projects = await Promise.all(
 			tag: data.glance.tag,
 			glance: [data.glance.did, takeaways[0] ?? (status && `${status}.`)].filter(Boolean),
 			stack,
-			links: data.links.map(({ label, url }) => ({ label, url })),
-			shot: {
-				src: shot?.src ?? '',
-				alt: picture?.alt ?? '',
-				width: shot?.attributes.width ?? 1400,
-				height: shot?.attributes.height ?? 875
-			},
-			lens: data.lens,
-			sections: [
-				{ h: 'what it is', p: curlQuotes(data.description), shot: true },
-				data.glance.did && { h: 'role', p: data.glance.did },
-				takeaways.length > 0 && { h: 'key takeaways', list: takeaways },
-				stack.length > 0 && {
-					h: 'stack',
-					p: stack.map((t) => t.replace(/ /g, '\u00a0')).join('\u00a0· '),
-					spectrum: true
-				},
-				status && {
-					h: 'status',
-					list: [status, client && `Client: ${client}`, license && `Licence: ${license}`].filter(
-						Boolean
-					)
-				}
-			].filter(Boolean)
+			shot: shot?.src ?? '',
+			lens: data.lens
 		}
 	})
 )
+const planets = projects.slice(0, 5)
 // The writing page: newest first (the brightest star is the newest), then grouped by subject for the index.
 const subject = (tags: string[]) =>
 	tags.some((t) => ['wordpress', 'php', 'security'].includes(t))
@@ -196,7 +175,7 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 			<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
 			<ul class='s-list' aria-label='projects'>
 				{
-					projects.map((p) => (
+					planets.map((p) => (
 						<li>
 							<a class='s-proj' href={p.href} data-id={p.id} set:text={p.name} />
 						</li>
@@ -370,12 +349,13 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 				<ul class='g-list' id='gList'></ul>
 				<p class='g-meta' id='gMeta'></p>
 				<div class='g-actions'>
-					<button class='btn solid' id='seeMore' type='button'>see more</button>
+					<a class='btn solid' id='gCase' data-fly href='/projects/'>read the case study</a>
 					<button class='btn line' id='closeLens' type='button'>back to the sky</button>
+					<p class='g-all'>
+						<a id='gAll' data-unit data-fly href='/projects/'>all {all.length} projects</a>
+					</p>
 				</div>
 			</section>
-
-			<div class='page' id='page' role='region' aria-labelledby='pTitle'></div>
 
 			<div class='sent' id='sent' role='status'>
 				<p>your email app should be open with the note ready to send.</p>

@@ -11,6 +11,7 @@ import UpNext from '@/components/doc/UpNext.astro'
 import {
 	PERSON_ID,
 	displayTags,
+	entryLink,
 	getAllProjects,
 	getEntrySocialImage,
 	jsonLdScript,
@@ -39,8 +40,6 @@ const updated = updatedDate && updatedDate.valueOf() !== publishDate.valueOf() ?
 
 // This project's place in the homepage order, which the previous/next links follow.
 const all = await getAllProjects()
-// The first five are planets on the home page (index.astro).
-const planet = all.findIndex((p) => p.id === project.id) < 5
 const place = (id: string) => `${all.findIndex((p) => p.id === id) + 1} of ${all.length}`
 const around = prev && next && next.id !== project.id ? { prev, next } : null
 const short = (p: CollectionEntry<'project'>) => p.data.name ?? p.data.title
@@ -108,7 +107,7 @@ const breadcrumbSchema = {
 	}}
 	place='projects'
 	word={short(project)}
-	sky={planet ? `#${project.id}` : ''}
+	sky={`#${project.id}`}
 >
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(articleSchema)} is:inline />
@@ -146,14 +145,14 @@ const breadcrumbSchema = {
 			<UpNext
 				label='next project'
 				count={place(around.next.id)}
-				href={`/projects/${around.next.id}/`}
+				{...entryLink(around.next)}
 				title={short(around.next)}
 				text={around.next.data.description}
 				meta={(around.next.data.facts.stack ?? []).slice(0, 4).join(' · ')}
-				go='read the case study'
+				go='open the close-up'
 				image={around.next.data.shot}
 				back={{
-					href: `/projects/${around.prev.id}/`,
+					...entryLink(around.prev),
 					label: `← previous project: ${short(around.prev)}`
 				}}
 			/>

@@ -1,5 +1,5 @@
 ---
-import { getAllPosts, getAllProjects, entryHref, type Entry } from '@/utils/post'
+import { getAllPosts, getAllProjects, entryLink, type Entry } from '@/utils/post'
 import { typeset } from '@/utils/typeset'
 
 // What I take on: web applications (the bio's line), then the three freelance services (the bullets
@@ -53,7 +53,7 @@ const rows = [
 							<span class='proof-see'>see</span>
 							<span class='proof-links'>
 								{proof.map((entry) => (
-									<a href={entryHref(entry)} set:text={typeset(label(entry))} />
+									<a {...entryLink(entry)} set:text={typeset(label(entry))} />
 								))}
 							</span>
 						</p>
