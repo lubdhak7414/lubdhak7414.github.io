@@ -9,7 +9,7 @@ const SERIES_META: Record<string, { title: string; about: string }> = {
 	'CSE 425': {
 		title: 'CSE 425: Neural Networks, worked by hand',
 		about:
-			'My notes for CSE 425 at BRAC University: 24 short posts from the perceptron to Kohonen maps, with the numbers worked out by hand.'
+			'CSE 425 at BRAC University in 24 short notes, from the perceptron to Kohonen maps, with the numbers worked out by hand.'
 	}
 }
 

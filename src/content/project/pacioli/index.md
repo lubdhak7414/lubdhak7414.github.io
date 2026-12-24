@@ -95,7 +95,7 @@ single token of intent: "show me the balance sheet." The numbers are Python's.
   `UPDATE … SET status='executed' WHERE id=? AND status='pending'`. The double-approval race is
   closed at the database, not in application logic. The losing request sees `rowcount == 0` and
   gets a `409`.
-- **Serialized, atomic file I/O.** Every Excel read-modify-write runs under a cross-process
+- **Serialised, atomic file I/O.** Every Excel read-modify-write runs under a cross-process
   `FileLock`, writes to a `.tmp` file, and swaps it in with `os.replace`, an atomic rename, so
   a crash mid-save leaves either the whole old file or the whole new one, never a torn `.xlsx`.
 - **Double-entry pre-flight.** Before any cell is touched, the proposed debit and credit columns
@@ -119,7 +119,7 @@ proposals auto-reject after 15 minutes.
 ## Stack
 
 FastAPI + Uvicorn, SQLite (WAL) via `aiosqlite` for proposals/snapshots/audit, `openpyxl` for
-the ledger, `filelock` for cross-process serialization, Pydantic v2 for the validation contract,
+the ledger, `filelock` for cross-process serialisation, Pydantic v2 for the validation contract,
 and Google Gemini 2.5 Flash for intent parsing. Lint and tests (ruff + pytest) run in CI.
 
 The whole point is that you could swap the model out, or have it fail entirely, and the ledger's

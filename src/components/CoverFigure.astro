@@ -6,12 +6,11 @@ interface Props {
 	src: ImageMetadata
 	alt: string
 	sizes: string
-	caption?: string | undefined
 	/** A narrower drawing of the same cover for phones, where the wide one's text would shrink. */
 	phone?: ImageMetadata | undefined
 }
 
-const { src, alt, sizes, caption, phone } = Astro.props
+const { src, alt, sizes, phone } = Astro.props
 const narrow = phone && (await getImage({ src: phone, widths: [640, 1080], format: 'webp' }))
 ---
 
@@ -49,5 +48,4 @@ const narrow = phone && (await getImage({ src: phone, widths: [640, 1080], forma
 			)
 		}
 	</div>
-	{caption && <figcaption>{caption}</figcaption>}
 </figure>

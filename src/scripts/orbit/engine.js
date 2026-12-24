@@ -371,7 +371,8 @@ import { createIsland } from '../island.js'
 			layout.R = Math.min(W * 0.32, H * (H < 720 ? 0.16 : 0.2))
 			layout.lx = W / 2
 			layout.ly = layout.R + 86
-			glanceAt(20, layout.ly + layout.R + (H < 720 ? 40 : 60), W - 40)
+			const edge = Math.min(40, Math.max(20, W * 0.04)) // --pad-x in orbit.css
+			glanceAt(edge, layout.ly + layout.R + (H < 720 ? 40 : 60), W - 2 * edge)
 		}
 		if (focus) cam.set(lensCam(focus), 1)
 	}
@@ -1106,7 +1107,7 @@ import { createIsland } from '../island.js'
 		)
 	}
 
-	// the project page: five pieces of the star, five things worth knowing, all from the case study's own frontmatter
+	// the project page: one piece of the star for each section, all from the case study's own frontmatter
 	function buildPage(p) {
 		const secs = p.sections
 			.map((s) => {
@@ -2652,7 +2653,7 @@ import { createIsland } from '../island.js'
 			else if (a[0] === 'fix or move my site')
 				h +=
 					'<p class="fc-q">what does it need?</p>' +
-					pills(['hack clean-up', 'repairs', 'new host or email', 'not sure yet'], a[1])
+					pills(['hack cleanup', 'repairs', 'new host or email', 'not sure yet'], a[1])
 			else
 				h +=
 					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" aria-label="tell me in a line" autocomplete="off" placeholder="i have an idea about…" value="' +

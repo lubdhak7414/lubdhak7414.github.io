@@ -17,16 +17,6 @@ export type SiteConfig = {
 	}
 	lang: string
 	ogLocale: string
-	date: {
-		locale: string | string[] | undefined
-		options: Intl.DateTimeFormatOptions
-	}
-}
-
-export type PaginationLink = {
-	url: string
-	text?: string
-	srLabel?: string
 }
 
 export type SiteMeta = {

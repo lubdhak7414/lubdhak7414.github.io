@@ -34,7 +34,7 @@ const updated = updatedDate && updatedDate.valueOf() !== publishDate.valueOf() ?
 const all = await getAllProjects()
 // The first five are planets on the home page (index.astro).
 const planet = all.findIndex((p) => p.id === project.id) < 5
-const place = (id: string) => `${all.findIndex((p) => p.id === id) + 1} / ${all.length}`
+const place = (id: string) => `${all.findIndex((p) => p.id === id) + 1} of ${all.length}`
 const around = prev && next && next.id !== project.id ? { prev, next } : null
 const short = (p: CollectionEntry<'project'>) => p.data.name ?? p.data.title
 
@@ -115,7 +115,7 @@ const breadcrumbSchema = {
 		<header class='doc-head'>
 			<div class='doc-kicker'>
 				<p class='label'>
-					{data.draft && 'Draft · '}<a href='/projects/'>all projects</a>
+					<a href='/projects/'>all projects</a>{data.draft && ' · draft'}
 				</p>
 			</div>
 			<h1 class='doc-title'>{headline}</h1>

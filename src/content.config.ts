@@ -32,8 +32,7 @@ const entrySchema = ({ image }: SchemaContext) =>
 			.optional(),
 		draft: z.boolean().default(false),
 		tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
-		ogImage: z.string().optional(),
-		homePageIdx: z.number().optional()
+		ogImage: z.string().optional()
 	})
 
 // Long-form writing at /blog/<id>/.
@@ -49,17 +48,19 @@ const post = defineCollection({
 		})
 })
 
-// Things that were built, at /projects/<id>/ and in the homepage project list.
-// `name` is the short name the work list prints (the title is the page headline). `links`
-// and `facts` render in the case study's details column. Every key is optional and only rendered when present: never fill a slot the
-// write-up doesn't state.
+// Things that were built, at /projects/<id>/; the first five are the planets on the home page.
+// `name` is the short name every list prints (the title is the page headline). `links` and `facts`
+// render in the case study's spec sheet. Every key is optional and only rendered when present:
+// never fill a slot the write-up doesn't state.
 const project = defineCollection({
 	loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/project' }),
 	schema: (context) =>
 		entrySchema(context).extend({
 			name: z.string().max(32).optional(),
-			// A real screenshot of the thing: the work tiles, the case-study cover and the
-			// next/previous thumbnails. Projects without one get a plain text box instead.
+			// The order of the projects everywhere (lowest first).
+			homePageIdx: z.number().optional(),
+			// A real screenshot of the thing: the close-up on the home page, the case-study cover and
+			// the picture in "next project", which goes without when there is none.
 			shot: z
 				.object({
 					src: context.image(),

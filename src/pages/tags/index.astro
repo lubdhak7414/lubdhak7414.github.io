@@ -1,22 +1,18 @@
 ---
 import ShellLayout from '@/layouts/ShellLayout.astro'
-import { getAllPosts, getAllProjects, getUniqueTagsWithCount, slugifyTag } from '@/utils'
+import {
+	countLabel,
+	getAllPosts,
+	getAllProjects,
+	getUniqueTagsWithCount,
+	slugifyTag
+} from '@/utils'
 
 const posts = (await getAllPosts()).filter((post) => !post.data.series)
-const projects = await getAllProjects()
-// "project" is bookkeeping (it marks project write-ups), not a topic: its page still builds,
+const entries = [...posts, ...(await getAllProjects())]
+// "project" is bookkeeping (it marks the personal projects), not a topic: its page still builds,
 // but the list leaves it out.
-const allTags = getUniqueTagsWithCount([...posts, ...projects]).filter(([tag]) => tag !== 'project')
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-const countLabel = (tag: string) =>
-	[
-		[posts.filter((p) => p.data.tags.includes(tag)).length, 'post'] as const,
-		[projects.filter((p) => p.data.tags.includes(tag)).length, 'project'] as const
-	]
-		.filter(([n]) => n > 0)
-		.map(([n, word]) => plural(n, word))
-		.join(' / ')
+const allTags = getUniqueTagsWithCount(entries).filter(([tag]) => tag !== 'project')
 
 const meta = {
 	description:
@@ -29,17 +25,19 @@ const meta = {
 	<header class='page-head'>
 		<h1>topics</h1>
 		<p class='page-note'>
-			{allTags.length} topics across posts and projects · <a href='/blog/'>all writing</a>
+			{allTags.length} topics across articles and projects · <a href='/blog/'>all writing</a>
 		</p>
 	</header>
-	{allTags.length === 0 && <p class='empty'>No posts yet.</p>}
+	{allTags.length === 0 && <p class='empty'>nothing here yet</p>}
 	<ul class='rows'>
 		{
 			allTags.map(([tag]) => (
 				<li class='row'>
 					<a class='row-link row-link--plain' href={`/tags/${slugifyTag(tag)}/`}>
 						<span class='row-title'>{tag}</span>
-						<span class='row-aside'>{countLabel(tag)}</span>
+						<span class='row-aside'>
+							{countLabel(entries.filter(({ data }) => data.tags.includes(tag)))}
+						</span>
 					</a>
 				</li>
 			))

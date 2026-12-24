@@ -5,6 +5,7 @@
 	--isle: #0a0a0a;
 	--isle-ink: #e9e9e9;
 	--isle-edge: rgba(233, 233, 233, 0.22);
+	--pad-x: clamp(1.25rem, 4vw, 2.5rem); /* the side margin of every other page */
 }
 html,
 body {
@@ -82,6 +83,10 @@ canvas {
 button {
 	font-family: inherit;
 }
+::selection {
+	background: rgba(233, 233, 233, 0.14);
+	color: #e9e9e9;
+}
 
 .start {
 	position: fixed;
@@ -98,13 +103,13 @@ button {
 	color: rgba(233, 233, 233, 0.62);
 	cursor: pointer;
 	transition:
-		color 300ms ease,
+		color 150ms ease,
 		opacity 700ms ease,
 		transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .start:hover,
 .start:active {
-	color: #fff;
+	color: #e9e9e9;
 }
 .start:active {
 	transition-duration: 100ms, 700ms, 900ms;
@@ -129,9 +134,8 @@ button {
 	display: none;
 }
 :focus-visible {
-	outline: 1px solid rgba(255, 255, 255, 0.7);
-	outline-offset: 4px;
-	border-radius: 6px;
+	outline: 2px solid #e9e9e9;
+	outline-offset: 2px;
 }
 
 .name {
@@ -143,7 +147,7 @@ button {
 	font-weight: 300;
 	font-size: max(15px, calc(var(--u, 200) * 0.1px));
 	letter-spacing: 0.01em;
-	color: #dcdcd8;
+	color: #e9e9e9;
 	text-align: center;
 	white-space: nowrap;
 	opacity: 0;
@@ -161,7 +165,6 @@ button {
 	font-size: 14px;
 	font-weight: 500;
 	letter-spacing: 0;
-	text-transform: none;
 	color: rgba(233, 233, 233, 0.78);
 }
 .name::before {
@@ -171,7 +174,7 @@ button {
 	margin: 0 auto calc(var(--u, 200) * 0.07px);
 	width: calc(var(--u, 200) * 0.564px);
 	height: max(3px, calc(var(--u, 200) * 0.02px));
-	background: #dcdcd8;
+	background: #e9e9e9;
 	transform: scaleX(0);
 	transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -207,16 +210,16 @@ button {
 	pointer-events: none;
 	transition:
 		opacity 800ms ease,
-		color 200ms ease;
+		color 150ms ease;
 }
 .replay.on {
 	opacity: 1;
 	pointer-events: auto;
-	transition-duration: 1ms, 200ms;
+	transition-duration: 1ms, 150ms;
 }
 .replay:hover,
 .replay:active {
-	color: #fff;
+	color: #e9e9e9;
 }
 .replay:active {
 	transition-duration: 1ms, 100ms;
@@ -254,13 +257,13 @@ button {
 	margin: 0 0 4px;
 	font-size: 17px;
 	font-weight: 600;
-	color: #ececec;
+	color: #e9e9e9;
 }
 .s-time {
 	display: block;
 	margin: 0 0 18px;
 	font-size: 14px;
-	color: #ececec;
+	color: #e9e9e9;
 	font-variant-numeric: tabular-nums;
 }
 .s-links {
@@ -272,16 +275,16 @@ button {
 .s-icon {
 	display: inline-flex;
 	color: rgba(233, 233, 233, 0.78);
-	transition: color 200ms ease;
+	transition: color 150ms ease;
 }
 .s-icon:hover,
 .s-icon:active {
-	color: #fff;
+	color: #e9e9e9;
 }
 /* a year on GitHub: a column a week, a dot a day, larger on busier days */
 .gh {
 	display: block;
-	color: #dcdcd8;
+	color: #e9e9e9;
 }
 .side > .rw.unit {
 	display: block;
@@ -312,7 +315,8 @@ button {
 .s-all {
 	margin: 2px 0 18px;
 }
-.s-all a {
+/* the text links of every place here: the underline of every other page */
+:is(.s-all, .fc-more, .w-foot) a {
 	display: inline-block;
 	padding: 4px 0;
 	font-size: 14px;
@@ -320,14 +324,14 @@ button {
 	color: rgba(233, 233, 233, 0.78);
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
-	text-underline-offset: 5px;
+	text-underline-offset: 3px;
 	text-decoration-color: rgba(233, 233, 233, 0.35);
 	transition:
-		color 200ms ease,
-		text-decoration-color 200ms ease;
+		color 150ms ease,
+		text-decoration-color 150ms ease;
 }
-.s-all a:hover {
-	color: #fff;
+:is(.s-all, .fc-more, .w-foot) a:hover {
+	color: #e9e9e9;
 	text-decoration-color: currentColor;
 }
 /* the projects as links, for a page without JavaScript (the planets are the links otherwise) */
@@ -411,7 +415,7 @@ html.js .s-list {
 	margin: 0;
 	font-size: 17px;
 	font-weight: 600;
-	color: rgba(233, 233, 233, 0.85);
+	color: #e9e9e9;
 }
 .fc-foot {
 	position: absolute;
@@ -424,20 +428,7 @@ html.js .s-list {
 	margin: 0;
 }
 .fc-more a {
-	display: inline-block;
-	padding: 4px 0;
-	font-size: 14px;
-	line-height: 1.45;
-	color: rgba(233, 233, 233, 0.78);
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 5px;
-	text-decoration-color: rgba(233, 233, 233, 0.35);
 	pointer-events: auto;
-}
-.fc-more a:hover {
-	color: #fff;
-	text-decoration-color: currentColor;
 }
 .fc-list {
 	position: absolute;
@@ -478,13 +469,13 @@ html.js .s-list {
 }
 .fc-row.done:not(:disabled):hover,
 .fc-row.done:not(:disabled):active {
-	color: #ececec;
+	color: #e9e9e9;
 }
 .fc-row.done:not(:disabled):active {
 	transition-duration: 100ms;
 }
 .fc-row.cur {
-	color: #ececec;
+	color: #e9e9e9;
 }
 .fc-row:disabled {
 	opacity: 1;
@@ -530,7 +521,7 @@ html.js .s-list {
 	font-size: 20px;
 	font-weight: 500;
 	line-height: 1.3;
-	color: #ececec;
+	color: #e9e9e9;
 }
 .fc-q:focus {
 	outline: none; /* focused by script, only so the keyboard goes on from here */
@@ -553,7 +544,7 @@ html.js .s-list {
 	height: 170px;
 	padding: 14px 16px 16px;
 	border-radius: 14px;
-	border: 1px solid rgba(233, 233, 233, 0.2);
+	border: 1px solid rgba(255, 255, 255, 0.23);
 	background: none;
 	color: #e9e9e9;
 	font:
@@ -564,9 +555,9 @@ html.js .s-list {
 	text-align: left;
 	cursor: pointer;
 	transition:
-		border-color 250ms ease,
-		background 300ms ease,
-		color 300ms ease;
+		border-color 150ms ease,
+		background 150ms ease,
+		color 150ms ease;
 }
 .fc-card.ri {
 	display: flex;
@@ -577,16 +568,16 @@ html.js .s-list {
 }
 .fc-card:hover,
 .fc-card:active {
-	border-color: rgba(233, 233, 233, 0.6);
+	border-color: rgba(255, 255, 255, 0.7);
 }
 .fc-card:active {
 	transition-duration: 100ms;
 }
 .fc-card.sel,
 .btn.line.sel {
-	background: #ececec;
-	color: #0a0a0a;
-	border-color: #ececec;
+	background: #e9e9e9;
+	color: #000;
+	border-color: #e9e9e9;
 }
 .fc-pills {
 	display: flex;
@@ -613,14 +604,14 @@ html.js .s-list {
 	border-bottom: 1px solid rgba(233, 233, 233, 0.5);
 	border-radius: 0;
 	background: none;
-	color: #ececec;
+	color: #e9e9e9;
 	font:
 		400 18px Montserrat,
 		Inter,
 		system-ui,
 		sans-serif;
 	outline: none;
-	transition: border-color 250ms ease;
+	transition: border-color 150ms ease;
 }
 .fc-in:focus {
 	border-bottom-color: rgba(233, 233, 233, 0.8);
@@ -639,7 +630,7 @@ textarea.fc-in {
 .fc-hint {
 	margin: 12px 0 0;
 	min-height: 18px;
-	font-size: 12px;
+	font-size: 13px;
 	color: rgba(233, 233, 233, 0.62);
 }
 .fc-count {
@@ -660,14 +651,14 @@ textarea.fc-in {
 	font-weight: 300;
 	font-size: clamp(44px, 6vw, 76px);
 	line-height: 1.15;
-	color: #ececec;
+	color: #e9e9e9;
 }
 @media (max-width: 899px) {
 	.fc-list {
 		display: none;
 	}
 	.fc-kick {
-		left: 24px;
+		left: var(--pad-x);
 		top: 78px;
 	}
 	.fc-foot {
@@ -675,12 +666,12 @@ textarea.fc-in {
 	}
 	.fc-more {
 		position: absolute;
-		right: 24px;
+		right: var(--pad-x);
 		top: 76px;
 	}
 	.fc-stage {
-		left: 24px;
-		right: 24px;
+		left: var(--pad-x);
+		right: var(--pad-x);
 		width: auto;
 		top: auto;
 		bottom: 6vh;
@@ -704,7 +695,7 @@ textarea.fc-in {
 	/* the address goes under the questions, where there is a line free for it */
 	.fc-mail {
 		right: auto;
-		left: 24px;
+		left: var(--pad-x);
 		top: auto;
 		bottom: 10px;
 	}
@@ -755,6 +746,7 @@ textarea.fc-in {
 }
 .ab-k {
 	font-size: 13px;
+	font-weight: 500;
 	opacity: 0.62;
 	margin-bottom: 10px !important;
 }
@@ -816,7 +808,7 @@ textarea.fc-in {
 	color: inherit;
 	background: none;
 	cursor: pointer;
-	transition: border-color 200ms ease;
+	transition: border-color 150ms ease;
 	text-decoration: none;
 	padding: 7px 14px;
 	margin: 0 4px 8px 0;
@@ -829,6 +821,10 @@ textarea.fc-in {
 }
 .ab-link:active {
 	transition-duration: 100ms;
+}
+/* inside the star the ground is the other way round: so is the ring */
+.ab-right :focus-visible {
+	outline-color: #141414;
 }
 /* narrow screens: no curve; one scrolling column inside the star */
 .about.narrow.on {
@@ -849,7 +845,7 @@ textarea.fc-in {
 .about.narrow .ab-col {
 	position: static;
 	overflow: visible;
-	padding: 112px 24px 24px;
+	padding: 112px var(--pad-x) 24px;
 	text-align: left;
 }
 .about.narrow .ab-left {
@@ -887,7 +883,7 @@ textarea.fc-in {
 .w-now {
 	display: block;
 	min-height: 218px; /* the longest title and line, so the index below never moves */
-	color: #ececec;
+	color: #e9e9e9;
 	text-decoration: none;
 }
 .w-in {
@@ -915,8 +911,16 @@ textarea.fc-in {
 	font-size: 13px;
 	color: rgba(233, 233, 233, 0.62);
 }
+/* underlined under the pointer, like the title of a row on every other page */
+.w-title {
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	transition: text-decoration-color 150ms ease;
+}
 .w-now:hover .w-title {
-	color: #fff;
+	text-decoration-color: currentColor;
 }
 /* the rest is an index: subject on the left, titles on the right */
 .w-group {
@@ -945,34 +949,22 @@ textarea.fc-in {
 	line-height: 1.45;
 	color: rgba(233, 233, 233, 0.62);
 	text-decoration: none;
-	transition: color 200ms ease;
+	transition: color 150ms ease;
 }
 .w-link:hover,
 .w-link.lit,
 .w-link:focus-visible {
-	color: #fff;
+	color: #e9e9e9;
 }
 .w-link.lit {
 	font-weight: 500;
 }
 .w-foot {
 	margin: 0;
-	padding-top: 16px;
+	padding-top: 12px;
 	border-top: 1px solid rgba(233, 233, 233, 0.14);
 }
-.w-all {
-	display: inline-block;
-	font-size: 14px;
-	color: rgba(233, 233, 233, 0.62);
-	text-decoration: underline;
-	text-underline-offset: 4px;
-	text-decoration-color: rgba(233, 233, 233, 0.35);
-}
-.w-all:hover {
-	color: #fff;
-}
-/* it scrolls only where it cannot fit: short windows and phones */
-/* small laptops and tablets on their side: the list starts below the menu and scrolls if it must */
+/* it scrolls only where it cannot fit: short windows, small laptops, tablets on their side and phones */
 @media (min-width: 900px) and (max-width: 1180px) {
 	.writing {
 		width: 44vw;
@@ -1006,8 +998,8 @@ textarea.fc-in {
 .writing.narrow {
 	overflow: hidden auto;
 	scrollbar-width: none;
-	left: 24px;
-	right: 24px;
+	left: var(--pad-x);
+	right: var(--pad-x);
 	top: calc(34vh + 120px);
 	bottom: 0;
 	width: auto;
@@ -1074,7 +1066,6 @@ textarea.fc-in {
 }
 .pbtn:focus-visible {
 	opacity: 1;
-	outline: 1px solid rgba(255, 255, 255, 0.8);
 	outline-offset: 0;
 }
 
@@ -1108,15 +1099,15 @@ textarea.fc-in {
 .g-name {
 	margin: 0 0 8px;
 	font-size: 26px;
-	font-weight: 500;
-	color: #fff;
+	font-weight: 400;
+	color: #e9e9e9;
 	min-height: 1.2em;
 }
 .g-line {
 	margin: 0 0 20px;
 	font-size: 16px;
 	line-height: 1.5;
-	color: rgba(233, 233, 233, 0.62);
+	color: rgba(233, 233, 233, 0.78);
 	min-height: 1.5em;
 }
 .g-list {
@@ -1173,9 +1164,9 @@ textarea.fc-in {
 	font-size: 14px;
 	font-weight: 500;
 	transition:
-		background 200ms ease,
-		border-color 200ms ease,
-		color 200ms ease;
+		background 150ms ease,
+		border-color 150ms ease,
+		color 150ms ease;
 }
 a.btn {
 	display: inline-flex;
@@ -1183,8 +1174,8 @@ a.btn {
 	text-decoration: none;
 }
 .btn.solid {
-	background: #ececec;
-	color: #0a0a0a;
+	background: #e9e9e9;
+	color: #000;
 	border: 0;
 }
 .btn.solid:hover,
@@ -1194,7 +1185,7 @@ a.btn {
 .btn.line {
 	background: none;
 	color: #e9e9e9;
-	border: 1px solid rgba(255, 255, 255, 0.28);
+	border: 1px solid rgba(255, 255, 255, 0.23);
 }
 .btn.line:hover,
 .btn.line:active {
@@ -1269,9 +1260,10 @@ a.btn {
 	display: block;
 }
 .page-inner {
-	max-width: calc(44rem + 48px); /* the column of every other page */
+	box-sizing: border-box;
+	max-width: calc(44rem + 2 * var(--pad-x)); /* the column of every other page */
 	margin: 0 auto;
-	padding: 20px 24px 120px; /* its buttons on the menu's line */
+	padding: 20px var(--pad-x) 120px; /* its buttons on the menu's line */
 }
 .page-top {
 	display: flex;
@@ -1285,15 +1277,15 @@ a.btn {
 	font-size: clamp(2rem, 1.4rem + 2.2vw, 2.875rem);
 	font-weight: 300;
 	letter-spacing: -0.02em;
-	line-height: 1;
-	color: #fff;
+	line-height: 1.14;
+	color: #e9e9e9;
 }
 .p-lede {
 	margin: 0 0 56px;
 	max-width: 40rem;
 	font-size: 18px;
 	line-height: 1.6;
-	color: rgba(233, 233, 233, 0.66);
+	color: rgba(233, 233, 233, 0.78);
 }
 .sections {
 	list-style: none;
@@ -1330,17 +1322,19 @@ a.btn {
 	border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .sec h2 {
-	margin: -4px 0 14px;
+	margin: -5px 0 14px;
 	font-size: 26px;
 	font-weight: 400;
-	color: #fff;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
+	color: #e9e9e9;
 } /* centred on its marker */
 .sec p.body {
 	margin: 0;
 	max-width: 600px;
 	font-size: 17px;
-	line-height: 1.65;
-	color: rgba(233, 233, 233, 0.78);
+	line-height: 1.75;
+	color: rgba(233, 233, 233, 0.85);
 }
 .spectrum {
 	position: relative;
@@ -1369,8 +1363,11 @@ a.btn {
 	padding: 0 0 0 18px;
 	max-width: 600px;
 	font-size: 17px;
-	line-height: 1.6;
-	color: rgba(233, 233, 233, 0.78);
+	line-height: 1.75;
+	color: rgba(233, 233, 233, 0.85);
+}
+.p-list li::marker {
+	color: rgba(233, 233, 233, 0.62);
 }
 .p-list li + li {
 	margin-top: 10px;
@@ -1387,7 +1384,7 @@ a.btn {
 	width: 100%;
 	height: auto;
 	border-radius: 6px;
-	box-shadow: 0 0 0 1px rgba(233, 233, 233, 0.2);
+	box-shadow: 0 0 0 1px rgba(233, 233, 233, 0.14);
 }
 .p-foot {
 	margin-top: 8px;

@@ -40,10 +40,10 @@ pixel densities. The result is fonts that look crisp, heavy, and punchy, especia
 on a 24-inch 1080p monitor like the BenQ GW2480 (which sits at roughly 92 PPI,
 firmly in "low pixel density" territory by modern standards).
 
-Linux uses **FreeType** for font rasterization and **Fontconfig** for font selection
+Linux uses **FreeType** for font rasterisation and **Fontconfig** for font selection
 and rendering rules. Out of the box, most distributions configure these conservatively
 with grayscale anti-aliasing and slight hinting, leaving fonts looking lighter and
-softer than their Windows equivalents at body text sizes (10–14px). On a low-PPI
+softer than their Windows equivalents at body text sizes (10 to 14px). On a low-PPI
 display, this becomes obvious fast.
 
 There are essentially two schools of thought on how to fix this, and I tried both.
@@ -188,7 +188,7 @@ After all of this, here is what I am running on my BenQ GW2480 under KDE CachyOS
 - Hinting: **Slight** (lucidglyph's default suggestion, which I left in place)
 
 The improvement over out-of-box CachyOS font rendering is immediately visible.
-Body text at 12–14px, which was thin and grey before, now has real weight and reads
+Body text at 12 to 14px, which was thin and grey before, now has real weight and reads
 cleanly at a comfortable distance from a 24-inch display.
 
 ## Summary

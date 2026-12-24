@@ -17,7 +17,7 @@ const meta = {
 	</header>
 	<section aria-label='what i can help with'>
 		<HelpRows />
-		<p class='contact-about'>
+		<p class='page-note'>
 			What I have done so far: <a href='/about/'>experience and skills</a>.
 		</p>
 	</section>
@@ -26,23 +26,3 @@ const meta = {
 		<ContactCard />
 	</section>
 </ShellLayout>
-
-<style>
-	.contact-about {
-		margin-top: 1.25rem;
-		font-size: 0.9375rem;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.contact-about a {
-		color: var(--accent);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 3px;
-		text-decoration-color: var(--accent-line);
-		transition: text-decoration-color 0.15s ease;
-	}
-	.contact-about a:hover {
-		text-decoration-color: currentColor;
-	}
-</style>

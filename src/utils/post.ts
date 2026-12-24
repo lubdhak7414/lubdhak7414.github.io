@@ -26,20 +26,6 @@ export async function getAllProjects() {
 	)
 }
 
-/**
- * Projects split into the two groups the work list and the case-study directory show:
- * "Software" (no client, has a code link) and "Websites" (the rest). Keeps the input order
- * within each group; empty groups drop out.
- */
-export function groupProjects(projects: CollectionEntry<'project'>[]) {
-	const isSoftware = ({ data }: CollectionEntry<'project'>) =>
-		!data.facts.client && data.links.some((link) => link.kind === 'code')
-	return [
-		{ label: 'Software', items: projects.filter(isSoftware) },
-		{ label: 'Websites', items: projects.filter((project) => !isSoftware(project)) }
-	].filter((group) => group.items.length > 0)
-}
-
 /** Canonical URL path for a post or a project. */
 export function entryHref(entry: Entry) {
 	return entry.collection === 'project' ? `/projects/${entry.id}/` : `/blog/${entry.id}/`
@@ -48,14 +34,6 @@ export function entryHref(entry: Entry) {
 /** Tags worth showing next to an item: `project` is a bookkeeping tag, not a topic. */
 export function displayTags(entry: Entry) {
 	return entry.data.tags.filter((tag) => tag !== 'project')
-}
-
-export function sortMDByDate<T extends Entry>(posts: Array<T>) {
-	return [...posts].sort((a, b) => {
-		const aDate = new Date(a.data.updatedDate ?? a.data.publishDate).valueOf()
-		const bDate = new Date(b.data.updatedDate ?? b.data.publishDate).valueOf()
-		return bDate - aDate
-	})
 }
 
 /** Newest first by original publish date (the date the blog index shows and groups by). */
@@ -73,27 +51,18 @@ export function getUniqueTags(posts: Array<Entry>) {
 	return [...new Set(getAllTags(posts))]
 }
 
-export function getRelatedPosts(
-	current: CollectionEntry<'post'>,
-	allPosts: CollectionEntry<'post'>[],
-	count = 3
-): CollectionEntry<'post'>[] {
-	const currentTags = new Set(current.data.tags)
-	return allPosts
-		.filter((p) => p.id !== current.id)
-		.map((p) => ({
-			post: p,
-			score: p.data.tags.filter((t) => currentTags.has(t)).length
-		}))
-		.filter(({ score }) => score > 0)
-		.sort(
-			(a, b) =>
-				b.score - a.score ||
-				new Date(b.post.data.updatedDate ?? b.post.data.publishDate).valueOf() -
-					new Date(a.post.data.updatedDate ?? a.post.data.publishDate).valueOf()
-		)
-		.slice(0, count)
-		.map(({ post }) => post)
+/** What a topic holds: "5 articles · 2 projects". */
+export function countLabel(entries: Array<Entry>) {
+	const projects = entries.filter((entry) => entry.collection === 'project').length
+	return (
+		[
+			[entries.length - projects, 'article'],
+			[projects, 'project']
+		] as const
+	)
+		.filter(([n]) => n > 0)
+		.map(([n, word]) => `${n} ${word}${n === 1 ? '' : 's'}`)
+		.join(' · ')
 }
 
 /** Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so. */

@@ -89,7 +89,7 @@ const stars = [
 								<span class='sky-name'>Dhaka</span>
 							) : (
 								<span class='sky-name'>
-									You <span data-city />
+									you <span data-city />
 								</span>
 							)}
 							<span class='sky-time' data-time={who} />
@@ -110,9 +110,9 @@ const stars = [
 			<a class='reach-addr' href={`mailto:${email}`} set:text={email} />
 			<button
 				type='button'
-				class='reach-copy'
+				class='btn reach-copy'
 				data-copy={email}
-				aria-label='Copy email address'
+				aria-label='copy email address'
 				hidden
 			>
 				<svg class='reach-icon' viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
@@ -592,7 +592,7 @@ const stars = [
 			top 0.6s ease;
 	}
 
-	/* Sunrise and sunset under the feet of Dhaka's arc. */
+	/* Sunrise and sunset under the feet of each arc. */
 	.sky-feet {
 		position: relative;
 		height: 1.25rem;
@@ -695,7 +695,7 @@ const stars = [
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 6px;
-		text-decoration-color: var(--line-strong);
+		text-decoration-color: var(--accent-line);
 		transition:
 			color 0.15s ease,
 			text-decoration-color 0.15s ease;
@@ -705,29 +705,8 @@ const stars = [
 		color: var(--accent);
 		text-decoration-color: currentColor;
 	}
-	.reach-copy {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		padding: 0 1.1rem;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		background: var(--bg);
-		font: 400 0.8125rem/1 var(--sans);
-		color: var(--muted);
-		cursor: pointer;
-		transition:
-			color 0.15s ease,
-			border-color 0.15s ease;
-	}
-	.reach-copy[hidden] {
-		display: none;
-	}
-	.reach-copy:hover,
 	.reach-copy[data-done] {
-		color: var(--accent);
-		border-color: var(--accent-line);
+		border-color: var(--muted);
 	}
 	.reach-copy-text {
 		min-width: 6ch;
@@ -793,23 +772,13 @@ const stars = [
 		line-height: 1.5;
 	}
 	.reach-else-key {
-		font: 400 0.75rem var(--sans);
+		font-size: 0.8125rem;
 		color: var(--faint);
 	}
 	.reach-else a {
 		display: inline-block;
 		padding-block: 0.25rem;
 		color: var(--muted);
-		text-decoration: underline;
-		text-decoration-color: var(--line-strong);
-		text-underline-offset: 3px;
-		transition:
-			color 0.15s ease,
-			text-decoration-color 0.15s ease;
-	}
-	.reach-else a:hover {
-		color: var(--accent);
-		text-decoration-color: currentColor;
 	}
 
 	/* Phones: the card goes edge to edge in the column, and the two words where the skies meet

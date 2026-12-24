@@ -25,13 +25,13 @@ export const personSchema = {
 	url: ORIGIN,
 	mainEntityOfPage: `${ORIGIN}/about/`,
 	email: `mailto:${siteConfig.socials.email}`,
-	jobTitle: 'Full stack developer',
+	jobTitle: siteConfig.role,
 	description: siteConfig.bio,
 	knowsAbout: ['Software Development', 'KDE', 'Linux', 'Web Development', 'Databases', 'DevOps'],
 	publishingPrinciples: `${ORIGIN}/about/`,
 	address: {
 		'@type': 'PostalAddress',
-		addressCountry: 'Bangladesh'
+		addressCountry: siteConfig.location
 	},
 	sameAs: [siteConfig.socials.github, siteConfig.socials.linkedin]
 }

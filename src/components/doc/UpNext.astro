@@ -4,9 +4,9 @@ import { Image } from 'astro:assets'
 import { typeset } from '@/utils/typeset'
 
 interface Props {
-	/** "Next case study", "Read next". */
+	/** "next project", "read next". */
 	label: string
-	/** A position like "3 / 8", printed at the label's right. */
+	/** A position like "3 of 9", printed at the label's right. */
 	count?: string | undefined
 	href: string
 	title: string
@@ -17,9 +17,8 @@ interface Props {
 	image?: { src: ImageMetadata; alt: string } | undefined
 	/** The image is a drawn card, not a screenshot: it prints in ink. */
 	drawn?: boolean
-	/** A quieter link back (the previous case study), under the main one. */
+	/** A quieter link back (the previous project or note, or the list), under the main one. */
 	back?: { href: string; label: string } | undefined
-	/** Shown on devices with a keyboard: how to flip with the arrow keys. */
 }
 
 const { label, count, href, title, text, meta, go, image, drawn = false, back } = Astro.props

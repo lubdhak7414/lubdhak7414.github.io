@@ -51,9 +51,12 @@ The write-up's Key Takeaways follow in the tinted gist box. */
 								<ul class='spec-links'>
 									{links.map(({ label, url }) => (
 										<li>
-											<a href={url} target='_blank' rel='noopener noreferrer'>
-												<span class='spec-name' set:text={`${label} ↗`} />
-											</a>
+											<a
+												href={url}
+												target='_blank'
+												rel='noopener noreferrer'
+												set:text={`${label} ↗`}
+											/>
 										</li>
 									))}
 								</ul>

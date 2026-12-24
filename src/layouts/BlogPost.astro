@@ -91,7 +91,7 @@ function figure(img: string) {
 	const picture = phone
 		? `<picture><source media="(max-width: 639px)" srcset="${escape(phone.url)}"${phone.width ? ` width="${phone.width}" height="${phone.height}"` : ''}>${img}</picture>`
 		: img
-	return `<figure class="fig"><a class="fig-link" href="${src}" data-astro-reload data-astro-prefetch="false">${picture}</a><figcaption class="fig-hint" aria-hidden="true"><span class="fig-tap">Tap to enlarge</span><span class="fig-click">Click to enlarge</span></figcaption></figure>`
+	return `<figure class="fig"><a class="fig-link" href="${src}" data-astro-reload data-astro-prefetch="false">${picture}</a><figcaption class="fig-hint" aria-hidden="true"><span class="fig-tap">tap to enlarge</span><span class="fig-click">click to enlarge</span></figcaption></figure>`
 }
 // Any other article: a body image "<name>.webp" with a "<name>-phone.webp" beside it (a drawing
 // restacked for a narrow screen) shows the phone one below 640px.
@@ -155,7 +155,7 @@ const breadcrumbSchema = {
 	'@type': 'BreadcrumbList',
 	itemListElement: [
 		{ '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
-		{ '@type': 'ListItem', position: 2, name: 'Blog', item: blogUrl },
+		{ '@type': 'ListItem', position: 2, name: 'Writing', item: blogUrl },
 		{ '@type': 'ListItem', position: 3, name: title, item: postUrl }
 	]
 }
@@ -213,7 +213,7 @@ const blogPostingSchema = {
 							</>
 						)
 					}
-					{draft && ' · Draft'}
+					{draft && ' · draft'}
 				</p>
 			</div>
 			<h1 class='doc-title' set:text={typeset(tidyTitle(title))} />

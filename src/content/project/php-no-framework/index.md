@@ -1,7 +1,7 @@
 ---
 title: 'Three apps in raw PHP: a lesson in SQL transactions'
 name: 'Three apps in raw PHP'
-description: 'A café, a library, and a gym: three management systems built in plain PHP and MySQL with no framework, where the real lessons were all about transactions.'
+description: 'A café, a library and a gym: three management systems built in plain PHP and MySQL with no framework, where the real lessons were all about transactions.'
 publishDate: '23 December 2024'
 updatedDate: '4 March 2026'
 coverImage:
@@ -28,7 +28,7 @@ glance:
 ## Why no framework?
 
 It's tempting to reach for Laravel and let an ORM hide the database. I deliberately didn't.
-These three systems, a café back-office, a library, and a gym, are built in plain PHP 8.2
+These three systems, a café back office, a library and a gym, are built in plain PHP 8.2
 and MySQL, no framework and no ORM, precisely so the database work couldn't be hidden. Each one
 runs on the built-in PHP server against hand-written SQL. And in all three, the part that
 actually taught me something was the same: multi-step writes that have to be all-or-nothing.

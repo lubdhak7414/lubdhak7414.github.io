@@ -5,6 +5,7 @@ import Pagination from '@/components/Paginator.astro'
 import PostRow from '@/components/blog/PostRow.astro'
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import {
+	countLabel,
 	getAllPosts,
 	getAllProjects,
 	getUniqueTags,
@@ -45,7 +46,7 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
 			pageSize: 10,
 			// URL uses the slug; the human-readable tag is passed through props.
 			params: { tag: slugifyTag(tag) },
-			props: { tag }
+			props: { tag, count: countLabel(filterPosts) }
 		})
 	})
 }
@@ -53,37 +54,23 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
 interface Props {
 	page: Page<Entry>
 	tag: string
+	count: string
 }
 
-const { page, tag } = Astro.props
+const { page, tag, count } = Astro.props
 
 const meta = {
-	description: `Articles and project write-ups tagged ${tag} by ${siteConfig.author}.`,
-	title: `Tag: ${tag}`
+	description: `Articles and projects about ${tag} by ${siteConfig.author}.`,
+	title: `Topic: ${tag}`
 }
 
 const tagUrl = new URL(`/tags/${Astro.params.tag}/`, Astro.site).toString()
 const collectionPageSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'CollectionPage',
-	name: `Posts tagged #${tag}`,
+	name: meta.title,
 	url: tagUrl,
-	description: `Articles and project write-ups tagged ${tag} by ${siteConfig.author}.`
-}
-
-const paginationProps = {
-	...(page.url.prev && {
-		prevUrl: {
-			text: `← Previous page`,
-			url: page.url.prev
-		}
-	}),
-	...(page.url.next && {
-		nextUrl: {
-			text: `Next page →`,
-			url: page.url.next
-		}
-	})
+	description: meta.description
 }
 ---
 
@@ -95,15 +82,12 @@ const paginationProps = {
 		is:inline
 	/>
 	<header class='page-head'>
-		<p class='label'>filed under</p>
+		<p class='label'><a href='/tags/'>all topics</a></p>
 		<h1>{tag}</h1>
-		<p class='page-note'>
-			{page.total}
-			{page.total === 1 ? 'entry' : 'entries'} · <a href='/tags/'>all topics</a>
-		</p>
+		<p class='page-note'>{count}</p>
 	</header>
 	<ul class='rows'>
 		{page.data.map((entry) => <PostRow entry={entry} />)}
 	</ul>
-	<Pagination {...paginationProps} />
+	<Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
 </ShellLayout>

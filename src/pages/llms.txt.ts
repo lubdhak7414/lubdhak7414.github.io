@@ -1,11 +1,11 @@
-import { getAllPosts, getAllProjects, getSeries, sortMDByDate } from '@/utils'
+import { getAllPosts, getAllProjects, getSeries, sortByPublishDate } from '@/utils'
 import { siteConfig } from '@/site-config'
 
 export const prerender = true
 
 export async function GET() {
 	const posts = await getAllPosts()
-	const latestPosts = sortMDByDate(posts.filter((post) => !post.data.series)).slice(0, 10)
+	const latest = sortByPublishDate(posts.filter((post) => !post.data.series)).slice(0, 10)
 	const series = getSeries(posts)
 	const projects = await getAllProjects()
 
@@ -35,11 +35,11 @@ export async function GET() {
 					)
 				]
 			: []),
-		...(latestPosts.length > 0
+		...(latest.length > 0
 			? [
 					'',
-					'## Recent posts',
-					...latestPosts.map(
+					'## Recent articles',
+					...latest.map(
 						(post) =>
 							`- [${escapeTitle(post.data.title)}](${new URL(`/blog/${post.id}/`, siteConfig.url).href})`
 					)
@@ -56,7 +56,7 @@ export async function GET() {
 		]),
 		'',
 		'## Resources',
-		`- Blog: ${new URL('/blog/', siteConfig.url).href}`,
+		`- Writing: ${new URL('/blog/', siteConfig.url).href}`,
 		`- About: ${new URL('/about/', siteConfig.url).href}`,
 		`- RSS: ${new URL('/rss.xml', siteConfig.url).href}`
 	]

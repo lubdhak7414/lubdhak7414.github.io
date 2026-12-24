@@ -6,21 +6,14 @@ import { mathHtml, TIE } from './rehypeMathSpacing'
 
 /**
  * Lifts a write-up's summary pieces out of the body so the layout can print them where a
- * skimmer looks first (the "gist" under the title):
+ * skimmer looks first:
  *
- * - `takeaways`: the "Key Takeaways" blockquote's bullets, as inline HTML.
- * - `figures`: every image in the body ({ url, alt, section }), left in place. The one image a
- *   project names as its `shot` leaves the body: the layout prints it under the gist.
+ * - `takeaways`: the "Key Takeaways" blockquote's bullets, as inline HTML (the gist box).
+ * - The one image a project names as its `shot` leaves the body: the layout prints it under the title.
  *
  * The text is the author's own; this only moves it. The RSS feed renders the raw Markdown, so
  * it keeps the takeaways where they were written.
  */
-
-export interface BriefFigure {
-	url: string
-	alt: string
-	section: string | null
-}
 
 const escape = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -84,7 +77,6 @@ const isTakeaways = (node: RootContent) =>
 export function remarkBrief() {
 	return function (tree: Root, file: VFile) {
 		let takeaways: string[] = []
-		const figures: BriefFigure[] = []
 
 		const kids = tree.children
 		const qi = kids.findIndex(isTakeaways)
@@ -110,18 +102,6 @@ export function remarkBrief() {
 			if (at !== -1) kids.splice(at, 1)
 		}
 
-		// Images, with the h2 they sit under (matched to a heading slug by the layout).
-		let section: string | null = null
-		for (const node of kids) {
-			if (node.type === 'heading' && node.depth === 2) section = toString(node)
-			const visit = (n: RootContent) => {
-				if (n.type === 'image') figures.push({ url: n.url, alt: n.alt ?? '', section })
-				if ('children' in n) (n.children as RootContent[]).forEach(visit)
-			}
-			visit(node)
-		}
-
 		fm.takeaways = takeaways
-		fm.figures = figures
 	}
 }

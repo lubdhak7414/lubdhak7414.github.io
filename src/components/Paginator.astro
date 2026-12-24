@@ -1,9 +1,7 @@
 ---
-import type { PaginationLink } from '@/types'
-
 interface Props {
-	nextUrl?: PaginationLink
-	prevUrl?: PaginationLink
+	nextUrl?: string | undefined
+	prevUrl?: string | undefined
 }
 
 const { nextUrl, prevUrl } = Astro.props
@@ -11,23 +9,15 @@ const { nextUrl, prevUrl } = Astro.props
 
 {
 	(prevUrl || nextUrl) && (
-		<nav class='pager' aria-label='Pagination'>
+		<nav class='pager' aria-label='pagination'>
 			{prevUrl && (
-				<a class='prev' data-astro-prefetch href={prevUrl.url}>
-					<span class='meta'>Previous</span>
-					<span>
-						{prevUrl.srLabel && <span class='sr-only'>{prevUrl.srLabel}</span>}
-						{prevUrl.text ? prevUrl.text : 'Previous'}
-					</span>
+				<a href={prevUrl} rel='prev'>
+					← previous page
 				</a>
 			)}
 			{nextUrl && (
-				<a class='next' data-astro-prefetch href={nextUrl.url}>
-					<span class='meta'>Next</span>
-					<span>
-						{nextUrl.srLabel && <span class='sr-only'>{nextUrl.srLabel}</span>}
-						{nextUrl.text ? nextUrl.text : 'Next'}
-					</span>
+				<a class='next' href={nextUrl} rel='next'>
+					next page →
 				</a>
 			)}
 		</nav>

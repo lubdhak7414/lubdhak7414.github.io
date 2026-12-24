@@ -14,24 +14,15 @@ export const siteConfig: SiteConfig = {
 		linkedin: 'https://www.linkedin.com/in/lubdhak7414/',
 		email: 'hello@saf1.me'
 	},
-	// HTML lang attribute, applied in src/layouts/BaseLayout.astro
+	// HTML lang attribute (BaseLayout.astro, index.astro) and the feeds' language
 	lang: 'en-GB',
-	// og:locale meta, emitted in src/components/BaseHead.astro
-	ogLocale: 'en_GB',
-	// Date.prototype.toLocaleDateString() parameters, used in src/utils/date.ts
-	date: {
-		locale: 'en-GB',
-		options: {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		}
-	}
+	// og:locale meta, emitted in src/components/HeadMeta.astro
+	ogLocale: 'en_GB'
 }
 
 // Code-block theme for the "Breeze desk" design: Kate's Breeze Light syntax colours on
 // the --soft grey, adjusted so every token clears WCAG AA (>= 4.5:1) on #F5F5F5.
-// Background, text and line colours match the tokens in src/styles/app.css.
+// Background and line colours match --soft and --line in src/styles/app.css.
 const breezeDeskCodeTheme = {
 	name: 'breeze-desk',
 	type: 'light' as const,

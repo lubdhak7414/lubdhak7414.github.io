@@ -18,7 +18,7 @@ const first = series.parts[0]!
 			{isoDate(first.data.publishDate)}
 		</time>
 		<span class='row-body'>
-			<span class='row-title'>{first.data.draft && '(Draft) '}{typeset(series.title)}</span>
+			<span class='row-title'>{first.data.draft && '(draft) '}{typeset(series.title)}</span>
 			<span class='row-text' set:text={typeset(series.about)} />
 			<span class='row-meta'>{`series · ${series.parts.length} notes`}</span>
 		</span>

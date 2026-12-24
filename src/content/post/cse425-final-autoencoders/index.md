@@ -49,7 +49,7 @@ Check it on the example: $N=1$ and the squared length of $(0.30,\,0.74)$ is $0.0
 
 If the middle layer is as wide as the input, the network can just copy it and learn nothing. Make it narrow (undercomplete) and the network has to keep only the structure that repeats across the data. After training, the encoder is the half you keep: its code is a compact feature vector for the image, while the decoder only knows how to rebuild pixels.
 
-Why not make the network linear? Two linear layers stack into one, because $W_2(W_1\mathbf x)=(W_2W_1)\mathbf x$ and $W_2W_1$ is just another matrix. However many linear layers you add, a linear autoencoder trained with squared error learns the same $K$-dimensional subspace as PCA, the span of the top $K$ principal directions, which is the best flat summary of the data. It needn't find the principal directions themselves, only the space they span. With non-linear activations (ReLU, sigmoid) it can fit curved data too.
+Why not make the network linear? Two linear layers stack into one, because $W_2(W_1\mathbf x)=(W_2W_1)\mathbf x$ and $W_2W_1$ is just another matrix. However many linear layers you add, a linear autoencoder trained with squared error learns the same $K$-dimensional subspace as PCA, the span of the top $K$ principal directions, which is the best flat summary of the data. It needn't find the principal directions themselves, only the space they span. With nonlinear activations (ReLU, sigmoid) it can fit curved data too.
 
 The parameter count below uses this 784-300-100-2-100-300-784 network:
 

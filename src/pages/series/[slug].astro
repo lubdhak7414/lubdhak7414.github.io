@@ -2,7 +2,7 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 
 import ShellLayout from '@/layouts/ShellLayout.astro'
-import { getAllPosts, getSeries, isoDate, jsonLdScript } from '@/utils'
+import { PERSON_ID, getAllPosts, getSeries, isoDate, jsonLdScript } from '@/utils'
 import { tidyTitle } from '@/utils/series'
 import { typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
@@ -18,8 +18,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { series } = Astro.props
 const first = series.parts[0]!
-const url = new URL(`/series/${series.slug}/`, Astro.site ?? siteConfig.url).href
-const origin = new URL('/', Astro.site ?? siteConfig.url).href
+const url = new URL(`/series/${series.slug}/`, siteConfig.url).href
 // The id of a half's list, the target of the jump links at the top.
 const anchor = (label: string) => (label ? label.toLowerCase() : 'notes')
 
@@ -32,14 +31,14 @@ const schema = [
 		name: series.title,
 		description: series.about,
 		inLanguage: siteConfig.lang,
-		author: { '@id': `${origin}#person` },
+		author: { '@id': PERSON_ID, name: siteConfig.author },
 		mainEntity: {
 			'@type': 'ItemList',
 			numberOfItems: series.parts.length,
 			itemListElement: series.parts.map((part, i) => ({
 				'@type': 'ListItem',
 				position: i + 1,
-				url: new URL(`/blog/${part.id}/`, origin).href,
+				url: new URL(`/blog/${part.id}/`, siteConfig.url).href,
 				name: part.data.title
 			}))
 		}
@@ -48,8 +47,13 @@ const schema = [
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',
 		itemListElement: [
-			{ '@type': 'ListItem', position: 1, name: 'Home', item: origin },
-			{ '@type': 'ListItem', position: 2, name: 'Writing', item: new URL('/blog/', origin).href },
+			{ '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.url },
+			{
+				'@type': 'ListItem',
+				position: 2,
+				name: 'Writing',
+				item: new URL('/blog/', siteConfig.url).href
+			},
 			{ '@type': 'ListItem', position: 3, name: series.title, item: url }
 		]
 	}
@@ -65,7 +69,7 @@ const schema = [
 		<h1 set:text={tidyTitle(series.title)} />
 		<p class='doc-lede' set:text={typeset(series.about)} />
 		<p class='series-count'>
-			<span set:text={`${series.parts.length} notes · ${isoDate(first.data.publishDate)}`} />
+			<span set:text={`${isoDate(first.data.publishDate)} · ${series.parts.length} notes`} />
 			{
 				series.sections.length > 1 && (
 					<span class='series-jump'>
@@ -95,7 +99,7 @@ const schema = [
 								<span class='row-body'>
 									<span
 										class='row-title'
-										set:text={`${part.data.draft ? '(Draft) ' : ''}${tidyTitle(part.data.title)}`}
+										set:text={`${part.data.draft ? '(draft) ' : ''}${tidyTitle(part.data.title)}`}
 									/>
 									<span class='row-text' set:text={typeset(part.data.description)} />
 								</span>

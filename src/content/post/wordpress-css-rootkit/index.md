@@ -5,8 +5,7 @@ publishDate: '2 April 2026'
 coverImage:
   src: './cover.webp'
   alt: 'The WordPress users screen counts Administrator (3) but shows two rows, the third, user-1087, hidden; beside it the code from functions.php: add_action(''admin_head'', ''my_custom_css_do'') and the rule .users-php .users tr[id="user-1087"] { display:none; }'
-tags: ['wordpress', 'security', 'php', 'incident-response', 'project']
-homePageIdx: 3
+tags: ['wordpress', 'security', 'php', 'incident-response']
 ---
 
 We spent three hours last Tuesday pulling apart a compromised e-commerce site. The symptom was glaring. The frontend of the store was plastered with Indonesian gambling posts pushing "Demo Slot Tema Asia" and "Slot Deposit 5000".
@@ -41,7 +40,7 @@ By checking the active theme files, we found a crude injection appended to the e
 
 The attacker hooked into `admin_head` to echo a raw `<style>` block directly into the WordPress admin dashboard.
 
-### Analyzing the attack code
+### Analysing the attack code
 
 Here is the payload we extracted:
 

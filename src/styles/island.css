@@ -194,8 +194,8 @@
 	outline: none;
 }
 .nav:has(:is(.nav-home, .nav-toggle):focus-visible) {
-	outline: 1px solid var(--isle-ink, #161616);
-	outline-offset: 3px;
+	outline: 2px solid var(--isle-ink, #161616);
+	outline-offset: 2px;
 }
 .nav-links {
 	display: flex;

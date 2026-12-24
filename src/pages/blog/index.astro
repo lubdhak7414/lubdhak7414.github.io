@@ -11,13 +11,13 @@ const meta = {
 }
 
 const posts = writingItems(sortByPublishDate(await getAllPosts()))
-// The count says what is there: single posts, and the notes that share one row as a series.
+// The count says what is there: single articles, and the notes that share one row as a series.
 const single = posts.filter((item) => item.kind !== 'series').length
 const notes = posts.reduce(
 	(n, item) => n + (item.kind === 'series' ? item.series.parts.length : 0),
 	0
 )
-const count = notes > 0 ? `${single} posts and ${notes} course notes` : `${single} posts`
+const count = notes > 0 ? `${single} articles and ${notes} course notes` : `${single} articles`
 const dateOf = (item: (typeof posts)[number]) =>
 	(item.kind === 'series' ? item.series.parts[0]! : item.entry).data.publishDate
 
@@ -38,7 +38,7 @@ const byYear = years.map((year) => ({
 		</p>
 	</header>
 	<div id='posts'>
-		{posts.length === 0 && <p class='empty'>No posts yet.</p>}
+		{posts.length === 0 && <p class='empty'>nothing here yet</p>}
 		{
 			byYear.map(({ year, posts }) => (
 				<section class='year' aria-labelledby={`year-${year}`}>

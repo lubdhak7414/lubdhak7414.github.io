@@ -36,11 +36,11 @@ The [community presets page](https://github.com/wwmm/easyeffects/wiki/Community-
 ~/.var/app/com.github.wwmm.easyeffects/config/easyeffects  # Flatpak
 ```
 
-When no preset helped, my fallback was a gentle tilt in the equalizer: ten bands, -2 dB from 60 Hz to 2 kHz, +2 dB from 4 kHz to 20 kHz, Q 1.50 on each.
+When no preset helped, my fallback was a gentle tilt in the equaliser: ten bands, -2 dB from 60 Hz to 2 kHz, +2 dB from 4 kHz to 20 kHz, Q 1.50 on each.
 
-![Easy Effects equalizer with ten bands: 60 Hz, 150 Hz, 500 Hz, 1 kHz and 2 kHz at -2.00 dB, and 4 kHz, 8 kHz, 10 kHz, 16 kHz and 20 kHz at +2.00 dB, all at Q 1.50 in IIR mode](./easyeffects-eq.webp)
+![Easy Effects equaliser with ten bands: 60 Hz, 150 Hz, 500 Hz, 1 kHz and 2 kHz at -2.00 dB, and 4 kHz, 8 kHz, 10 kHz, 16 kHz and 20 kHz at +2.00 dB, all at Q 1.50 in IIR mode](./easyeffects-eq.webp)
 
-**The catch.** The Easy Effects manual's own [guide to notebook speakers](https://wwmm.github.io/easyeffects/guides/guide_1.html) argues against an equalizer: it says an EQ tends to make small speakers worse, and turning the volume up to make up for it leads to distortion. It puts a limiter last in the chain at a 0 dB threshold so nothing clips at the sound card. If you use my EQ, add that limiter after it.
+**The catch.** The Easy Effects manual's own [guide to notebook speakers](https://wwmm.github.io/easyeffects/guides/guide_1.html) argues against an equaliser: it says an EQ tends to make small speakers worse, and turning the volume up to make up for it leads to distortion. It puts a limiter last in the chain at a 0 dB threshold so nothing clips at the sound card. If you use my EQ, add that limiter after it.
 
 The ThinkPad preset has its own catch. Its README says bass-heavy music can distort, and the fix is to lower the Amount on the Bass Enhancer.
 
