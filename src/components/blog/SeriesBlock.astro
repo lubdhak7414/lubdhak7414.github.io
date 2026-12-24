@@ -45,12 +45,13 @@ of its half sit in a closed list under it. Plain details, no script. */
 		</summary>
 		<ol>
 			{
-				section.parts.map((part, i) => (
+				section.parts.map((part) => (
 					<li>
-						<a href={`/blog/${part.id}/`} aria-current={part.id === current ? 'page' : undefined}>
-							<span class='series-n' set:text={String(i + 1).padStart(2, '0')} />
-							<span set:text={tidyTitle(part.data.title)} />
-						</a>
+						<a
+							href={`/blog/${part.id}/`}
+							aria-current={part.id === current ? 'page' : undefined}
+							set:text={tidyTitle(part.data.title)}
+						/>
 					</li>
 				))
 			}

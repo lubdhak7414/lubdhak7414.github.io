@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 
+import UpNext from '@/components/doc/UpNext.astro'
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import { PERSON_ID, getAllPosts, getSeries, isoDate, jsonLdScript } from '@/utils'
 import { tidyTitle } from '@/utils/series'
@@ -126,9 +127,9 @@ const schema = [
 		</p>
 		<h2 id='how-to-use-these-notes'>How to use these notes</h2>
 		<p>
-			Start with the maths primer for the half you are studying, then go in order: each note builds
-			on the one before it, and the links inside them point back to the earlier ideas. Each half
-			ends with an exam clinic that pulls the methods together on practice questions.
+			Start with the maths note for the half you are studying, then go in order: each note builds on
+			the one before it, and the links inside them point back to the earlier ideas. Each half ends
+			with a practice note that pulls the methods together.
 		</p>
 		<h2 id='what-the-mid-covers'>What the Mid covers</h2>
 		<p>
@@ -145,4 +146,12 @@ const schema = [
 			maps.
 		</p>
 	</div>
+	<UpNext
+		label='first note'
+		href={`/blog/${first.id}/`}
+		title={first.data.title}
+		text={first.data.description}
+		go='start the notes'
+		back={{ href: '/blog/', label: '← all writing' }}
+	/>
 </ShellLayout>

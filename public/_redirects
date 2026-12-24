@@ -19,6 +19,10 @@
 /tags/page%20speed%20optimization/* /tags/page-speed-optimization/:splat 301
 /tags/web%20development/* /tags/web-development/:splat 301
 
+# "project" was a bookkeeping tag, never a topic.
+/tags/project/ /projects/ 301
+/tags/project/* /projects/ 301
+
 # kde-plasma was merged into kde (2026-11-11).
 /tags/kde-plasma/ /tags/kde/ 301
 /tags/kde-plasma/* /tags/kde/:splat 301

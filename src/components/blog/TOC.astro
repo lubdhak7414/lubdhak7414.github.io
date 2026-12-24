@@ -15,18 +15,13 @@ const { headings, variant, label = 'contents' } = Astro.props
 // h2 sections only. A post may have headings yet no h2; render nothing
 // then rather than an empty shell.
 const toc = generateToc(headings)
-const pad = (n: number) => String(n).padStart(2, '0')
-const start = `01/${pad(toc.length)}`
 ---
 
 {
 	toc.length > 0 &&
 		(variant === 'sidebar' ? (
 			<nav class='toc' aria-label={label}>
-				<p class='label toc-head'>
-					<span set:text={label} />
-					<span class='toc-count' aria-hidden='true' set:text={start} />
-				</p>
+				<p class='label toc-head' set:text={label} />
 				<ol>
 					{toc.map(({ slug, text }) => (
 						<li>
@@ -37,10 +32,7 @@ const start = `01/${pad(toc.length)}`
 			</nav>
 		) : (
 			<details class='toc-mobile'>
-				<summary>
-					<span set:text={label} />
-					<span class='toc-count' aria-hidden='true' set:text={start} />
-				</summary>
+				<summary set:text={label} />
 				<ol>
 					{toc.map(({ slug, text }) => (
 						<li>
@@ -53,54 +45,52 @@ const start = `01/${pad(toc.length)}`
 }
 
 <script>
-	// Scrollspy (reference logic): on scroll, throttled to one update per frame, mark the
-	// last section whose heading has passed 30% of the viewport, and force the last item
-	// once the page is scrolled to the bottom (on tall screens the final section can't
-	// reach the line). Position-based rather than IntersectionObserver-only, which skips
-	// sections when scrolling up.
-	// Runs on every page (the router swaps pages in place); the previous page's listeners are
-	// dropped first.
+	// Where you are: the last section whose heading has passed 30% of the window, and the last one
+	// at the end of the page (on tall screens it can't reach that line). It gets the ring, here and
+	// on its own line in the text; the ones before it are read (black dots). Judged by position, so it
+	// is right when scrolling up too, at most once per frame.
+	// Runs on every page (the router swaps pages in place); the previous page's listeners go first.
 	let stop: AbortController | undefined
 	document.addEventListener('astro:page-load', () => {
 		stop?.abort()
 		stop = new AbortController()
 		const { signal } = stop
-		const links = document.querySelectorAll<HTMLAnchorElement>('.toc a')
-		if (!links.length) return
-		const sections = Array.from(links, (a) =>
-			document.getElementById(decodeURIComponent(a.hash.slice(1)))
+		const lists = Array.from(document.querySelectorAll('.toc, .toc-mobile'), (toc) =>
+			Array.from(toc.querySelectorAll<HTMLAnchorElement>('a'))
 		)
-		const counts = document.querySelectorAll<HTMLElement>('.toc-count')
+		if (!lists[0]?.length) return
+		const heads = lists[0].map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
 		let ticking = false
+		let now = -2
 
 		function update() {
 			ticking = false
 			const line = window.innerHeight * 0.3
-			let current = 0
-			sections.forEach((s, i) => {
-				if (s && s.getBoundingClientRect().top <= line) current = i
+			let current = -1
+			heads.forEach((h, i) => {
+				if (h && h.getBoundingClientRect().top <= line) current = i
 			})
-			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-				current = sections.length - 1
+			const end = document.documentElement.scrollHeight - 2
+			if (window.scrollY > 0 && window.innerHeight + window.scrollY >= end)
+				current = heads.length - 1
+			if (current === now) return
+			now = current
+			heads.forEach((h, i) => h?.classList.toggle('here', i === current))
+			for (const links of lists) {
+				links.forEach((a, i) => {
+					a.classList.toggle('read', i < current)
+					if (i === current) a.setAttribute('aria-current', 'location')
+					else a.removeAttribute('aria-current')
+				})
 			}
-			links.forEach((a, i) => a.classList.toggle('active', i === current))
-			const text = `${String(current + 1).padStart(2, '0')}/${String(sections.length).padStart(2, '0')}`
-			counts.forEach((c) => {
-				if (c.textContent === text) return
-				c.textContent = text
-				c.classList.remove('tick')
-				void c.offsetWidth
-				c.classList.add('tick')
-			})
 		}
 
 		window.addEventListener(
 			'scroll',
 			() => {
-				if (!ticking) {
-					ticking = true
-					requestAnimationFrame(update)
-				}
+				if (ticking) return
+				ticking = true
+				requestAnimationFrame(update)
 			},
 			{ passive: true, signal }
 		)

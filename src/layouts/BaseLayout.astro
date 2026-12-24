@@ -91,7 +91,9 @@ const {
 					island.placeNow(here.word)
 				}
 				addEventListener('pageshow', (e) => {
-					if (e.persisted) stayed()
+					if (!e.persisted) return
+					stayed()
+					island.close() // the pointer that opened it is long gone
 				})
 				document.addEventListener('astro:before-swap', (e) => {
 					const to = e.newDocument.getElementById('nav')

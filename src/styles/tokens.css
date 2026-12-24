@@ -1,0 +1,44 @@
+/* The values every page shares, home included (app.css and orbit.css both import this). One answer to
+   each question: use these, not new numbers. Colours are in app.css and orbit.css, under the same names,
+   because home is written light on black and turned over on screen. */
+:root {
+	/* text: small label, button, note, base, reading, then the headings */
+	--t-small: 0.8125rem;
+	--t-ui: 0.875rem;
+	--t-note: 0.9375rem;
+	--t-base: 1rem;
+	--t-read: 1.0625rem;
+	--t-h3: 1.1875rem;
+	--t-h2: 1.375rem;
+	--t-h1: 1.625rem;
+	--t-title-2: 2rem;
+	--t-title: clamp(2rem, 1.4rem + 2.2vw, 2.875rem);
+
+	--lh-title: 1.14;
+	--lh-head: 1.3;
+	--lh-small: 1.5;
+	--lh-text: 1.6;
+	--lh-read: 1.75;
+	--ls-title: -0.02em; /* 26px and up; smaller text has none */
+
+	/* gaps */
+	--s1: 0.25rem;
+	--s2: 0.5rem;
+	--s3: 0.75rem;
+	--s4: 1rem;
+	--s5: 1.5rem;
+	--s6: 2rem;
+	--s7: 2.75rem;
+	--s8: 3.5rem;
+	--s9: 5rem;
+
+	--r-chip: 4px;
+	--r-box: 6px;
+	--r-card: 14px;
+	--r-pill: 999px;
+
+	--column: 44rem;
+	--measure: 40rem; /* running text */
+	--key: 5rem; /* the column of dates and small keys */
+	--pad-x: clamp(1.25rem, 4vw, 2.5rem); /* the side margin */
+}

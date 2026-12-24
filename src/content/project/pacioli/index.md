@@ -57,7 +57,7 @@ dependency in the critical path.
 
 ## Four design decisions
 
-### 1. The model boundary
+### The model boundary
 
 Every Gemini call runs inside `asyncio.wait_for` with a hard timeout, off the event loop via
 `asyncio.to_thread`. A retry helper classifies failures. Timeouts and transient `429`/`5xx`
@@ -79,7 +79,7 @@ Remember: debits must equal credits.
 The model repairs its own output, up to a retry cap. That turns the LLM's most common failure
 mode, _almost_-valid JSON, from a hard error into a recoverable round-trip.
 
-### 2. Deterministic maths
+### Deterministic maths
 
 Financial figures are never read out of the model's response. A dedicated report engine
 recomputes every report straight from the ledger rows: debits and credits summed per account,
@@ -89,7 +89,7 @@ Trial Balance reports `balanced` only when debits and credits agree to the cent;
 Sheet only when `Assets == Liabilities + Equity`. The model's role in reporting is reduced to a
 single token of intent: "show me the balance sheet." The numbers are Python's.
 
-### 3. Defence in depth
+### Defence in depth
 
 - **Atomic state transition.** Approval is one conditional SQL update:
   `UPDATE … SET status='executed' WHERE id=? AND status='pending'`. The double-approval race is
@@ -101,7 +101,7 @@ single token of intent: "show me the balance sheet." The numbers are Python's.
 - **Double-entry pre-flight.** Before any cell is touched, the proposed debit and credit columns
   are summed and the entire batch aborts if they diverge by more than a cent.
 
-### 4. One-click undo
+### One-click undo
 
 Every execution captures a full, byte-exact snapshot of the ledger, taken _inside the same file
 lock_ that guards the write, so the captured bytes are always a consistent pre-execution state.

@@ -11,23 +11,50 @@ const meta = {
 ---
 
 <ShellLayout meta={meta} word='404'>
-	<header class='page-head'>
-		<p class='label'>404 · page not found</p>
-		<h1>This page pulled a disappearing act.</h1>
-	</header>
+	<div class='lost'>
+		{
+			/* The orbits of the home page (engine.js), still, and one dotted place: the address asked for. */
+		}
+		<svg class='lost-sky' viewBox='46 8 452 536' aria-hidden='true'>
+			<ellipse cx='330.4' cy='306.1' rx='123.4' ry='137.8' transform='rotate(90.1 330.4 306.1)'
+			></ellipse>
+			<ellipse cx='256.4' cy='308.8' rx='138.3' ry='221.1' transform='rotate(56.5 256.4 308.8)'
+			></ellipse>
+			<ellipse cx='291.3' cy='279.4' rx='154.2' ry='262.4'></ellipse>
+			<ellipse cx='248.8' cy='283.8' rx='180' ry='244.9' transform='rotate(123.6 248.8 283.8)'
+			></ellipse>
+			<circle cx='347.3' cy='289.5' r='61'></circle>
+			<circle cx='347.3' cy='289.5' r='98.3'></circle>
+			<circle class='paper' cx='347.3' cy='289.5' r='30.4'></circle>
+			<path
+				d='M356.3 289.5L374.3 289.5M356.0 291.8L361.8 293.4M355.1 294.0L360.3 297.0M353.7 295.9L360.7 302.9M351.8 297.3L354.8 302.5M349.6 298.2L351.2 304.0M347.3 298.5L347.3 316.5M345.0 298.2L343.4 304.0M342.8 297.3L339.8 302.5M340.9 295.9L333.9 302.9M339.5 294.0L334.3 297.0M338.6 291.8L332.8 293.4M338.3 289.5L320.3 289.5M338.6 287.2L332.8 285.6M339.5 285.0L334.3 282.0M340.9 283.1L333.9 276.1M342.8 281.7L339.8 276.5M345.0 280.8L343.4 275.0M347.3 280.5L347.3 262.5M349.6 280.8L351.2 275.0M351.8 281.7L354.8 276.5M353.7 283.1L360.7 276.1M355.1 285.0L360.3 282.0M356.0 287.2L361.8 285.6'
+			></path>
+			<g class='solid'>
+				<circle cx='347.3' cy='289.5' r='5.6'></circle>
+				<circle cx='367' cy='313' r='1.8'></circle>
+				<circle cx='168.4' cy='122.9' r='5.1'></circle>
+				<circle cx='464.5' cy='397' r='4.9'></circle>
+				<circle cx='352' cy='141.5' r='4.2'></circle>
+				<circle cx='195.2' cy='328.6' r='5'></circle>
+				<circle cx='355.5' cy='518.3' r='4.75'></circle>
+			</g>
+			<circle class='paper' cx='59.9' cy='403' r='11' stroke-dasharray='1.6 3.6'></circle>
+			<text x='46' y='448' id='lost-name'></text>
+		</svg>
+		<div class='lost-text'>
+			<header class='page-head'>
+				<p class='label'>404 · page not found</p>
+				<h1>nothing orbits here</h1>
+				<p id='excuse' class='doc-lede' aria-live='polite'>{excuses[0]}</p>
+			</header>
 
-	{/* terminal-style excuse generator */}
-	<div class='terminal'>
-		<p class='terminal-head'>bash - why-this-happened</p>
-		<p class='terminal-cmd'><span>$</span> git blame this-page</p>
-		<p id='excuse' aria-live='polite'>{excuses[0]}</p>
+			<p class='actions'>
+				<a class='btn btn--solid' href='/'>back to the sky</a>
+				<button id='roll-excuse' type='button' class='btn'>roll another excuse</button>
+			</p>
+			<p class='page-note'>or browse <a href='/blog/'>all writing</a></p>
+		</div>
 	</div>
-
-	<p class='actions'>
-		<a class='btn btn--solid' href='/'>back to the sky</a>
-		<button id='roll-excuse' type='button' class='btn'>roll another excuse</button>
-	</p>
-	<p class='page-note'>…or browse <a href='/blog/'>all writing</a> instead.</p>
 
 	<script is:inline type='application/json' id='excuses-data' set:html={jsonLdScript(excuses)} />
 
@@ -40,6 +67,16 @@ const meta = {
 			const rollBtn = document.getElementById('roll-excuse')
 			let current = 0
 
+			// The empty place carries the address that was asked for (as text, and short).
+			const nameEl = document.getElementById('lost-name')
+			let asked = location.pathname
+			try {
+				asked = decodeURIComponent(asked)
+			} catch {
+				// a broken address prints as it is
+			}
+			if (nameEl) nameEl.textContent = asked.length > 24 ? asked.slice(0, 23) + '…' : asked
+
 			function roll() {
 				if (!excuseEl) return
 				let next = current
@@ -47,7 +84,7 @@ const meta = {
 					next = Math.floor(Math.random() * excuses.length)
 				}
 				current = next
-				excuseEl.textContent = excuses[next]
+				excuseEl.textContent = excuses[next].replace(/`/g, '')
 			}
 
 			rollBtn?.addEventListener('click', roll)

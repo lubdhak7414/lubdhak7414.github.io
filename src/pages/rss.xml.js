@@ -2,7 +2,7 @@ import rss from '@astrojs/rss'
 import MarkdownIt from 'markdown-it'
 import sanitizeHtml from 'sanitize-html'
 import { siteConfig } from '@/site-config'
-import { getAllPosts, sortByPublishDate } from '@/utils'
+import { getAllPosts, isoDate, sortByPublishDate } from '@/utils'
 
 const parser = new MarkdownIt()
 
@@ -12,13 +12,13 @@ export const GET = async () => {
 
 	return rss({
 		title: siteConfig.title,
-		description: siteConfig.description,
+		description: 'Articles on WordPress, web security, Linux and computer science.',
 		site: import.meta.env.SITE,
 		customData: `<language>${siteConfig.lang}</language>`,
 		items: sortByPublishDate(posts).map((post) => ({
 			title: post.data.title,
 			description: post.data.description,
-			pubDate: post.data.publishDate,
+			pubDate: new Date(isoDate(post.data.publishDate)), // the calendar day, wherever it is built
 			link: `/blog/${post.id}/`,
 			// Full article body as HTML. Body images use relative (`./`) paths that
 			// only resolve through Astro's image pipeline on-site, so strip <img> from

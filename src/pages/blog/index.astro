@@ -33,18 +33,20 @@ const byYear = years.map((year) => ({
 	<header class='page-head'>
 		<h1>all writing</h1>
 		<p class='page-note'>
-			{count} · <a href='/rss.xml' data-astro-reload data-astro-prefetch='false'>RSS feed</a> · projects
-			have <a href='/projects/'>their own page</a>
+			{count} · <a href='/tags/'>by topic</a> · <a
+				href='/rss.xml'
+				data-astro-reload
+				data-astro-prefetch='false'>RSS feed</a
+			>
 		</p>
 	</header>
 	<div id='posts'>
 		{posts.length === 0 && <p class='empty'>nothing here yet</p>}
 		{
 			byYear.map(({ year, posts }) => (
-				<section class='year' aria-labelledby={`year-${year}`}>
-					<h2 id={`year-${year}`} class='label'>
-						{year}
-					</h2>
+				<section class='year' aria-label={String(year)}>
+					{/* the dates say the year; a heading only helps once there are two */}
+					{years.length > 1 && <h2 class='label'>{year}</h2>}
 					<ul class='rows'>
 						{posts.map((item) =>
 							item.kind === 'series' ? (

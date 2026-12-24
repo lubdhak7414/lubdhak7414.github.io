@@ -5,7 +5,7 @@ export const prerender = true
 
 export async function GET() {
 	const posts = await getAllPosts()
-	const latest = sortByPublishDate(posts.filter((post) => !post.data.series)).slice(0, 10)
+	const articles = sortByPublishDate(posts.filter((post) => !post.data.series))
 	const series = getSeries(posts)
 	const projects = await getAllProjects()
 
@@ -35,11 +35,11 @@ export async function GET() {
 					)
 				]
 			: []),
-		...(latest.length > 0
+		...(articles.length > 0
 			? [
 					'',
-					'## Recent articles',
-					...latest.map(
+					'## Articles',
+					...articles.map(
 						(post) =>
 							`- [${escapeTitle(post.data.title)}](${new URL(`/blog/${post.id}/`, siteConfig.url).href})`
 					)
@@ -57,6 +57,7 @@ export async function GET() {
 		'',
 		'## Resources',
 		`- Writing: ${new URL('/blog/', siteConfig.url).href}`,
+		`- Contact: ${new URL('/contact/', siteConfig.url).href}`,
 		`- About: ${new URL('/about/', siteConfig.url).href}`,
 		`- RSS: ${new URL('/rss.xml', siteConfig.url).href}`
 	]

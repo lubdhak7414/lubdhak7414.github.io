@@ -382,7 +382,7 @@ import { createIsland } from '../island.js'
 	// name never changes sides during a move.
 	function labelFont() {
 		const small = W < 700 || short
-		ctx.font = (small ? '500 11px' : '500 13px') + ' Montserrat, Inter, system-ui, sans-serif'
+		ctx.font = (small ? '500 12px' : '500 13px') + ' Montserrat, Inter, system-ui, sans-serif'
 		try {
 			ctx.letterSpacing = '0.02em'
 		} catch {
@@ -390,7 +390,7 @@ import { createIsland } from '../island.js'
 		}
 	}
 	function tagFont() {
-		ctx.font = '500 12px Montserrat, Inter, system-ui, sans-serif'
+		ctx.font = '500 13px Montserrat, Inter, system-ui, sans-serif'
 		try {
 			ctx.letterSpacing = '0px'
 		} catch {

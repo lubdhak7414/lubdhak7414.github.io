@@ -103,8 +103,8 @@ const stars = [
 
 	<div class='reach'>
 		<p class='reach-lead'>
-			Email is the best way to reach me. Send your site’s address and what you need, and I’ll tell
-			you if I can help.
+			Email is the best way to reach me. Tell me what you need, with your site’s address if you have
+			one, and I’ll tell you if I can help.
 		</p>
 		<div class='reach-mail'>
 			<a class='reach-addr' href={`mailto:${email}`} set:text={email} />
@@ -428,9 +428,9 @@ const stars = [
 <style>
 	.card {
 		--sun: var(--text);
-		padding: 1.5rem;
+		padding: var(--s5);
 		border: 1px solid var(--line);
-		border-radius: 14px;
+		border-radius: var(--r-card);
 	}
 
 	/* ---------- Two skies ---------- */
@@ -596,7 +596,7 @@ const stars = [
 	.sky-feet {
 		position: relative;
 		height: 1.25rem;
-		margin-top: 0.25rem;
+		margin-top: var(--s1);
 	}
 	.sky-foot {
 		position: absolute;
@@ -604,7 +604,7 @@ const stars = [
 		display: flex;
 		gap: 0.5ch;
 		transform: translateX(-50%);
-		font: 400 0.8125rem/1.65 var(--sans);
+		font: 400 var(--t-small) / var(--lh-text) var(--sans);
 		color: var(--faint);
 		white-space: nowrap;
 	}
@@ -612,10 +612,10 @@ const stars = [
 	.sky-cap {
 		display: grid;
 		justify-items: center;
-		margin-top: 0.5rem;
-		padding-inline: 0.5rem;
+		margin-top: var(--s2);
+		padding-inline: var(--s2);
 		text-align: center;
-		font: 400 0.8125rem/1.6 var(--sans);
+		font: 400 var(--t-small) / var(--lh-text) var(--sans);
 	}
 	.sky-name {
 		color: var(--faint);
@@ -626,15 +626,15 @@ const stars = [
 		display: block;
 		min-width: 8ch;
 		min-height: 1.5rem;
-		font: 500 1rem/1.5 var(--sans);
+		font: 500 var(--t-base) / var(--lh-small) var(--sans);
 		font-variant-numeric: tabular-nums;
 		color: var(--text);
 	}
 	.sky-diff {
-		margin-top: 0.75rem;
+		margin-top: var(--s3);
 		text-align: center;
-		font-size: 0.875rem;
-		line-height: 1.6;
+		font-size: var(--t-ui);
+		line-height: var(--lh-text);
 		color: var(--text);
 	}
 
@@ -677,20 +677,20 @@ const stars = [
 
 	/* ---------- Email ---------- */
 	.reach-lead {
-		font-size: 1rem;
-		line-height: 1.6;
+		font-size: var(--t-base);
+		line-height: var(--lh-text);
 		color: var(--text-body);
 	}
 	.reach-mail {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
-		margin-top: 0.5rem;
+		gap: var(--s2) var(--s4);
+		margin-top: var(--s2);
 	}
 	.reach-addr {
-		font: 300 clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem) / 1.25 var(--sans);
-		letter-spacing: -0.015em;
+		font: 300 clamp(var(--t-h1), 1.2rem + 1.6vw, var(--t-title-2)) / var(--lh-head) var(--sans);
+		letter-spacing: var(--ls-title);
 		color: var(--text);
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
@@ -742,8 +742,8 @@ const stars = [
 		stroke-dashoffset: 0;
 	}
 	.reach-reply {
-		margin-top: 0.75rem;
-		font-size: 0.875rem;
+		margin-top: var(--s3);
+		font-size: var(--t-ui);
 		color: var(--muted);
 	}
 	/* The address comes first at every width; the skies follow under a rule. */
@@ -758,26 +758,26 @@ const stars = [
 		border-top: 0;
 	}
 	.sky {
-		margin-top: 1.5rem;
-		padding-top: 1.5rem;
+		margin-top: var(--s5);
+		padding-top: var(--s5);
 		border-top: 1px solid var(--line);
 	}
 	.reach-else {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.25rem 1rem;
-		margin-top: 1rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
+		gap: var(--s1) var(--s4);
+		margin-top: var(--s4);
+		font-size: var(--t-ui);
+		line-height: var(--lh-small);
 	}
 	.reach-else-key {
-		font-size: 0.8125rem;
+		font-size: var(--t-small);
 		color: var(--faint);
 	}
 	.reach-else a {
 		display: inline-block;
-		padding-block: 0.25rem;
+		padding-block: var(--s1);
 		color: var(--muted);
 	}
 
@@ -785,7 +785,7 @@ const stars = [
 	   tuck inside their own arcs so they don't run together. */
 	@media (max-width: 520px) {
 		.card {
-			padding: 1.5rem 1rem;
+			padding: var(--s5) var(--s4);
 		}
 		.sky-half--home .sky-foot:last-child {
 			transform: translateX(-100%);
@@ -794,7 +794,7 @@ const stars = [
 			transform: none;
 		}
 		.sky-cap {
-			padding-inline: 0.25rem;
+			padding-inline: var(--s1);
 		}
 	}
 

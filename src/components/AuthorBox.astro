@@ -2,13 +2,6 @@
 import { Image } from 'astro:assets'
 import avatar from '@/assets/face.png'
 import { siteConfig } from '@/site-config'
-
-const { email, github } = siteConfig.socials
-const links = [
-	{ label: 'email', href: `mailto:${email}`, external: false },
-	{ label: 'GitHub', href: github, external: true },
-	{ label: 'RSS', href: '/rss.xml', external: false }
-]
 ---
 
 {/* data-nosnippet keeps the boilerplate bio out of Google's SERP snippets. */}
@@ -17,19 +10,5 @@ const links = [
 	<div>
 		<p class='author-name'>written by <a href='/about/' set:text={siteConfig.author} /></p>
 		<p class='author-bio'>{siteConfig.bio}</p>
-		<p class='author-links'>
-			{
-				links.map(({ label, href, external }) => (
-					<a
-						href={href}
-						{...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-						{...(href === '/rss.xml'
-							? { 'data-astro-reload': true, 'data-astro-prefetch': 'false' }
-							: {})}
-						set:text={label}
-					/>
-				))
-			}
-		</p>
 	</div>
 </div>

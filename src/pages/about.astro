@@ -87,7 +87,7 @@ const aboutPageSchema = {
 				<div class='row-static'>
 					<span class='row-date'>2026 - now</span>
 					<div class='row-body'>
-						<h3 class='row-title'>Software Engineering Intern</h3>
+						<h3 class='row-title'>Software engineering intern</h3>
 						<p class='row-text'>Metaora, Atlanta (remote)</p>
 						<ul class='dots'>
 							<li>Working on features and fixes in the company’s web app and website.</li>
@@ -101,19 +101,15 @@ const aboutPageSchema = {
 				<div class='row-static'>
 					<span class='row-date'>2019 - now</span>
 					<div class='row-body'>
-						<h3 class='row-title'>Freelance Web Developer</h3>
+						<h3 class='row-title'>Freelance web developer</h3>
 						<p class='row-text'>Remote clients</p>
 						<ul class='dots'>
 							<li>
-								WordPress sites for small businesses: hosting, domains, email setup and redesigns.
+								Websites: WordPress for small businesses, from hosting, domains and email setup to
+								redesigns.
 							</li>
-							<li>
-								Security work: malware cleanup, patching vulnerabilities and hardening compromised
-								sites.
-							</li>
-							<li>
-								Infrastructure migrations: moving DNS, email routing and CDN across providers.
-							</li>
+							<li>Security: cleaning up hacked sites, closing the way in and hardening them.</li>
+							<li>Migrations: moving sites, domains, DNS and email to new providers.</li>
 						</ul>
 						{
 							freelance.length > 0 && (
@@ -174,15 +170,11 @@ const aboutPageSchema = {
 		<div class='sec'><h2 id='os-h'>open source</h2></div>
 		<div class='text'>
 			<p>
-				Most of my projects are public. I write about what I’m working on here, and the source is on <a
+				The source of every project here that isn’t client work is on <a
 					href={siteConfig.socials.github}
 					target='_blank'
 					rel='noopener noreferrer'>GitHub</a
-				>.
-			</p>
-			<p>
-				Want to see what I’ve built? See <a href='/projects/'>all projects</a>, or
-				<a href='/blog/'>all writing</a> for the write-ups.
+				>. Each one has its own page in <a href='/projects/'>all projects</a>.
 			</p>
 		</div>
 	</section>
@@ -192,7 +184,12 @@ const aboutPageSchema = {
 </ShellLayout>
 
 <style>
+	/* "technologies" is wider than the usual key column; the dates above keep to the same edge */
+	.rows,
+	.skills {
+		--key: 5.75rem;
+	}
 	.about-tools {
-		margin-top: 3rem;
+		margin-top: var(--s8);
 	}
 </style>

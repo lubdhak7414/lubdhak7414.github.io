@@ -6,7 +6,8 @@ export {
 	sortByPublishDate,
 	getUniqueTags,
 	getUniqueTagsWithCount,
-	countLabel
+	countLabel,
+	topic
 } from './post'
 export type { Entry } from './post'
 export { getSeries, writingItems } from './series'

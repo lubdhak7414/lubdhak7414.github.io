@@ -6,7 +6,6 @@ import { render } from 'astro:content'
 import TOC from '@/components/blog/TOC.astro'
 import AuthorBox from '@/components/AuthorBox.astro'
 import CoverFigure from '@/components/CoverFigure.astro'
-import BalloonSurprise from '@/components/blog/BalloonSurprise.astro'
 import SeriesBlock from '@/components/blog/SeriesBlock.astro'
 import Gist from '@/components/doc/Gist.astro'
 import UpNext from '@/components/doc/UpNext.astro'
@@ -35,9 +34,9 @@ const {
 // `ogImage` (frontmatter) is an unprocessed string with unknown dimensions, so
 // width/height are only emitted for the coverImage fallback.
 const social = await getEntrySocialImage(post.data)
-const publishIso = publishDate.toISOString()
+const publishIso = isoDate(publishDate)
 const updated = updatedDate && updatedDate.valueOf() !== publishDate.valueOf() ? updatedDate : null
-const modifiedIso = updated?.toISOString()
+const modifiedIso = updated ? isoDate(updated) : undefined
 const { headings, remarkPluginFrontmatter } = await render(post)
 const minutesRead = parseInt(remarkPluginFrontmatter.minutesRead, 10) || 1
 const takeaways = (remarkPluginFrontmatter.takeaways ?? []) as string[]
@@ -288,5 +287,4 @@ const blogPostingSchema = {
 			)
 		)
 	}
-	<BalloonSurprise slot='after' />
 </ShellLayout>

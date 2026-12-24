@@ -64,12 +64,12 @@ export function remarkQuotes() {
 /**
  * Titles and summaries made ready for the page: curly quotes and apostrophes (the Markdown body
  * gets them from `remarkQuotes`, so titles match it), no line break at a hyphen inside a word
- * ("hand-written", "8-bit"), and a one-letter word ("a", "I") kept on the line of the word after
+ * ("hand-written", "8-bit": a word joiner after it, since Montserrat has no non-breaking hyphen), and a one-letter word ("a", "I") kept on the line of the word after
  * it. Rendering only: the frontmatter, the head and the feeds keep the plain text.
  */
 export function typeset(text: string): string {
 	return curlQuotes(text)
-		.replace(/(\p{L}|\d)-(?=\p{L}|\d)/gu, '$1‑')
+		.replace(/(\p{L}|\d)-(?=\p{L}|\d)/gu, '$1-\u2060')
 		.replace(/(^|\s)([aAI]) /g, '$1$2 ')
 }
 

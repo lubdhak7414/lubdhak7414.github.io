@@ -5,13 +5,13 @@ import {
 	getAllPosts,
 	getAllProjects,
 	getUniqueTagsWithCount,
-	slugifyTag
+	slugifyTag,
+	topic
 } from '@/utils'
 
 const posts = (await getAllPosts()).filter((post) => !post.data.series)
 const entries = [...posts, ...(await getAllProjects())]
-// "project" is bookkeeping (it marks the personal projects), not a topic: its page still builds,
-// but the list leaves it out.
+// "project" is bookkeeping (it marks the personal projects), not a topic.
 const allTags = getUniqueTagsWithCount(entries).filter(([tag]) => tag !== 'project')
 
 const meta = {
@@ -34,7 +34,7 @@ const meta = {
 			allTags.map(([tag]) => (
 				<li class='row'>
 					<a class='row-link row-link--plain' href={`/tags/${slugifyTag(tag)}/`}>
-						<span class='row-title'>{tag}</span>
+						<span class='row-title'>{topic(tag)}</span>
 						<span class='row-aside'>
 							{countLabel(entries.filter(({ data }) => data.tags.includes(tag)))}
 						</span>

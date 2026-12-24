@@ -11,6 +11,7 @@ import {
 	getUniqueTags,
 	slugifyTag,
 	sortByPublishDate,
+	topic,
 	jsonLdScript
 } from '@/utils'
 import type { Entry } from '@/utils'
@@ -23,7 +24,8 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
 		...(await getAllProjects())
 	]
 	const allPostsByDate = sortByPublishDate(allPosts)
-	const uniqueTags = getUniqueTags(allPostsByDate)
+	// "project" is bookkeeping (it marks the personal projects), not a topic.
+	const uniqueTags = getUniqueTags(allPostsByDate).filter((tag) => tag !== 'project')
 
 	// Fail loudly if two distinct tags slugify to the same value - otherwise
 	// `paginate` would emit duplicate static paths and the build crashes with an
@@ -60,8 +62,8 @@ interface Props {
 const { page, tag, count } = Astro.props
 
 const meta = {
-	description: `Articles and projects about ${tag} by ${siteConfig.author}.`,
-	title: `Topic: ${tag}`
+	description: `${count} on ${topic(tag)} by ${siteConfig.author}.`,
+	title: `Topic: ${topic(tag)}`
 }
 
 const tagUrl = new URL(`/tags/${Astro.params.tag}/`, Astro.site).toString()
@@ -83,7 +85,7 @@ const collectionPageSchema = {
 	/>
 	<header class='page-head'>
 		<p class='label'><a href='/tags/'>all topics</a></p>
-		<h1>{tag}</h1>
+		<h1>{topic(tag)}</h1>
 		<p class='page-note'>{count}</p>
 	</header>
 	<ul class='rows'>

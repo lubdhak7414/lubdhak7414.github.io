@@ -31,6 +31,41 @@ export function entryHref(entry: Entry) {
 	return entry.collection === 'project' ? `/projects/${entry.id}/` : `/blog/${entry.id}/`
 }
 
+/** Topics whose name is more than their slug with spaces. */
+const TOPIC: Record<string, string> = {
+	alsa: 'ALSA',
+	'arch-linux': 'Arch Linux',
+	bison: 'Bison',
+	cachyos: 'CachyOS',
+	cloudflare: 'Cloudflare',
+	codeigniter: 'CodeIgniter',
+	cpp: 'C++',
+	devops: 'DevOps',
+	dns: 'DNS',
+	docker: 'Docker',
+	elementor: 'Elementor',
+	fastapi: 'FastAPI',
+	flex: 'Flex',
+	'game-dev': 'game development',
+	kde: 'KDE',
+	linux: 'Linux',
+	llm: 'language models',
+	mysql: 'MySQL',
+	nlp: 'natural language processing',
+	'open-source': 'open source',
+	'page-speed-optimization': 'page speed',
+	php: 'PHP',
+	python: 'Python',
+	pytorch: 'PyTorch',
+	qml: 'QML',
+	'self-hosting': 'self-hosting',
+	seo: 'SEO',
+	woocommerce: 'WooCommerce',
+	wordpress: 'WordPress'
+}
+/** A tag as people read it: "C++", "incident response". */
+export const topic = (tag: string) => TOPIC[tag] ?? tag.replace(/-/g, ' ')
+
 /** Tags worth showing next to an item: `project` is a bookkeeping tag, not a topic. */
 export function displayTags(entry: Entry) {
 	return entry.data.tags.filter((tag) => tag !== 'project')

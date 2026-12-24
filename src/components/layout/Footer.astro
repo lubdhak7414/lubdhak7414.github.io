@@ -8,6 +8,16 @@ interface Props {
 }
 
 const { sky } = Astro.props
+// Named by the place it opens. A planet (/#pacioli) is a close-up of one project; from an article
+// or a list you are back under the sky.
+const back =
+	sky === '/#contact'
+		? 'back to the flight check'
+		: sky === '/#about'
+			? 'back to the star'
+			: sky === '/' || sky.startsWith('/#writing')
+				? 'back to the sky'
+				: 'back to the planet'
 const { email, github, linkedin } = siteConfig.socials
 const external = { target: '_blank', rel: 'noopener noreferrer' }
 ---
@@ -23,5 +33,5 @@ const external = { target: '_blank', rel: 'noopener noreferrer' }
 		>
 	</p>
 	<p class='foot-name'>{siteConfig.author}, {siteConfig.role.toLowerCase()} in Dhaka</p>
-	<p class='foot-sky'><a href={sky}>back to the sky</a></p>
+	<p class='foot-sky'><a href={sky} set:text={back} /></p>
 </footer>

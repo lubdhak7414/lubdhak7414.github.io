@@ -27,7 +27,7 @@ SMTP is patient when a server is down. If a sending server can't connect, [RFC 5
 
 The real risk is a server that's up and accepting mail, just not the one you want. When you change nameservers, resolvers that cached the old answers keep using them until their cache runs out. Here's the delegation the `.com` registry hands out, straight from one of its servers:
 
-```bash
+```shellsession
 $ dig @a.gtld-servers.net NS example.com +noall +authority
 example.com.		172800	IN	NS	hera.ns.cloudflare.com.
 example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
@@ -156,7 +156,7 @@ One detail if you follow older guides, including MXroute's: they suggest ramping
 
 An inventory often turns up a domain that only hosts a website, or doesn't even do that. Those should say so in DNS, or anyone can send mail that claims to come from them. `example.com` itself is a good model. Here's what it publishes, queried on 23 October 2026:
 
-```bash
+```shellsession
 $ dig +short MX example.com
 0 .
 $ dig +short TXT example.com | grep spf1

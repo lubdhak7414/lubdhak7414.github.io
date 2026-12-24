@@ -21,7 +21,7 @@ const rows = [
 	},
 	{
 		key: 'websites',
-		text: 'WordPress sites for small businesses and organisations, including hosting, domains, email setup and redesigns.',
+		text: 'WordPress sites and shops for small businesses and organisations: new builds, redesigns and repairs, with hosting, domains and email setup.',
 		proof: [
 			find('project', 'ni-driving-test-routes'),
 			find('project', 'green-bangla-foundation'),
@@ -72,51 +72,25 @@ const rows = [
 	.help-row {
 		position: relative;
 		display: grid;
-		grid-template-columns: 5rem minmax(0, 1fr);
-		gap: 0.25rem 1.25rem;
-		padding: 1.05rem 0;
+		grid-template-columns: var(--key) minmax(0, 1fr);
+		align-items: baseline;
+		gap: var(--s1) 1.25rem;
+		padding: var(--s4) 0;
 		border-bottom: 1px solid var(--line);
 	}
-	/* The quiet hover: an accent rule slides down in the gutter left of the key, so the keys
-	   line up with the page's other key rows. */
-	.help-row::before {
-		content: '';
-		position: absolute;
-		left: -0.75rem;
-		top: 1.05rem;
-		bottom: 1.05rem;
-		width: 2px;
-		background: var(--accent);
-		transform: scaleY(0);
-		transform-origin: top;
-		transition: transform 0.2s ease;
-	}
-	.help-row:hover::before,
-	.help-row:focus-within::before {
-		transform: scaleY(1);
-	}
 	.help-key {
-		padding-top: 0.2rem;
-		font: 400 0.8125rem/1.6 var(--sans);
+		font: 400 var(--t-small) / var(--lh-small) var(--sans);
 		color: var(--faint);
-		transition: color 0.15s ease;
-	}
-	.help-row:hover .help-key,
-	.help-row:focus-within .help-key {
-		color: var(--accent);
 	}
 	.help-text {
-		font-size: 1rem;
-		line-height: 1.55;
+		font-size: var(--t-base);
+		line-height: var(--lh-text);
 		color: var(--text);
 	}
 	@media (max-width: 520px) {
 		.help-row {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 0.15rem;
-		}
-		.help-key {
-			padding-top: 0;
+			gap: var(--s1);
 		}
 	}
 </style>

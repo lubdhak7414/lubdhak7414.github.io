@@ -8,7 +8,14 @@ import Gist from '@/components/doc/Gist.astro'
 import Spec from '@/components/doc/Spec.astro'
 import type { SpecRow } from '@/components/doc/Spec.astro'
 import UpNext from '@/components/doc/UpNext.astro'
-import { PERSON_ID, displayTags, getAllProjects, getEntrySocialImage, jsonLdScript } from '@/utils'
+import {
+	PERSON_ID,
+	displayTags,
+	getAllProjects,
+	getEntrySocialImage,
+	jsonLdScript,
+	isoDate
+} from '@/utils'
 import { keepCode, typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
 
@@ -27,7 +34,7 @@ const { description, facts, glance, links, publishDate, shot, title, updatedDate
 const takeaways = (brief.takeaways ?? []) as string[]
 
 const social = await getEntrySocialImage(data)
-const publishIso = publishDate.toISOString()
+const publishIso = isoDate(publishDate)
 const updated = updatedDate && updatedDate.valueOf() !== publishDate.valueOf() ? updatedDate : null
 
 // This project's place in the homepage order, which the previous/next links follow.
@@ -65,7 +72,7 @@ const articleSchema = {
 	headline: title,
 	description,
 	datePublished: publishIso,
-	dateModified: (updated ?? publishDate).toISOString(),
+	dateModified: isoDate(updated ?? publishDate),
 	...(social.src && { image: new URL(social.src, Astro.site).toString() }),
 	author: authorRef,
 	publisher: authorRef,
@@ -95,7 +102,7 @@ const breadcrumbSchema = {
 		ogImageWidth: social.width,
 		ogImageHeight: social.height,
 		publishDate: publishIso,
-		modifiedDate: updated?.toISOString(),
+		modifiedDate: updated ? isoDate(updated) : undefined,
 		tags,
 		title
 	}}
