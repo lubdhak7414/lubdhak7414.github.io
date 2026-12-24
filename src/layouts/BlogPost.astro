@@ -98,25 +98,26 @@ function enlarge(src: string, picture: string) {
 }
 // Any other article: a body image "<name>.webp" with a "<name>-phone.webp" beside it (a drawing
 // restacked for a narrow screen) shows the phone one below 640px.
-const phoneWebps = import.meta.glob<string>('/src/content/post/*/*-phone.webp', {
-	query: '?url',
+const phoneWebps = import.meta.glob<ImageMetadata>('/src/content/post/*/*-phone.webp', {
 	import: 'default',
 	eager: true
 })
 const phoneHere = Object.entries(phoneWebps)
 	.filter(([path]) => path.startsWith(`/src/content/post/${post.id}/`))
-	.map(([path, url]) => ({
+	.map(([path, { src, width, height }]) => ({
 		name: path
 			.split('/')
 			.pop()!
 			.replace(/-phone\.webp$/, ''),
-		url
+		src,
+		width,
+		height
 	}))
 function phonePicture(img: string) {
 	const src = decodeURIComponent(unescape(/\ssrc="([^"]+)"/.exec(img)?.[1] ?? ''))
 	const phone = phoneHere.find(({ name }) => src.includes(`/${name}.`))
 	return phone
-		? `<picture><source media="(max-width: 639px)" srcset="${escape(phone.url)}">${img}</picture>`
+		? `<picture><source media="(max-width: 639px)" srcset="${escape(phone.src)}" width="${phone.width}" height="${phone.height}">${img}</picture>`
 		: img
 }
 // A cover with a "cover-phone.webp" beside it (the same drawing restacked) shows that on phones.
