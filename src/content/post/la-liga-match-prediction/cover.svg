@@ -1,31 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-<style>.s{font-family:"IBM Plex Sans";}.m{font-family:"JetBrains Mono";}</style>
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
 <rect width="1600" height="900" fill="#ffffff"/>
-<text class="m" x="72" y="118" font-size="45" font-weight="600" fill="#2451b8" text-anchor="start" letter-spacing="2">LOG LOSS ON 3,800 MATCHES · LOWER IS BETTER</text>
-<line x1="860.0" y1="168" x2="860.0" y2="760" stroke="#e4e6e9" stroke-width="2"/>
-<text class="m" x="860.0" y="822" font-size="45" font-weight="400" fill="#6b717b" text-anchor="middle" >0.95</text>
-<line x1="1044.6" y1="168" x2="1044.6" y2="760" stroke="#e4e6e9" stroke-width="2"/>
-<text class="m" x="1044.6" y="822" font-size="45" font-weight="400" fill="#6b717b" text-anchor="middle" >1.00</text>
-<line x1="1229.2" y1="168" x2="1229.2" y2="760" stroke="#e4e6e9" stroke-width="2"/>
-<text class="m" x="1229.2" y="822" font-size="45" font-weight="400" fill="#6b717b" text-anchor="middle" >1.05</text>
-<text class="s" x="72" y="244" font-size="48" font-weight="600" fill="#2451b8" text-anchor="start" >Bookmaker odds</text>
-<line x1="860" y1="228" x2="922.8" y2="228" stroke="#2451b8" stroke-width="4"/>
-<circle cx="922.8" cy="228" r="15" fill="#2451b8"/>
-<text class="m" x="1528" y="244" font-size="48" font-weight="600" fill="#2451b8" text-anchor="end" >0.967</text>
-<text class="s" x="72" y="362" font-size="48" font-weight="500" fill="#15171a" text-anchor="start" >Random forest, with odds</text>
-<line x1="860" y1="346" x2="970.8" y2="346" stroke="#c9cdd2" stroke-width="4"/>
-<circle cx="970.8" cy="346" r="15" fill="#15171a"/>
-<text class="m" x="1528" y="362" font-size="48" font-weight="600" fill="#15171a" text-anchor="end" >0.980</text>
-<text class="s" x="72" y="480" font-size="48" font-weight="500" fill="#15171a" text-anchor="start" >Random forest, no odds</text>
-<line x1="860" y1="464" x2="1007.7" y2="464" stroke="#c9cdd2" stroke-width="4"/>
-<circle cx="1007.7" cy="464" r="15" fill="#15171a"/>
-<text class="m" x="1528" y="480" font-size="48" font-weight="600" fill="#15171a" text-anchor="end" >0.990</text>
-<text class="s" x="72" y="598" font-size="48" font-weight="500" fill="#15171a" text-anchor="start" >LightGBM, no odds</text>
-<line x1="860" y1="582" x2="1037.2" y2="582" stroke="#c9cdd2" stroke-width="4"/>
-<circle cx="1037.2" cy="582" r="15" fill="#15171a"/>
-<text class="m" x="1528" y="598" font-size="48" font-weight="600" fill="#15171a" text-anchor="end" >0.998</text>
-<text class="s" x="72" y="716" font-size="48" font-weight="500" fill="#15171a" text-anchor="start" >Base rate</text>
-<line x1="860" y1="700" x2="1292.0" y2="700" stroke="#c9cdd2" stroke-width="4"/>
-<circle cx="1292.0" cy="700" r="15" fill="#15171a"/>
-<text class="m" x="1528" y="716" font-size="48" font-weight="600" fill="#15171a" text-anchor="end" >1.067</text>
+<text class="m" x="72" y="118" font-size="45" font-weight="500" fill="#161616" text-anchor="start" letter-spacing="2">LOG LOSS ON 3,800 MATCHES · LOWER IS BETTER</text>
+<line x1="860.0" y1="168" x2="860.0" y2="760" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="860.0" y="822" font-size="45" font-weight="400" fill="#6b6b6b" text-anchor="middle" >0.95</text>
+<line x1="1044.6" y1="168" x2="1044.6" y2="760" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="1044.6" y="822" font-size="45" font-weight="400" fill="#6b6b6b" text-anchor="middle" >1.00</text>
+<line x1="1229.2" y1="168" x2="1229.2" y2="760" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="1229.2" y="822" font-size="45" font-weight="400" fill="#6b6b6b" text-anchor="middle" >1.05</text>
+<text class="s" x="72" y="244" font-size="48" font-weight="500" fill="#161616" text-anchor="start" >Bookmaker odds</text>
+<line x1="860" y1="228" x2="922.8" y2="228" stroke="#161616" stroke-width="4"/>
+<circle cx="922.8" cy="228" r="15" fill="#161616"/>
+<circle cx="922.8" cy="228" r="26" fill="none" stroke="#161616" stroke-width="3"/>
+<text class="m" x="1528" y="244" font-size="48" font-weight="500" fill="#161616" text-anchor="end" >0.967</text>
+<text class="s" x="72" y="362" font-size="48" font-weight="400" fill="#161616" text-anchor="start" >Random forest, with odds</text>
+<line x1="860" y1="346" x2="970.8" y2="346" stroke="#c5c5c5" stroke-width="4"/>
+<circle cx="970.8" cy="346" r="15" fill="#161616"/>
+<text class="m" x="1528" y="362" font-size="48" font-weight="400" fill="#161616" text-anchor="end" >0.980</text>
+<text class="s" x="72" y="480" font-size="48" font-weight="400" fill="#161616" text-anchor="start" >Random forest, no odds</text>
+<line x1="860" y1="464" x2="1007.7" y2="464" stroke="#c5c5c5" stroke-width="4"/>
+<circle cx="1007.7" cy="464" r="15" fill="#161616"/>
+<text class="m" x="1528" y="480" font-size="48" font-weight="400" fill="#161616" text-anchor="end" >0.990</text>
+<text class="s" x="72" y="598" font-size="48" font-weight="400" fill="#161616" text-anchor="start" >LightGBM, no odds</text>
+<line x1="860" y1="582" x2="1037.2" y2="582" stroke="#c5c5c5" stroke-width="4"/>
+<circle cx="1037.2" cy="582" r="15" fill="#161616"/>
+<text class="m" x="1528" y="598" font-size="48" font-weight="400" fill="#161616" text-anchor="end" >0.998</text>
+<text class="s" x="72" y="716" font-size="48" font-weight="400" fill="#161616" text-anchor="start" >Base rate</text>
+<line x1="860" y1="700" x2="1292.0" y2="700" stroke="#c5c5c5" stroke-width="4"/>
+<circle cx="1292.0" cy="700" r="15" fill="#161616"/>
+<text class="m" x="1528" y="716" font-size="48" font-weight="400" fill="#161616" text-anchor="end" >1.067</text>
 </svg>

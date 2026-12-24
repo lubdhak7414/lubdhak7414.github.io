@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-<style>.s{font-family:"IBM Plex Sans";}.m{font-family:"JetBrains Mono";}</style>
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
 <rect width="1600" height="900" fill="#ffffff"/>
-<text class="m" x="72" y="118" font-size="45" font-weight="600" fill="#2451b8" text-anchor="start" letter-spacing="2">FIX THE BEHAVIOUR, KEEP THE SHAPE</text>
-<rect x="72" y="160" width="380" height="668" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="108" y="242" font-size="52" font-weight="600" fill="#15171a" text-anchor="start" >Installed app</text>
-<line x1="108" y1="280" x2="416" y2="280" stroke="#e4e6e9" stroke-width="2"/>
-<text class="s" x="108" y="360" font-size="45" font-weight="400" fill="#565c66" text-anchor="start" >can't be forced</text>
-<text class="s" x="108" y="422" font-size="45" font-weight="400" fill="#565c66" text-anchor="start" >to update</text>
-<text class="s" x="108" y="546" font-size="45" font-weight="400" fill="#565c66" text-anchor="start" >reads today's</text>
-<text class="s" x="108" y="608" font-size="45" font-weight="400" fill="#565c66" text-anchor="start" >JSON</text>
-<path d="M462 494.0 H516 M502 480.0 L516 494.0 L502 508.0" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="526" y="160" width="500" height="668" rx="6" fill="#f5f6f7" stroke="#2451b8" stroke-width="3"/>
-<text class="s" x="562" y="242" font-size="52" font-weight="600" fill="#15171a" text-anchor="start" >API contract</text>
-<text class="m" x="562" y="300" font-size="45" font-weight="500" fill="#2451b8" text-anchor="start" >frozen</text>
-<line x1="562" y1="336" x2="990" y2="336" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="562" y="414" font-size="45" font-weight="500" fill="#15171a" text-anchor="start" >same keys</text>
-<text class="s" x="562" y="486" font-size="45" font-weight="500" fill="#15171a" text-anchor="start" >same types</text>
-<text class="s" x="562" y="558" font-size="45" font-weight="500" fill="#15171a" text-anchor="start" >same status codes</text>
-<text class="s" x="562" y="680" font-size="45" font-weight="600" fill="#2451b8" text-anchor="start" >new fields:</text>
-<text class="s" x="562" y="740" font-size="45" font-weight="600" fill="#2451b8" text-anchor="start" >additive only</text>
-<path d="M1036 494.0 H1090 M1076 480.0 L1090 494.0 L1076 508.0" stroke="#565c66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="1100" y="160" width="428" height="668" rx="6" fill="#ffffff" stroke="#c9cdd2" stroke-width="2"/>
-<text class="s" x="1136" y="242" font-size="52" font-weight="600" fill="#15171a" text-anchor="start" >On the server</text>
-<line x1="1136" y1="280" x2="1492" y2="280" stroke="#e4e6e9" stroke-width="2"/>
-<path d="M1138 356 l11 11 l21 -23" fill="none" stroke="#2451b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="s" x="1188" y="370" font-size="46" font-weight="500" fill="#15171a" text-anchor="start" >Session login</text>
-<path d="M1138 456 l11 11 l21 -23" fill="none" stroke="#2451b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="s" x="1188" y="470" font-size="46" font-weight="500" fill="#15171a" text-anchor="start" >Upload checks</text>
-<path d="M1138 556 l11 11 l21 -23" fill="none" stroke="#2451b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="s" x="1188" y="570" font-size="46" font-weight="500" fill="#15171a" text-anchor="start" >SMTP mail</text>
-<path d="M1138 656 l11 11 l21 -23" fill="none" stroke="#2451b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="s" x="1188" y="670" font-size="46" font-weight="500" fill="#15171a" text-anchor="start" >CodeIgniter</text>
-<text class="m" x="1188" y="720" font-size="45" font-weight="400" fill="#565c66" text-anchor="start" >3.1.13</text>
+<text class="m" x="72" y="118" font-size="45" font-weight="500" fill="#161616" text-anchor="start" letter-spacing="2">FIX THE BEHAVIOUR, KEEP THE SHAPE</text>
+<rect x="72" y="160" width="400" height="668" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="108" y="242" font-size="50" font-weight="500" fill="#161616" text-anchor="start" >Installed app</text>
+<line x1="108" y1="280" x2="436" y2="280" stroke="#dedede" stroke-width="2"/>
+<text class="s" x="108" y="360" font-size="45" font-weight="400" fill="#494949" text-anchor="start" >can't be forced</text>
+<text class="s" x="108" y="422" font-size="45" font-weight="400" fill="#494949" text-anchor="start" >to update</text>
+<text class="s" x="108" y="546" font-size="45" font-weight="400" fill="#494949" text-anchor="start" >reads today's</text>
+<text class="s" x="108" y="608" font-size="45" font-weight="400" fill="#494949" text-anchor="start" >JSON</text>
+<path d="M482 494.0 H526 M512 480.0 L526 494.0 L512 508.0" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="536" y="160" width="480" height="668" rx="6" fill="#f5f5f5" stroke="#161616" stroke-width="3"/>
+<text class="s" x="572" y="242" font-size="50" font-weight="500" fill="#161616" text-anchor="start" >API contract</text>
+<text class="m" x="572" y="300" font-size="45" font-weight="500" fill="#161616" text-anchor="start" >frozen</text>
+<line x1="572" y1="336" x2="980" y2="336" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="572" y="414" font-size="45" font-weight="400" fill="#161616" text-anchor="start" >same keys</text>
+<text class="s" x="572" y="486" font-size="45" font-weight="400" fill="#161616" text-anchor="start" >same types</text>
+<text class="s" x="572" y="558" font-size="45" font-weight="400" fill="#161616" text-anchor="start" >same status codes</text>
+<text class="s" x="572" y="680" font-size="45" font-weight="600" fill="#161616" text-anchor="start" >new fields:</text>
+<text class="s" x="572" y="740" font-size="45" font-weight="600" fill="#161616" text-anchor="start" >additive only</text>
+<path d="M1026 494.0 H1070 M1056 480.0 L1070 494.0 L1056 508.0" stroke="#494949" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1080" y="160" width="448" height="668" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="1116" y="242" font-size="50" font-weight="500" fill="#161616" text-anchor="start" >On the server</text>
+<line x1="1116" y1="280" x2="1492" y2="280" stroke="#dedede" stroke-width="2"/>
+<path d="M1118 356 l11 11 l21 -23" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="s" x="1168" y="370" font-size="44" font-weight="500" fill="#161616" text-anchor="start" >Session login</text>
+<path d="M1118 456 l11 11 l21 -23" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="s" x="1168" y="470" font-size="44" font-weight="500" fill="#161616" text-anchor="start" >Upload checks</text>
+<path d="M1118 556 l11 11 l21 -23" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="s" x="1168" y="570" font-size="44" font-weight="500" fill="#161616" text-anchor="start" >SMTP mail</text>
+<path d="M1118 656 l11 11 l21 -23" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="s" x="1168" y="670" font-size="44" font-weight="500" fill="#161616" text-anchor="start" >CodeIgniter</text>
+<text class="m" x="1168" y="720" font-size="45" font-weight="400" fill="#494949" text-anchor="start" >3.1.13</text>
 </svg>

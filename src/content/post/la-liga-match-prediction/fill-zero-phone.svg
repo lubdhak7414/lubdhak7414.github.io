@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1008" viewBox="0 0 620 1008">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1008" fill="#ffffff"/>
+<text class="s" x="40" y="66" font-size="30" font-weight="500" fill="#161616">What filling missing odds</text>
+<text class="s" x="40" y="104" font-size="30" font-weight="500" fill="#161616">with 0 does at prediction time</text>
+<text class="s" x="40" y="142" font-size="22" fill="#494949">Log loss, lower is better. Same 3,800 test</text>
+<text class="s" x="40" y="172" font-size="22" fill="#494949">matches; only the odds inputs change.</text>
+<line x1="40" y1="246" x2="40" y2="858" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="40" y="890" font-size="22" fill="#6b6b6b" text-anchor="start" xml:space="preserve">0.95</text>
+<line x1="170.26" y1="246" x2="170.26" y2="858" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="170.26" y="890" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">0.99</text>
+<line x1="300.58" y1="246" x2="300.58" y2="858" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="300.58" y="890" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">1.03</text>
+<line x1="430.84" y1="246" x2="430.84" y2="858" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="430.84" y="890" font-size="22" fill="#6b6b6b" text-anchor="middle" xml:space="preserve">1.07</text>
+<text class="m" x="422.2" y="222" font-size="22" fill="#494949" text-anchor="middle" xml:space="preserve">base rate 1.067</text>
+<line x1="422.2" y1="234" x2="422.2" y2="858" stroke="#494949" stroke-width="2" stroke-dasharray="8 6"/>
+<text class="s" x="40" y="280" font-size="26" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Random forest</text>
+<text class="s" x="40" y="324" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained and tested with odds</text>
+<line x1="40" y1="352" x2="138.82" y2="352" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="138.82" cy="352" r="8" fill="#161616"/>
+<text class="m" x="155.82" y="360" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.980</text>
+<text class="s" x="40" y="408" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained without odds</text>
+<line x1="40" y1="436" x2="169" y2="436" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="169" cy="436" r="8" fill="#161616"/>
+<text class="m" x="186" y="444" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.990</text>
+<text class="s" x="40" y="492" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained with odds, odds set to 0</text>
+<line x1="40" y1="520" x2="242.08" y2="520" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="242.08" cy="520" r="8" fill="#161616"/>
+<circle cx="242.08" cy="520" r="14" fill="none" stroke="#161616" stroke-width="2"/>
+<text class="m" x="264.08" y="528" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">1.012</text>
+<text class="s" x="40" y="584" font-size="26" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">LightGBM</text>
+<text class="s" x="40" y="628" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained and tested with odds</text>
+<line x1="40" y1="656" x2="159.76" y2="656" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="159.76" cy="656" r="8" fill="#161616"/>
+<text class="m" x="176.76" y="664" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.987</text>
+<text class="s" x="40" y="712" font-size="22" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained without odds</text>
+<line x1="40" y1="740" x2="197.08" y2="740" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="197.08" cy="740" r="8" fill="#161616"/>
+<text class="m" x="214.08" y="748" font-size="22" fill="#494949" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">0.998</text>
+<text class="s" x="40" y="796" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke">trained with odds, odds set to 0</text>
+<line x1="40" y1="824" x2="450.1" y2="824" stroke="#c5c5c5" stroke-width="2"/>
+<circle cx="450.1" cy="824" r="8" fill="#161616"/>
+<circle cx="450.1" cy="824" r="14" fill="none" stroke="#161616" stroke-width="2"/>
+<text class="m" x="472.1" y="832" font-size="22" font-weight="500" fill="#161616" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">1.076</text>
+<text class="s" x="40" y="938" font-size="22" fill="#6b6b6b">Every training row had odds, so the models</text>
+<text class="s" x="40" y="968" font-size="22" fill="#6b6b6b">never saw an implied probability of 0 before.</text>
+</svg>

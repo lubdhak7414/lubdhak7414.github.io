@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1800" viewBox="0 0 620 1800">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1800" fill="#ffffff"/>
+<text class="s" x="40" y="66" font-size="30" font-weight="500" fill="#161616">How the labs fit together</text>
+<text class="s" x="40" y="104" font-size="22" fill="#494949">One Flex lexer and one Bison parser;</text>
+<text class="s" x="40" y="134" font-size="22" fill="#494949">the later labs add to the parser's</text>
+<text class="s" x="40" y="164" font-size="22" fill="#494949">actions and walk the tree it builds.</text>
+<rect x="40" y="200" width="540" height="134" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="m" x="64" y="240" font-size="22" fill="#6b6b6b" letter-spacing="1" xml:space="preserve">INPUT</text>
+<text class="s" x="64" y="276" font-size="28" font-weight="500" fill="#161616">Source</text>
+<text class="m" x="64" y="310" font-size="22" fill="#494949" xml:space="preserve">input.c</text>
+<path d="M72 340 V376" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M62 364 L72 378 L82 364" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="384" width="540" height="134" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="m" x="64" y="424" font-size="22" fill="#6b6b6b" letter-spacing="1" xml:space="preserve">LAB 1</text>
+<text class="s" x="64" y="460" font-size="28" font-weight="500" fill="#161616">Lexer</text>
+<text class="m" x="64" y="494" font-size="22" fill="#494949" xml:space="preserve">Flex, .l file</text>
+<path d="M72 524 V570" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M62 558 L72 572 L82 558" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<text class="m" x="94" y="556" font-size="22" fill="#6b6b6b" xml:space="preserve">tokens</text>
+<rect x="40" y="578" width="540" height="134" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="m" x="64" y="618" font-size="22" fill="#6b6b6b" letter-spacing="1" xml:space="preserve">LAB 1</text>
+<text class="s" x="64" y="654" font-size="28" font-weight="500" fill="#161616">Parser</text>
+<text class="m" x="64" y="688" font-size="22" fill="#494949" xml:space="preserve">Bison, .y file</text>
+<text class="m" x="136" y="752" font-size="22" fill="#6b6b6b" xml:space="preserve">grammar actions</text>
+<rect x="160" y="776" width="420" height="164" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="m" x="184" y="816" font-size="22" fill="#161616" letter-spacing="1" xml:space="preserve">LAB 2</text>
+<text class="s" x="184" y="852" font-size="28" font-weight="500" fill="#161616">Symbol table</text>
+<text class="s" x="184" y="886" font-size="22" fill="#494949">One hash table per scope,</text>
+<text class="s" x="184" y="916" font-size="22" fill="#494949">kept on a stack</text>
+<path d="M360 960 L370 946 L380 960" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M360 996 L370 1010 L380 996" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M370 948 V1008" fill="none" stroke="#494949" stroke-width="3"/>
+<text class="m" x="392" y="986" font-size="22" fill="#6b6b6b" xml:space="preserve">look up</text>
+<rect x="160" y="1016" width="420" height="164" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="m" x="184" y="1056" font-size="22" fill="#161616" letter-spacing="1" xml:space="preserve">LAB 3</text>
+<text class="s" x="184" y="1092" font-size="28" font-weight="500" fill="#161616">Semantic checks</text>
+<text class="s" x="184" y="1126" font-size="22" fill="#494949">Types, declarations, array</text>
+<text class="s" x="184" y="1156" font-size="22" fill="#494949">use, function calls</text>
+<path d="M112 712 V1098 H152" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M140 1088 L154 1098 L140 1108" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M112 858 H152" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M140 848 L154 858 L140 868" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M370 1186 V1222" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M360 1210 L370 1224 L380 1210" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="280" y="1230" width="180" height="54" rx="6" fill="#f5f5f5" stroke="#dedede" stroke-width="2"/>
+<text class="m" x="370" y="1264" font-size="22" fill="#161616" text-anchor="middle" xml:space="preserve">error.txt</text>
+<path d="M72 712 V1316" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M62 1304 L72 1318 L82 1304" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="1324" width="540" height="134" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="m" x="64" y="1364" font-size="22" fill="#161616" letter-spacing="1" xml:space="preserve">LAB 4</text>
+<text class="s" x="64" y="1400" font-size="28" font-weight="500" fill="#161616">Syntax tree</text>
+<text class="m" x="64" y="1434" font-size="22" fill="#494949" xml:space="preserve">ast.h nodes</text>
+<path d="M72 1464 V1510" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M62 1498 L72 1512 L82 1498" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<text class="m" x="94" y="1496" font-size="22" fill="#6b6b6b" xml:space="preserve">generate_code() walks it</text>
+<rect x="40" y="1518" width="540" height="134" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="m" x="64" y="1558" font-size="22" fill="#161616" letter-spacing="1" xml:space="preserve">LAB 4</text>
+<text class="s" x="64" y="1594" font-size="28" font-weight="500" fill="#161616">Three-address code</text>
+<text class="m" x="64" y="1628" font-size="22" fill="#494949" xml:space="preserve">code.txt</text>
+<text class="s" x="40" y="1700" font-size="22" fill="#6b6b6b">Each lab also writes a log file: every grammar</text>
+<text class="s" x="40" y="1730" font-size="22" fill="#6b6b6b">rule it matched and, from Lab 2 on, the</text>
+<text class="s" x="40" y="1760" font-size="22" fill="#6b6b6b">symbol table each time a scope closes.</text>
+</svg>

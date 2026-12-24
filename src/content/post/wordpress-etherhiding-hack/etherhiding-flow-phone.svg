@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1130" viewBox="0 0 620 1130">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1130" fill="#ffffff"/>
+<rect x="40" y="40" width="540" height="228" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="80" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">YOUR SERVER</text>
+<text class="s" x="64" y="80" font-size="24" font-weight="500" fill="#161616">01</text>
+<text class="s" x="112" y="116" font-size="28" font-weight="500" fill="#161616">wp-config.php</text>
+<text class="s" x="112" y="150" font-size="28" font-weight="500" fill="#161616">rewrites every page</text>
+<text class="s" x="112" y="184" font-size="22" fill="#494949">An output buffer adds a script tag</text>
+<text class="s" x="112" y="214" font-size="22" fill="#494949">with a long base64 string to the</text>
+<text class="s" x="112" y="244" font-size="22" fill="#494949">&lt;head&gt; before the page is sent.</text>
+<path d="M310 274 V306" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 294 L310 308 L320 294" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="314" width="540" height="228" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="354" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">VISITOR'S BROWSER</text>
+<text class="s" x="64" y="354" font-size="24" font-weight="500" fill="#161616">02</text>
+<text class="s" x="112" y="390" font-size="28" font-weight="500" fill="#161616">The script asks a</text>
+<text class="s" x="112" y="424" font-size="28" font-weight="500" fill="#161616">blockchain node for code</text>
+<text class="s" x="112" y="458" font-size="22" fill="#494949">An eth_call to a public BNB Chain</text>
+<text class="s" x="112" y="488" font-size="22" fill="#494949">testnet node: read-only, free, and</text>
+<text class="s" x="112" y="518" font-size="22" fill="#494949">no transaction is recorded.</text>
+<path d="M310 548 V580" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 568 L310 582 L320 568" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="588" width="540" height="228" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="628" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">BNB CHAIN TESTNET</text>
+<text class="s" x="64" y="628" font-size="24" font-weight="500" fill="#161616">03</text>
+<text class="s" x="112" y="664" font-size="28" font-weight="500" fill="#161616">A smart contract hands</text>
+<text class="s" x="112" y="698" font-size="28" font-weight="500" fill="#161616">back the payload</text>
+<text class="s" x="112" y="732" font-size="22" fill="#494949">Nobody can take it down, and one</text>
+<text class="s" x="112" y="762" font-size="22" fill="#494949">update by the attacker changes</text>
+<text class="s" x="112" y="792" font-size="22" fill="#494949">what every infected site serves.</text>
+<path d="M310 822 V854" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 842 L310 856 L320 842" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="862" width="540" height="228" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="902" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">VISITOR'S BROWSER</text>
+<text class="s" x="64" y="902" font-size="24" font-weight="500" fill="#161616">04</text>
+<text class="s" x="112" y="938" font-size="28" font-weight="500" fill="#161616">eval() runs whatever</text>
+<text class="s" x="112" y="972" font-size="28" font-weight="500" fill="#161616">came back</text>
+<text class="s" x="112" y="1006" font-size="22" fill="#494949">In public campaigns: fake browser</text>
+<text class="s" x="112" y="1036" font-size="22" fill="#494949">updates and fake CAPTCHAs that</text>
+<text class="s" x="112" y="1066" font-size="22" fill="#494949">install password-stealing malware.</text>
+</svg>

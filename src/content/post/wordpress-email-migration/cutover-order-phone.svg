@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1328" viewBox="0 0 620 1328">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1328" fill="#ffffff"/>
+<rect x="40" y="40" width="540" height="164" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="80" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">BEFORE ANY DNS CHANGE</text>
+<text class="s" x="64" y="80" font-size="24" font-weight="500" fill="#161616">01</text>
+<text class="s" x="112" y="116" font-size="28" font-weight="500" fill="#161616">Build the new side</text>
+<text class="s" x="112" y="150" font-size="22" fill="#494949">Sites restored on the new</text>
+<text class="s" x="112" y="180" font-size="22" fill="#494949">web host, mailboxes created</text>
+<path d="M310 210 V242" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 230 L310 244 L320 230" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="250" width="540" height="164" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="290" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">BEFORE ANY DNS CHANGE</text>
+<text class="s" x="64" y="290" font-size="24" font-weight="500" fill="#161616">02</text>
+<text class="s" x="112" y="326" font-size="28" font-weight="500" fill="#161616">First mail copy</text>
+<text class="s" x="112" y="360" font-size="22" fill="#494949">Every mailbox copied over</text>
+<text class="s" x="112" y="390" font-size="22" fill="#494949">IMAP, old server untouched</text>
+<path d="M310 420 V452" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 440 L310 454 L320 440" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="460" width="540" height="164" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="500" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">CUT-OVER</text>
+<text class="s" x="64" y="500" font-size="24" font-weight="500" fill="#161616">03</text>
+<text class="s" x="112" y="536" font-size="28" font-weight="500" fill="#161616">Switch the nameservers</text>
+<text class="s" x="112" y="570" font-size="22" fill="#494949">The new zone already holds</text>
+<text class="s" x="112" y="600" font-size="22" fill="#494949">the web and mail records</text>
+<path d="M310 630 V662" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 650 L310 664 L320 650" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="670" width="540" height="164" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="710" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">HOURS TO ABOUT TWO DAYS</text>
+<text class="s" x="64" y="710" font-size="24" font-weight="500" fill="#161616">04</text>
+<text class="s" x="112" y="746" font-size="28" font-weight="500" fill="#161616">Both servers receive mail</text>
+<text class="s" x="112" y="780" font-size="22" fill="#494949">Resolvers with old answers</text>
+<text class="s" x="112" y="810" font-size="22" fill="#494949">still deliver to the old host</text>
+<path d="M310 840 V872" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 860 L310 874 L320 860" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="880" width="540" height="164" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="920" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">AFTER THE OVERLAP</text>
+<text class="s" x="64" y="920" font-size="24" font-weight="500" fill="#161616">05</text>
+<text class="s" x="112" y="956" font-size="28" font-weight="500" fill="#161616">Copy again, then move devices</text>
+<text class="s" x="112" y="990" font-size="22" fill="#494949">The second run only picks</text>
+<text class="s" x="112" y="1020" font-size="22" fill="#494949">up what arrived since</text>
+<path d="M310 1050 V1082" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 1070 L310 1084 L320 1070" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40" y="1090" width="540" height="198" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="112" y="1130" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">A MONTH OR MORE LATER</text>
+<text class="s" x="64" y="1130" font-size="24" font-weight="500" fill="#161616">06</text>
+<text class="s" x="112" y="1166" font-size="28" font-weight="500" fill="#161616">Tighten DMARC,</text>
+<text class="s" x="112" y="1200" font-size="28" font-weight="500" fill="#161616">cancel old services</text>
+<text class="s" x="112" y="1234" font-size="22" fill="#494949">none, then quarantine, then</text>
+<text class="s" x="112" y="1264" font-size="22" fill="#494949">reject; old host goes last</text>
+</svg>

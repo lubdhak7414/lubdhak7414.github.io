@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1150" viewBox="0 0 620 1150">
+<style>.s{font-family:"Montserrat";}.m{font-family:"JetBrains Mono";}</style>
+<rect width="620" height="1150" fill="#ffffff"/>
+<rect x="40" y="40" width="540" height="104" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="310" y="84" font-size="26" font-weight="500" fill="#161616" text-anchor="middle">The app sends a login request,</text>
+<text class="s" x="310" y="118" font-size="26" font-weight="500" fill="#161616" text-anchor="middle">same as today</text>
+<rect x="84" y="196" width="452" height="300" rx="6" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+<text class="s" x="108" y="236" font-size="22" font-weight="500" fill="#161616" letter-spacing="2">STORED VALUE IS MD5</text>
+<text class="s" x="108" y="280" font-size="25" font-weight="500" fill="#161616">1. Check it the old way</text>
+<text class="m" x="108" y="314" font-size="22" fill="#161616" xml:space="preserve">hash_equals(</text>
+<text class="m" x="108" y="344" font-size="22" fill="#161616" xml:space="preserve">  $stored, md5($pw))</text>
+<line x1="108" y1="368" x2="512" y2="368" stroke="#dedede" stroke-width="2"/>
+<text class="s" x="108" y="408" font-size="25" font-weight="500" fill="#161616">2. On a match, replace it</text>
+<text class="m" x="108" y="442" font-size="22" fill="#161616" xml:space="preserve">password_hash($pw,</text>
+<text class="m" x="108" y="472" font-size="22" fill="#161616" xml:space="preserve">  PASSWORD_DEFAULT)</text>
+<rect x="84" y="580" width="452" height="300" rx="6" fill="#ffffff" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="108" y="620" font-size="22" font-weight="500" fill="#494949" letter-spacing="2">STORED VALUE IS BCRYPT</text>
+<text class="s" x="108" y="664" font-size="25" font-weight="500" fill="#161616">1. Check it the new way</text>
+<text class="m" x="108" y="698" font-size="22" fill="#161616" xml:space="preserve">password_verify(</text>
+<text class="m" x="108" y="728" font-size="22" fill="#161616" xml:space="preserve">  $pw, $stored)</text>
+<line x1="108" y1="752" x2="512" y2="752" stroke="#dedede" stroke-width="2"/>
+<text class="s" x="108" y="792" font-size="25" font-weight="500" fill="#161616">2. Rehash if settings changed</text>
+<text class="m" x="108" y="826" font-size="22" fill="#161616" xml:space="preserve">password_needs_rehash(</text>
+<text class="m" x="108" y="856" font-size="22" fill="#161616" xml:space="preserve">  $stored, PASSWORD_DEFAULT)</text>
+<path d="M310 144 V188" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 176 L310 190 L320 176" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M56 144 V730 H76" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M64 720 L78 730 L64 740" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M536 346 H564 V924" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M554 912 L564 926 L574 912" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M310 880 V924" fill="none" stroke="#494949" stroke-width="3"/>
+<path d="M300 912 L310 926 L320 912" fill="none" stroke="#494949" stroke-width="3" stroke-linejoin="round"/>
+<path d="M120 496 V572" fill="none" stroke="#161616" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M110 560 L120 574 L130 560" fill="none" stroke="#161616" stroke-width="3" stroke-linejoin="round"/>
+<text class="s" x="142" y="546" font-size="22" fill="#161616">every later login takes this path</text>
+<rect x="40" y="932" width="540" height="104" rx="6" fill="#f5f5f5" stroke="#c5c5c5" stroke-width="2"/>
+<text class="s" x="310" y="976" font-size="26" font-weight="500" fill="#161616" text-anchor="middle">Logged in: the same response</text>
+<text class="s" x="310" y="1010" font-size="26" font-weight="500" fill="#161616" text-anchor="middle">the app reads today</text>
+<text class="s" x="310" y="1080" font-size="22" fill="#494949" text-anchor="middle">No match on either path:</text>
+<text class="s" x="310" y="1110" font-size="22" fill="#494949" text-anchor="middle">the same error the app gets today.</text>
+</svg>
