@@ -332,6 +332,11 @@ import { prefetch } from 'astro:prefetch'
 		finger.on = true
 	})
 	document.documentElement.addEventListener('pointerleave', () => (finger.on = false))
+	// What follows the pointer goes a share of the way in every frame. The shares are for 60 frames a second; this is
+	// the same speed at any other rate (a fast screen shows three times as many).
+	let sixtieths = 1, // how long the last frame took
+		frameAt = 0
+	const follow = (share) => 1 - Math.pow(1 - share, sixtieths)
 	function drawRays(x, y, r0, len, cap, a, now) {
 		if (a < 0.01 || len < 0.3) return
 		len = cap * (1 - Math.exp(-len / cap)) // huge star, short rays: the longest still leave the text alone
@@ -2581,7 +2586,7 @@ import { prefetch } from 'astro:prefetch'
 			rk.globalCompositeOperation = 'destination-out'
 			const form = fcStage.getBoundingClientRect(),
 				floor = Math.min(0.55 * rkH, form.top - 14)
-			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * 0.12 : floor
+			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * follow(0.12) : floor
 			const clear = form.right
 			const g = rkNarrow()
 				? rk.createLinearGradient(0, rkFloor, 0, rkFloor - 0.09 * rkH)
@@ -3328,7 +3333,7 @@ import { prefetch } from 'astro:prefetch'
 			at = { sirius: c }
 		far.stars.forEach((s) => {
 			s.at = at[s.name] = S(s.dx * far.deg, s.dy * far.deg, 0.5)
-			s.hover += ((s === farFocus ? 1 : 0) - s.hover) * 0.14
+			s.hover += ((s === farFocus ? 1 : 0) - s.hover) * follow(0.14)
 		})
 		ctx.lineWidth = 0.8
 		ctx.strokeStyle = 'rgba(232,232,228,' + (0.34 * a).toFixed(3) + ')'
@@ -3396,6 +3401,8 @@ import { prefetch } from 'astro:prefetch'
 	const placed = new Map() // where the buttons over the planets were put last
 	let frozen = false // the empty sky behind the rocket: wiped once, then left alone
 	function frame(now) {
+		sixtieths = Math.min(4, (now - frameAt) / (1000 / 60))
+		frameAt = now
 		navWatchMoves()
 		flipTick(now)
 		driftTick(now)
@@ -3417,11 +3424,11 @@ import { prefetch } from 'astro:prefetch'
 				return
 			}
 		}
-		mx += (tx - mx) * 0.04
-		my += (ty - my) * 0.04
-		finger.x += (finger.tx - finger.x) * 0.16
-		finger.y += (finger.ty - finger.y) * 0.16
-		finger.v += ((finger.on ? 1 : 0) - finger.v) * 0.08
+		mx += (tx - mx) * follow(0.04)
+		my += (ty - my) * follow(0.04)
+		finger.x += (finger.tx - finger.x) * follow(0.16)
+		finger.y += (finger.ty - finger.y) * follow(0.16)
+		finger.v += ((finger.on ? 1 : 0) - finger.v) * follow(0.08)
 		// with only the rocket on its way there is nothing on the sky, and it is wiped once
 		const empty = mode !== 'away' && gateAt === 'work' && rider() <= 0
 		if (!(empty && frozen)) wipe(ctx)
@@ -3493,7 +3500,7 @@ import { prefetch } from 'astro:prefetch'
 		const slack = 2 * U * Math.max(0, zoom - 1)
 		const projPos = PLANETS.map((p) => {
 			const sp = S(p.x, p.y)
-			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
+			p.hover += ((p.hovering ? 1 : 0) - p.hover) * follow(0.12)
 			const label = p.name
 			const lw = labelWidth(p)
 			const at = labelAt(p.side, sp, p, lw, zs),
@@ -3628,7 +3635,7 @@ import { prefetch } from 'astro:prefetch'
 		const shoot = easeOutCubic(clamp((now - revealAt) / 900)),
 			burst = shoot * (1 - CAMERA_EASE(clamp((t - 750) / 2000))),
 			big = Math.min(W, H) * 0.42
-		starHover.v += ((starHover.on ? 1 : 0) - starHover.v) * 0.1
+		starHover.v += ((starHover.on ? 1 : 0) - starHover.v) * follow(0.1)
 		drawRays(
 			ce.x,
 			ce.y,
