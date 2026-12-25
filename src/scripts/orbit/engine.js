@@ -996,8 +996,9 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	function wrapUnit(btn) {
 		if (btn.parentNode && btn.parentNode.classList && btn.parentNode.classList.contains('rw'))
 			return
-		const o = document.createElement('span')
-		o.className = 'rw unit'
+		const block = btn.tagName === 'DIV' // the fields of the flight check keep their full width
+		const o = document.createElement(block ? 'div' : 'span')
+		o.className = 'rw unit' + (block ? ' block' : '')
 		btn.parentNode.insertBefore(o, btn)
 		o.appendChild(btn)
 		btn.classList.add('ri')

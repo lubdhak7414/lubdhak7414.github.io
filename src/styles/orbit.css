@@ -694,6 +694,9 @@ html.js .s-list {
 .fc-field {
 	margin: 0 0 20px;
 }
+.rw.unit.block {
+	display: block;
+}
 .fc-field.ri {
 	display: block;
 }
