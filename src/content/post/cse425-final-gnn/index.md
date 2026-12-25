@@ -65,7 +65,7 @@ $$\bar A=\tilde D^{-1/2}\tilde A\,\tilde D^{-1/2}$$
 
 $$H^{(k)}=f\big(\bar A\,H^{(k-1)}W^{(k)}\big)$$
 
-Here $H^{(k)}$ stacks all node vectors, one per row, and $\bar A$ is the normalised adjacency matrix (the bar marks normalisation, as in the batch-norm note). Entry by entry, $\bar A_{ij}=\tilde A_{ij}/\sqrt{\tilde d_i\tilde d_j}$, so per node
+Here $H^{(k)}$ stacks all node vectors, one per row, and $\bar A$ is the normalised adjacency matrix (the bar marks normalisation, as in the batch-norm note). Entry by entry, $\bar A_{ij}=\tilde A_{ij}/\sqrt{\tilde d_i\tilde d_j}\,$, so per node
 
 $$\mathbf h_v=f\Big(\sum_{u\in\mathcal N(v)\cup\{v\}}\frac{1}{\sqrt{\tilde d_v\tilde d_u}}\,W\mathbf h_u\Big)$$
 

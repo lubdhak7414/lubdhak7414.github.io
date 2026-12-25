@@ -260,8 +260,11 @@
 	}
 	/* the open menu needs the end of the longest of these, which moves over for it */
 	@media (min-width: 800px) {
+		.skyway {
+			margin-left: -15px; /* the star stands on the edge of the text, and the longest place in the menu has room */
+		}
 		body:has(.nav.open) .skyway-a {
-			transform: translateX(-28px);
+			transform: translateX(-14px);
 		}
 	}
 	/* The end of every page. */
@@ -988,7 +991,7 @@
 	.spec-items li::before {
 		content: '·';
 		position: absolute;
-		left: 0.5rem;
+		left: 0.625rem;
 		color: var(--faint);
 	}
 	.spec-links {
@@ -1060,7 +1063,7 @@
 		color: var(--text);
 	}
 	:is(.toc, .toc-mobile, .series ol) a[aria-current] {
-		font-weight: 500;
+		-webkit-text-stroke: 0.3px; /* bolder without being wider: a line that wrapped moved everything below it */
 		color: var(--text);
 	}
 	/* the dot (the background) in its ring (the border) */
@@ -1707,6 +1710,8 @@
 		border-radius: var(--r-chip);
 		padding: 0.1em 0.3em;
 		color: var(--text);
+		-webkit-box-decoration-break: clone; /* the same edge on the second line of a long one */
+		box-decoration-break: clone;
 		overflow-wrap: anywhere; /* a piece over 28 characters may still break anywhere */
 	}
 	/* keepCode() (utils/typeset.ts): short code never breaks, longer code only at a space or / */
