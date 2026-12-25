@@ -507,8 +507,9 @@ export function createIsland({ navEl, place, word, pick = () => {}, intro = fals
 				ev.preventDefault()
 				ev.stopPropagation()
 			}
-			document.addEventListener('click', swallow, { capture: true, once: true })
-			setTimeout(() => document.removeEventListener('click', swallow, true), 600)
+			// (on the window: ahead of the page's own listeners, which are on the document)
+			window.addEventListener('click', swallow, { capture: true, once: true })
+			setTimeout(() => window.removeEventListener('click', swallow, true), 600)
 		}
 	})
 	navEl.addEventListener('keydown', (e) => {
