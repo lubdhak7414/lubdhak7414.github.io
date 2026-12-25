@@ -38,36 +38,41 @@ export function finishBuild(): AstroIntegration {
 					all(html, /<link rel="stylesheet" href="\/_astro\/([^"]+)"/g)
 				const sky = texts.get(join(root, 'index.html')) ?? ''
 
-				for (const [file, html] of texts) {
-					if (!file.endsWith('.html') || !html.includes('<script type="module"')) continue
-					const mine = scripts(html)
-					// Every script the page starts with is asked for at once: left to itself the browser finds the
-					// ones they import only after reading them, up to three rounds later.
-					let head = mine
-						.map((name) => `<link rel="modulepreload" href="/_astro/${name}">`)
-						.join('')
-					// An ordinary page also knows what the sky is made of, to fetch it as soon as someone is on
-					// the way there (BaseLayout.astro).
-					if (html.includes('name="astro-view-transitions-enabled"')) {
-						const have = [...mine, ...styles(html)]
-						const more = [...scripts(sky), ...styles(sky)].filter((name) => !have.includes(name))
-						head += `<meta name="sky-files" content="${more.join(' ')}">`
-					}
-					const next = html.replace(/(?=<link rel="stylesheet"|<\/head>)/, head)
+				const add = async (file: string, tags: string) => {
+					const next = texts.get(file)!.replace('</head>', tags + '</head>')
 					texts.set(file, next)
 					await writeFile(file, next)
 				}
+				// About and contact are the sky opened at one place: their text shows once its scripts run, so all of
+				// them are asked for at once. (Left to itself the browser finds them in up to three rounds.) Not on other
+				// pages: their text is there without a script, and would come later on a slow line.
+				for (const place of ['about', 'contact']) {
+					const file = join(root, place, 'index.html')
+					const names = scripts(texts.get(file)!)
+					await add(
+						file,
+						names.map((name) => `<link rel="modulepreload" href="/_astro/${name}">`).join('')
+					)
+				}
+				// An ordinary page knows what the sky is made of, to fetch it as soon as someone is on the way there
+				// (BaseLayout.astro).
+				for (const [file, html] of texts) {
+					if (!file.endsWith('.html') || !html.includes('name="astro-view-transitions-enabled"'))
+						continue
+					const have = [...scripts(html), ...styles(html)]
+					const more = [...scripts(sky), ...styles(sky)].filter((name) => !have.includes(name))
+					await add(file, `<meta name="sky-files" content="${more.join(' ')}">`)
+				}
 
 				// Vite also writes the original of every picture and drawing it was shown; most are not used.
-				const used = new Set(
-					[...texts.values()].flatMap((text) =>
-						all(
-							decodeURI(text.replace(/%(?![\dA-F]{2})/gi, '%25')),
-							/([\w@ .~+-]+\.[a-z\d]{2,5})\b/g
-						)
+				const named = new Set(
+					[...texts.values()].flatMap(
+						(text) => text.match(/[^\s"'()<>/\\,;=&?#]+\.[a-z\d]{2,5}/g) ?? []
 					)
 				)
-				const unused = (await readdir(join(root, '_astro'))).filter((name) => !used.has(name))
+				const unused = (await readdir(join(root, '_astro'))).filter(
+					(name) => !named.has(name) && !named.has(encodeURI(name))
+				)
 				await Promise.all(unused.map((name) => rm(join(root, '_astro', name))))
 				logger.info(`${unused.length} unused files left out of _astro.`)
 			}
