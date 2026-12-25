@@ -263,17 +263,21 @@ button {
 	text-align: right;
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity 400ms ease;
+	transition:
+		opacity 400ms ease,
+		visibility 0s 400ms;
 }
 .side.on {
 	opacity: 1;
 	pointer-events: auto;
-	transition-duration: 1ms;
+	transition: opacity 1ms ease;
 }
 .side.dim {
 	opacity: 0;
 	pointer-events: none;
-	transition-duration: 400ms;
+	transition:
+		opacity 400ms ease,
+		visibility 0s 400ms;
 }
 .s-pick {
 	display: block;
@@ -1451,7 +1455,8 @@ textarea.fc-in {
 	pointer-events: none;
 	transition:
 		opacity 500ms ease,
-		transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		visibility 0s 500ms;
 }
 .glance.on {
 	opacity: 1;
@@ -1585,6 +1590,15 @@ a.btn {
 	display: inline-block;
 	opacity: 0;
 	will-change: transform, opacity, filter;
+}
+/* a place that is out of sight is not drawn at all. Each of its words is a layer of its own (will-change), and some
+   300 of them went to the screen with every frame. The name stays for a screen reader, so it only gives up its layers. */
+.js :is(.about, .writing, .glance, .side):not(.on),
+.js .side.dim {
+	visibility: hidden;
+}
+.name.dim .ri {
+	will-change: auto;
 }
 .ri.go {
 	animation: rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
