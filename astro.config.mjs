@@ -98,10 +98,7 @@ export default defineConfig({
 	prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
 	redirects: {
 		...Object.fromEntries(movedToProjects.map((slug) => [`/blog/${slug}/`, `/projects/${slug}/`])),
-		'/blog/2/': '/blog/',
-		// the pages of these names are places in the sky; what stood here has an address of its own
-		'/about/': '/#about',
-		'/contact/': '/#contact'
+		'/blog/2/': '/blog/'
 	},
 	integrations: [
 		expressiveCode(expressiveCodeOptions),

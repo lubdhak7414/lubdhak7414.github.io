@@ -6,7 +6,7 @@ import { siteConfig } from '@/site-config'
 const ORIGIN = siteConfig.url
 
 // Canonical author/entity identifier. The full `Person` object is emitted on the
-// homepage and /experience (the entity hub) sharing this `@id`, so Google treats them
+// homepage and /about (the entity hub) sharing this `@id`, so Google treats them
 // as one entity; every other page (blog posts) references the entity by `@id`
 // only, avoiding duplicate structured data across the site.
 export const PERSON_ID = `${ORIGIN}/#person`
@@ -23,12 +23,12 @@ export const personSchema = {
 	familyName,
 	alternateName: ['Safwan Lubdhak', 'Safwan U. Lubdhak'],
 	url: ORIGIN,
-	mainEntityOfPage: `${ORIGIN}/experience/`,
+	mainEntityOfPage: `${ORIGIN}/about/`,
 	email: `mailto:${siteConfig.socials.email}`,
 	jobTitle: siteConfig.role,
 	description: siteConfig.bio,
 	knowsAbout: ['Software Development', 'KDE', 'Linux', 'Web Development', 'Databases', 'DevOps'],
-	publishingPrinciples: `${ORIGIN}/experience/`,
+	publishingPrinciples: `${ORIGIN}/about/`,
 	address: {
 		'@type': 'PostalAddress',
 		addressCountry: siteConfig.location

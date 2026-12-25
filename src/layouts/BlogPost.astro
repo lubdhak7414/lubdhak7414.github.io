@@ -147,7 +147,7 @@ const content = keepCode(body.replace(/<img\b[^>]*>/g, series ? figure : article
 const postUrl = new URL(`/blog/${post.id}/`, Astro.site).toString()
 const blogUrl = new URL('/blog/', Astro.site).toString()
 const ogAbsolute = social.src ? new URL(social.src, Astro.site).toString() : undefined
-// Reference the canonical Person entity (defined in full on the homepage + /experience)
+// Reference the canonical Person entity (defined in full on the homepage + /about)
 // by `@id` so Google consolidates the entity, but still inline `name`: the Person
 // node isn't on this page, and Google requires `name` once an author object exists.
 const authorRef = { '@id': PERSON_ID, name: siteConfig.author }

@@ -14,7 +14,7 @@ interface Props {
 	place?: Place | undefined
 	/** What the menu says after "saf1 /", when it is not the place's own name. */
 	word?: string | undefined
-	/** The same thing on the home page, as its hash ("#writing"). */
+	/** The same thing in the sky, after the first slash ("#writing", "about/"). */
 	sky?: string | undefined
 	/** Off where the page itself has a button home. */
 	way?: boolean
@@ -24,8 +24,8 @@ const { meta, place, word, sky, way = true } = Astro.props
 const inSky: Record<Place, string> = {
 	projects: '',
 	writing: '#writing',
-	work: '#contact',
-	about: '#about'
+	work: 'contact/',
+	about: 'about/'
 }
 const back = `/${sky ?? (place ? inSky[place] : '')}`
 ---

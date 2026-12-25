@@ -43,7 +43,12 @@ async function read(user: string): Promise<Activity> {
 	}
 }
 
-export async function githubActivity(profileUrl: string): Promise<Activity> {
+// read once: the sky is built at three addresses and shows the same year at each
+let kept: Promise<Activity> | undefined
+export function githubActivity(profileUrl: string): Promise<Activity> {
+	return (kept ??= load(profileUrl))
+}
+async function load(profileUrl: string): Promise<Activity> {
 	try {
 		return await read(new URL(profileUrl).pathname.split('/')[1])
 	} catch (error) {

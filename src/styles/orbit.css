@@ -1688,6 +1688,29 @@ html:not(.js) :is(.name, .side, .about, .writing, .ab-col, .corner) {
 html:not(.js) .day {
 	display: block;
 }
+html:not(.js) .unseen {
+	margin: 0 0 var(--s4);
+	font-size: var(--t-title);
+	font-weight: 300;
+	letter-spacing: var(--ls-title);
+}
+noscript p {
+	margin: 0;
+	line-height: var(--lh-text);
+}
+noscript a {
+	color: inherit;
+	text-underline-offset: 3px;
+}
+/* the heading of /contact/: the menu says it to the eye */
+.js .unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
 html:not(.js) img.keep {
 	filter: invert(1);
 }

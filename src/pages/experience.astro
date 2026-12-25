@@ -32,8 +32,8 @@ const skills = [
 	{ category: 'Tools', items: ['Git', 'Linux', 'Docker', 'AWS', 'Nginx'] }
 ]
 
-const aboutDescription =
-	'About Safwan Usaid Lubdhak, a full stack developer in Dhaka: experience, education and skills.'
+const description =
+	'Experience, education and skills of Safwan Usaid Lubdhak, a full stack developer in Dhaka.'
 
 // Freelance work on the site, shown under the freelance row (a missing id or a draft drops out).
 const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()])
@@ -60,23 +60,23 @@ const courses = [
 const label = (entry: Entry) =>
 	entry.collection === 'project' ? (entry.data.name ?? entry.data.title) : entry.data.title
 
-// AboutPage wrapper pointing at the canonical Person entity (shared `@id`).
-const aboutPageSchema = {
+// ProfilePage wrapper pointing at the canonical Person entity (shared `@id`).
+const pageSchema = {
 	'@context': 'https://schema.org',
-	'@type': 'AboutPage',
+	'@type': 'ProfilePage',
 	url: `${siteConfig.url}/experience/`,
 	mainEntity: { '@id': personSchema['@id'] }
 }
 ---
 
 <ShellLayout
-	meta={{ title: 'Experience and skills', description: aboutDescription }}
+	meta={{ title: 'Experience and skills', description: description }}
 	place='about'
 	word='experience'
 >
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(personSchema)} is:inline />
-		<script type='application/ld+json' set:html={jsonLdScript(aboutPageSchema)} is:inline />
+		<script type='application/ld+json' set:html={jsonLdScript(pageSchema)} is:inline />
 	</Fragment>
 
 	<header class='page-head'>

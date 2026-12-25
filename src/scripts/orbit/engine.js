@@ -702,25 +702,37 @@ import { apart, DHAKA, skyOver } from '../daylight'
 				: 'circle(' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
 		if (flip.v >= 1 !== whiteMode) setWhite(flip.v >= 1)
 	}
-	// ---- one address per place: /#writing, /#pacioli. Back and forward move the camera ----
+	// ---- one address per place: /about/, /contact/, /#writing, /#pacioli. Back and forward move the camera ----
 	let wanted = null
-	const addressOf = (h) => (h ? '#' + h : location.pathname + location.search)
+	const PLACES = { __proto__: null, writing: 'writing', contact: 'work', about: 'about' },
+		// the two with a page of their own (src/pages): the same sky, opened there
+		PAGES = { __proto__: null, contact: '/contact/', about: '/about/' }
+	const isPlace = (id) => !!PLACES[id] || PROJECTS.some((p) => p.id === id)
+	const addressOf = (h) => (PAGES[h] ?? '/') + location.search + (h && !PAGES[h] ? '#' + h : '')
+	// what the address says: "about", "pacioli", "contact/website" (/contact/#website), "" at home. The old
+	// /#about and /#contact still say the same.
+	function address() {
+		const hash = location.hash.slice(1),
+			path = location.pathname.replace(/\/?$/, '/'),
+			page = Object.keys(PAGES).find((k) => PAGES[k] === path)
+		if (!page || isPlace(hash.toLowerCase().split(/[+/]/)[0])) return hash
+		return hash ? page + '/' + hash : page
+	}
 	function setHash(h) {
-		if (wanted !== null || location.hash.slice(1).split('/')[0] === h) return
+		if (wanted !== null || address().split('/')[0] === h) return
 		history.pushState(null, '', addressOf(h))
 	}
-	const PLACES = { __proto__: null, writing: 'writing', contact: 'work', about: 'about' }
 	const placeHash = () =>
 		focus ? focus.id : Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
-	// the place the address asks for. /#writing/<post> is writing with that post's star lit; /#contact/<what> is
-	// the flight check with its first question answered, and is read once: from there on it is /#contact.
+	// the place the address asks for. /#writing/<post> is writing with that post's star lit; /contact/#<what> is
+	// the flight check with its first question answered, and is read once: from there on it is /contact/.
 	// For an address that is no place, stay here and put the right one back. (/#pacioli+more was once a page of
 	// its own; it opens the close-up.)
 	function readHash() {
-		const asked = location.hash.slice(1),
+		const asked = address(),
 			[id, rest] = asked.toLowerCase().split(/[+/]/)
 		let h = asked ? placeHash() : ''
-		if (PLACES[id] || PROJECTS.some((p) => p.id === id)) h = id
+		if (isPlace(id)) h = id
 		if (id === 'contact' && rest) fcAsk(rest)
 		if (id === 'writing' && rest) {
 			const s = far.stars.find((q) => q.post && q.post.el.pathname.split('/')[2] === rest)
@@ -729,7 +741,9 @@ import { apart, DHAKA, skyOver } from '../daylight'
 				return h
 			}
 		}
-		if (h !== asked) history.replaceState(null, '', addressOf(h))
+		const right = addressOf(h)
+		if (right !== location.pathname + location.search + location.hash)
+			history.replaceState(null, '', right)
 		return h
 	}
 	window.addEventListener('popstate', () => {
@@ -823,14 +837,22 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		return true
 	}
 	document.addEventListener('click', (e) => {
-		const a = e.target.closest && e.target.closest('a[data-fly]')
+		const a = e.target.closest && e.target.closest('a[data-fly], a[data-place]')
 		if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 			return
 		e.preventDefault()
+		if (a.dataset.place) {
+			go(a.dataset.place) // another place of this same sky
+			return
+		}
 		// what Back should find again: the star that was lit
 		const inWriting = place === 'writing' && !focus
 		if (inWriting && farFocus)
-			history.replaceState(null, '', '#writing/' + farFocus.post.el.pathname.split('/')[2])
+			history.replaceState(
+				null,
+				'',
+				addressOf('writing/' + farFocus.post.el.pathname.split('/')[2])
+			)
 		leaveTo(
 			a.href,
 			inWriting &&
@@ -1363,7 +1385,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		if (canvas.style.touchAction !== touch) canvas.style.touchAction = touch
 	}
 	// each place has its own name in the tab and in the browser's history
-	const homeTitle = document.title,
+	const homeTitle = DATA.title,
 		TITLES = { writing: 'Writing', work: 'Work with me', about: 'About' }
 	function titleTick() {
 		if (mode === 'gather' || mode === 'away') return
@@ -2522,7 +2544,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		}
 	}
 	fcRead()
-	// "ask about this" on src/pages/what-i-can-help-with.astro comes with the first question answered
+	// "ask about this" on src/pages/what-i-can-help-with.astro (/contact/#website) comes with the first question answered
 	const FC_ASK = {
 		__proto__: null,
 		hire: 'i wanna hire you',
@@ -3174,7 +3196,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	canvas.addEventListener('click', (e) => {
 		const s = mode === 'writing' ? nearestStar(e) : null
 		if (!s) return
-		history.replaceState(null, '', '#writing/' + s.post.el.pathname.split('/')[2])
+		history.replaceState(null, '', addressOf('writing/' + s.post.el.pathname.split('/')[2]))
 		leaveTo(s.post.el.href, s)
 	})
 	wrParts().forEach((el) => (el.hasAttribute('data-unit') ? wrapUnit(el) : splitWords(el)))

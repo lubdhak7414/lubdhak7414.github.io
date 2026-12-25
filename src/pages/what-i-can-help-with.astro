@@ -6,14 +6,14 @@ import { siteConfig } from '@/site-config'
 
 const meta = {
 	description:
-		'Contact Safwan Usaid Lubdhak: web applications, websites, security fixes and migrations for small businesses. Email hello@saf1.me.',
+		'What Safwan Usaid Lubdhak can help small businesses with: web applications, WordPress sites and shops, cleaning up hacked sites, and moving a site, its domain and its email.',
 	title: 'What I can help with'
 }
 ---
 
 {
 	/* What I can help with, each with proof on the site, then the two ways to write. The rocket on the home page
-(/#contact, "work with me") is where one starts: every row leads there with its first question answered. */
+(/contact/, "work with me") is where one starts: every row leads there with its first question answered. */
 }
 <ShellLayout meta={meta} place='work' word='what i can help with'>
 	<header class='page-head'>
@@ -39,7 +39,7 @@ const meta = {
 	// answered (FC_ASK in engine.js)
 	document.addEventListener('astro:page-load', () => {
 		document.querySelectorAll<HTMLAnchorElement>('a[data-ask]').forEach((a) => {
-			a.href = `/#contact/${a.dataset.ask}`
+			a.href = `/contact/#${a.dataset.ask}`
 		})
 	})
 </script>

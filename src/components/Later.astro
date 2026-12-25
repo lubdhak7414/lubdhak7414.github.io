@@ -1,0 +1,18 @@
+---
+/* On a page with one place's address (/about/, /contact/) the rest of the sky waits in a template: the HTML says
+only what the page is about, to a search engine or without scripts. SkyLayout unpacks it before the engine starts. */
+interface Props {
+	when: boolean
+}
+const { when } = Astro.props
+---
+
+{
+	when ? (
+		<template data-later>
+			<slot />
+		</template>
+	) : (
+		<slot />
+	)
+}
