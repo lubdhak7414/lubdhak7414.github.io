@@ -318,11 +318,22 @@ import { lensAt } from '../lens.js'
 	setTwinkle()
 	setInterval(setTwinkle, 60000)
 	const starHover = { on: false, v: 0 }
+	// inside the star, its rays reach out where the pointer is
+	const finger = { x: 0, y: 0, tx: 0, ty: 0, on: false, v: 0 }
+	addEventListener('pointermove', (e) => {
+		if (e.pointerType !== 'mouse' || RM) return
+		finger.tx = e.clientX
+		finger.ty = e.clientY
+		if (finger.v < 0.01) [finger.x, finger.y] = [finger.tx, finger.ty]
+		finger.on = true
+	})
+	document.documentElement.addEventListener('pointerleave', () => (finger.on = false))
 	function drawRays(x, y, r0, len, cap, a, now) {
 		if (a < 0.01 || len < 0.3) return
 		len = cap * (1 - Math.exp(-len / cap)) // huge star, short rays: the longest still leave the text alone
 		const gap = (Math.PI * 2 * (r0 + len * 0.3)) / RAYS
 		const air = 2 + 2.5 * clamp((r0 - 60) / 300) // the edge of a huge star is not hatched
+		const huge = finger.v * clamp((r0 - 300) / 300)
 		ctx.lineWidth = 0.8
 		for (let step = RAYS / 16, first = true; step >= 1; step /= 2, first = false) {
 			const k = first ? 1 : clamp((gap * step - air) / 1.4) // this half fades in once there is room for it
@@ -335,7 +346,11 @@ import { lensAt } from '../lens.js'
 					y0 = y + q.sin * r0
 				if (x0 < -cap || x0 > W + cap || y0 < -cap || y0 > H + cap) continue
 				const flick = RM ? 0 : twinkle * Math.sin(now * q.w + q.ph)
-				const l = len * q.len * (1 + flick)
+				let l = len * q.len * (1 + flick)
+				if (huge > 0.01) {
+					const d = Math.hypot(x0 - finger.x, y0 - finger.y) / 80
+					if (d < 3) l = Math.min(Math.max(l, cap * 0.94), l + huge * len * 0.55 * Math.exp(-d * d))
+				}
 				ctx.moveTo(x0, y0)
 				ctx.lineTo(x0 + q.cos * l, y0 + q.sin * l)
 			}
@@ -3269,6 +3284,9 @@ import { lensAt } from '../lens.js'
 		frozen = false
 		mx += (tx - mx) * 0.04
 		my += (ty - my) * 0.04
+		finger.x += (finger.tx - finger.x) * 0.16
+		finger.y += (finger.ty - finger.y) * 0.16
+		finger.v += ((finger.on ? 1 : 0) - finger.v) * 0.08
 		ctx.fillStyle = '#000'
 		ctx.fillRect(0, 0, W, H)
 		const cx = homeX,
