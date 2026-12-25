@@ -193,9 +193,18 @@
 .nav-toggle:focus-visible {
 	outline: none;
 }
-.nav:has(:is(.nav-home, .nav-toggle):focus-visible) {
-	outline: 2px solid var(--isle-ink, #161616);
-	outline-offset: 2px;
+/* drawn inside the island, which cuts off what stands out of it */
+.nav-home:focus-visible::after,
+.nav-toggle:focus-visible::before {
+	content: '';
+	position: absolute;
+	inset: 5px -7px;
+	border: 2px solid var(--isle-ink, #161616);
+	border-radius: 9px;
+	pointer-events: none;
+}
+.nav-toggle:focus-visible::before {
+	left: 3px;
 }
 .nav-links {
 	display: flex;

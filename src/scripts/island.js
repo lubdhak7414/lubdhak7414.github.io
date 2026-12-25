@@ -248,6 +248,7 @@ export function createIsland({ navEl, place, word, pick = () => {}, intro = fals
 		if (navIsOpen) {
 			nm.w.set(geo.openW, 'wide')
 			nm.h.set(geo.openH, 'tall')
+			navAimNow(true) // the links may have other widths now
 		} else {
 			nm.w.set(geo.closedW, 'tuck')
 			nm.h.set(geo.closedH, 'tuck')
@@ -501,6 +502,13 @@ export function createIsland({ navEl, place, word, pick = () => {}, intro = fals
 		if (nf.clk && !navEl.contains(e.target)) {
 			nf.clk = false
 			navSync()
+			// this tap only closes the menu; what is under it is not meant
+			const swallow = (ev) => {
+				ev.preventDefault()
+				ev.stopPropagation()
+			}
+			document.addEventListener('click', swallow, { capture: true, once: true })
+			setTimeout(() => document.removeEventListener('click', swallow, true), 600)
 		}
 	})
 	navEl.addEventListener('keydown', (e) => {

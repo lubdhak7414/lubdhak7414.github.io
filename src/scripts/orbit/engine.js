@@ -533,6 +533,18 @@ import { prefetch } from 'astro:prefetch'
 		if (side === 'left') return [sp.x - (p.size + 10) * zs - lw / 2, sp.y + 4]
 		return [sp.x + sx, sp.y + g + 12]
 	}
+	// the button over a planet reaches over its name too
+	function coverName(p) {
+		if (!p.btn) return
+		const lw = labelWidth(p),
+			x = homeX + p.x * U,
+			y = homeY + p.y * U,
+			[lx, ly] = labelAt(p.side, { x, y }, p, lw, 1),
+			mid = Math.max(lw / 2 + 14, Math.min(W - lw / 2 - 14, lx))
+		p.btn.style.setProperty('--nx', (mid - x - lw / 2 - 4).toFixed(1) + 'px')
+		p.btn.style.setProperty('--ny', (ly - 15 - y).toFixed(1) + 'px')
+		p.btn.style.setProperty('--nw', (lw + 8).toFixed(1) + 'px')
+	}
 	function placeLabels() {
 		labelWidths.clear() // the size of the names goes with the window
 		const k = U / POSTER.unit,
@@ -544,9 +556,11 @@ import { prefetch } from 'astro:prefetch'
 		const listEdge = sideEl.classList.contains('stacked')
 			? 10
 			: homeX + P2U(22 - POSTER.sx) * U - 72 + 16 // names keep off the list beside the orbits
-		// how bad a spot is: off screen, then each name it runs into (text on text cannot be read), then each planet or star it covers
+		const barTop = homeY + TITLE.barY * U // on the smallest screens the last planet comes close to it
+		// how bad a spot is: off screen or on the title, then each name it runs into (text on text cannot be read), then each planet or star it covers
 		const hits = (b, boxes, p) =>
 			(b.x < listEdge || b.x + b.w > W - 10 ? 100 : 0) +
+			(b.y + b.h > barTop ? 15 : 0) +
 			10 *
 				dots.filter(
 					(d) =>
@@ -590,7 +604,7 @@ import { prefetch } from 'astro:prefetch'
 			return { sides, total }
 		}
 		const far = (p) => Math.hypot(p.x, p.y)
-		const best = [
+		let best = [
 			PLANETS,
 			PLANETS.slice().reverse(),
 			PLANETS.slice().sort((a, b) => far(a) - far(b)),
@@ -598,8 +612,16 @@ import { prefetch } from 'astro:prefetch'
 		]
 			.map(place)
 			.reduce((m, o) => (o.total < m.total ? o : m))
+		// on a very small screen none of these may do: then every order is tried
+		const orders = (a) =>
+			a.length < 2 ? [a] : a.flatMap((p) => orders(a.filter((q) => q !== p)).map((o) => [p, ...o]))
+		if (best.total >= 20)
+			best = orders(PLANETS)
+				.map(place)
+				.reduce((m, o) => (o.total < m.total ? o : m), best)
 		PLANETS.forEach((p) => {
 			p.side = best.sides.get(p)
+			coverName(p)
 		})
 		try {
 			ctx.letterSpacing = '0px'
@@ -932,6 +954,8 @@ import { prefetch } from 'astro:prefetch'
 		b.addEventListener('focus', () => b.matches(':focus-visible') && setHover(p, true)) // by keyboard
 		b.addEventListener('blur', () => setHover(p, false))
 		$('pbtns').appendChild(b)
+		p.btn = b
+		coverName(p)
 		return b
 	})
 	pbtns.push(starBtn) // switched on and off with the planets
@@ -1490,7 +1514,7 @@ import { prefetch } from 'astro:prefetch'
 				0
 			)
 			riseBlocks([L.slice(0, 3), L.slice(3)], BLOCK_GAP)
-			if (byStar) aboutEl.querySelector('.ab-link').focus({ preventScroll: true })
+			if (byStar) aboutEl.querySelector('.ab-now').focus({ preventScroll: true })
 			byStar = false
 		},
 		writing() {
@@ -1797,7 +1821,12 @@ import { prefetch } from 'astro:prefetch'
 		rkCanvas.height = Math.round(rkH * rkDpr)
 	}
 	rkResize()
-	window.addEventListener('resize', rkResize)
+	window.addEventListener('resize', () => {
+		rkResize()
+		// its place in the window depends on the layout, which turning a phone changes
+		rkFloor = 0
+		if (mode === 'work') rkJump(poseFor(fc.cur))
+	})
 	const rkNarrow = () => rkW < 900 && !(rkH < 480 && rkW > rkH) // on its side, a phone has the wide layout
 	let rkFloor = 0 // on a phone the rocket ends just above the question
 	const rkBase = () =>
@@ -2598,14 +2627,15 @@ import { prefetch } from 'astro:prefetch'
 			rk.fillStyle = g
 			if (rkNarrow()) rk.fillRect(0, rkFloor - 0.09 * rkH, rkW, rkH)
 			else rk.fillRect(0, 0, clear + rkW * 0.06, rkH)
-			if (rkNarrow()) {
-				// and under the menu and the kicker at the top
-				const g2 = rk.createLinearGradient(0, 0, 0, 136)
+			if (rkNarrow() || rkH < 480) {
+				// and under the menu and what stands beside it at the top
+				const end = rkNarrow() ? 136 : 96
+				const g2 = rk.createLinearGradient(0, 0, 0, end)
 				g2.addColorStop(0, 'rgba(0,0,0,' + maskK.v + ')')
 				g2.addColorStop(0.77, 'rgba(0,0,0,' + maskK.v + ')')
 				g2.addColorStop(1, 'rgba(0,0,0,0)')
 				rk.fillStyle = g2
-				rk.fillRect(0, 0, rkW, 136)
+				rk.fillRect(0, 0, rkW, end)
 			}
 			rk.globalCompositeOperation = 'source-over'
 		}
@@ -2630,6 +2660,7 @@ import { prefetch } from 'astro:prefetch'
 		reached: 0,
 		ans: [null, null, null, null, null],
 		label: [null, null, null, null, null],
+		note: '', // what stands in the field, answered or not
 		name: '',
 		email: '',
 		busy: false,
@@ -2729,6 +2760,7 @@ import { prefetch } from 'astro:prefetch'
 	}
 	function renderStep(i) {
 		const a = fc.ans,
+			note = a[3] || fc.note,
 			step = '<p class="fc-step">check ' + (i + 1) + ' of 5</p>'
 		let h = step
 		if (i === 0) {
@@ -2784,9 +2816,9 @@ import { prefetch } from 'astro:prefetch'
 					? 'the team, the role, a link…'
 					: 'your site, links, what you need…') +
 				'" aria-label="your note">' +
-				esc(a[3] || '') +
+				esc(note) +
 				'</textarea></div><button type="button" class="btn line" id="fcNext">' +
-				(a[3] ? 'next' : 'skip') +
+				(note.trim() ? 'next' : 'skip') +
 				'</button>'
 		} else {
 			h +=
@@ -2839,6 +2871,8 @@ import { prefetch } from 'astro:prefetch'
 			if (field.id === 'fcNote')
 				field.addEventListener('input', () => {
 					next.textContent = field.value.trim() ? 'next' : 'skip'
+					fc.note = field.value // kept as it is typed, for whoever steps away first
+					if (fc.ans[3] != null) fc.ans[3] = field.value.trim()
 				})
 			const go = () => {
 				if (field.id === 'fcLine' && !field.value.trim()) {
@@ -2874,6 +2908,8 @@ import { prefetch } from 'astro:prefetch'
 				choose(4, n + ' <' + m + '>', lb)
 			}
 			lb.addEventListener('click', tryLaunch)
+			$('fcName').addEventListener('input', (e) => (fc.name = e.target.value))
+			$('fcMail').addEventListener('input', (e) => (fc.email = e.target.value))
 			;['fcName', 'fcMail'].forEach((id) =>
 				$(id).addEventListener('keydown', (e) => {
 					if (e.key === 'Enter') tryLaunch()
@@ -3106,7 +3142,7 @@ import { prefetch } from 'astro:prefetch'
 
 	// ---- about: dive into Sirius until its edge is a gentle curve across the screen ----
 	function layoutAbout() {
-		const narrow = W < 900
+		const narrow = W < 900 || (W < 1200 && H > W) // an upright screen has no room beside the curve
 		aboutEl.classList.toggle('narrow', narrow)
 		let a, b, R
 		if (narrow) {
