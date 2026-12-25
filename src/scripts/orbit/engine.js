@@ -60,42 +60,136 @@ import { lensAt } from '../lens.js'
 		$('ghLine'),
 		...sideEl.querySelectorAll('.s-icon')
 	]
-	// a year on GitHub: point at a day to read it
-	{
+	const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	// ---- a year on GitHub: a dot a day. They arrive in a wave, oldest week first; the pointer parts them, and
+	// the day it is on holds its place, with a ring round it and its number below ----
+	const year = (() => {
 		const svg = $('gh'),
 			line = $('ghLine'),
 			at = $('ghAt'),
+			link = svg.parentNode,
 			total = line.textContent,
 			{ from, counts } = DATA.activity,
 			dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
-			pitch = svg.viewBox.baseVal.height / 7
-		svg.parentNode.addEventListener('pointermove', (e) => {
+			pitch = svg.viewBox.baseVal.height / 7,
+			REACH = pitch * 4.2, // how far from the pointer a dot gives way
+			PUSH = pitch * 0.95
+		const dots = [...svg.querySelectorAll('circle:not(#ghAt)')].map((el, i) => {
+			const col = Math.floor(i / 7),
+				row = i % 7
+			return {
+				el,
+				x: (col + 0.5) * pitch,
+				y: (row + 0.5) * pitch,
+				r: +el.getAttribute('r'),
+				wait: col * 13 + row * 26,
+				dx: 0,
+				dy: 0,
+				vx: 0,
+				vy: 0
+			}
+		})
+		let born = 0, // when the wave set off
+			point = null, // the pointer, in the drawing's own units
+			day = -1,
+			grow = 0, // of the day under the pointer
+			raf = 0,
+			last = 0
+		function tick(now) {
+			const step = Math.min(3, (now - last) / 16.7)
+			last = now
+			let busy = false
+			grow += ((day >= 0 ? 1 : 0) - grow) * (1 - Math.pow(0.8, step))
+			dots.forEach((d, i) => {
+				let tx = 0,
+					ty = 0
+				if (point && i !== day) {
+					const ax = d.x - point.x,
+						ay = d.y - point.y,
+						far = Math.hypot(ax, ay) || 1
+					if (far < REACH) {
+						const k = (PUSH * Math.pow(1 - far / REACH, 2)) / far
+						tx = ax * k * 2
+						ty = ay * k * 2
+					}
+				}
+				d.vx = (d.vx + (tx - d.dx) * 0.055 * step) * Math.pow(0.8, step)
+				d.vy = (d.vy + (ty - d.dy) * 0.055 * step) * Math.pow(0.8, step)
+				d.dx += d.vx * step
+				d.dy += d.vy * step
+				const k = easeOutCubic(clamp((now - born - d.wait) / 620)),
+					moving =
+						Math.abs(d.vx) + Math.abs(d.vy) + Math.abs(d.dx - tx) + Math.abs(d.dy - ty) > 0.01
+				if (!moving && k === 1 && i !== day && d.still) return
+				d.still = !moving && k === 1 && i !== day
+				busy ||= !d.still
+				if (d.still && !tx && !ty) d.dx = d.dy = 0
+				d.el.setAttribute('cx', (d.x + d.dx).toFixed(2))
+				d.el.setAttribute('cy', (d.y + d.dy - (1 - k) * pitch).toFixed(2))
+				d.el.setAttribute('r', (d.r * k + (i === day ? 0.5 * grow : 0)).toFixed(2))
+			})
+			at.style.opacity = grow > 0.01 ? grow : 0
+			raf = busy || grow > 0.01 ? requestAnimationFrame(tick) : 0
+		}
+		const wake = () => {
+			if (raf || RM) return
+			last = performance.now() - 16.7
+			raf = requestAnimationFrame(tick)
+		}
+		link.addEventListener('pointermove', (e) => {
 			const b = svg.getBoundingClientRect(),
-				col = Math.floor(((e.clientX - b.left) / b.width) * (svg.viewBox.baseVal.width / pitch)),
-				row = Math.floor(((e.clientY - b.top) / b.height) * 7),
-				i = col * 7 + row
-			if (e.pointerType !== 'mouse' || row < 0 || row > 6 || col < 0 || !(i < counts.length)) return
-			at.setAttribute('cx', (col + 0.5) * pitch)
-			at.setAttribute('cy', (row + 0.5) * pitch)
-			at.style.opacity = 1
-			line.textContent =
-				(counts[i] || 'no') +
-				(counts[i] === 1 ? ' contribution, ' : ' contributions, ') +
-				dayFmt.format(Date.parse(from) + i * 86400000)
+				k = svg.viewBox.baseVal.width / b.width,
+				x = (e.clientX - b.left) * k,
+				y = (e.clientY - b.top) * k,
+				col = Math.floor(x / pitch),
+				row = Math.floor(y / pitch),
+				i = col * 7 + row,
+				on = row >= 0 && row < 7 && col >= 0 && i < counts.length
+			point = { x, y }
+			if (e.pointerType === 'mouse' && on) {
+				if (i !== day) grow *= 0.4
+				if (day >= 0) dots[day].still = false
+				day = i
+				at.setAttribute('cx', dots[i].x)
+				at.setAttribute('cy', dots[i].y)
+				if (RM) at.style.opacity = 1
+				line.textContent =
+					(counts[i] || 'no') +
+					(counts[i] === 1 ? ' contribution, ' : ' contributions, ') +
+					dayFmt.format(Date.parse(from) + i * 86400000)
+			}
+			wake()
 		})
-		svg.parentNode.addEventListener('pointerleave', () => {
-			at.style.opacity = 0
-			line.textContent = total
-		})
-	}
+		;['pointerleave', 'pointercancel'].forEach((ev) =>
+			link.addEventListener(ev, () => {
+				point = null
+				if (day >= 0) dots[day].still = false
+				day = -1
+				if (RM) at.style.opacity = 0
+				line.textContent = total
+				wake()
+			})
+		)
+		return {
+			arrive(delay) {
+				if (RM) return
+				born = performance.now() + delay
+				dots.forEach((d) => {
+					d.still = false
+					d.el.setAttribute('r', 0)
+				})
+				wake()
+			}
+		}
+	})()
 	const nameParts = () => [$('nm'), $('what'), $('does')] // the name, then the role and the work, a line later each
 	function showSide(delay) {
 		sideEl.classList.remove('dim')
 		sideEl.classList.add('on')
 		riseIn(sideParts(), delay || 0)
+		year.arrive((delay || 0) + 700)
 	}
 	const glanceEl = $('glance')
-	const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 	const D = (ms) => (RM ? 1 : ms)
 
 	function mulberry32(a) {
