@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { Buffer } from 'node:buffer'
+import { URL, fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
@@ -39,6 +40,7 @@ const face = (weight) =>
 const montserratCss = `data:text/css;base64,${Buffer.from(face(400) + face(600)).toString('base64')}`
 import expressiveCode from 'astro-expressive-code'
 import { siteConfig, expressiveCodeOptions } from './src/site.config'
+import { finishBuild } from './src/utils/finishBuild.ts'
 import icon from 'astro-icon'
 
 // Build guard: `public/_redirects` is copied verbatim and bypasses Astro's
@@ -105,7 +107,8 @@ export default defineConfig({
 		sitemap(),
 		mdx(),
 		icon(),
-		validateRedirectTargets()
+		validateRedirectTargets(),
+		finishBuild()
 	],
 	vite: {
 		plugins: [tailwindcss()]

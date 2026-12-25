@@ -146,6 +146,38 @@ const {
 				true
 			)
 
+			// The sky is a page of its own, with a script and a style sheet this page does not need. They are fetched
+			// when a pointer or the keyboard comes near a way there, or at the latest while this page gathers.
+			const isSky = (path: string) => ['/', '/about/', '/contact/'].includes(path)
+			const fetchSky = () => {
+				const meta = document.querySelector<HTMLMetaElement>('meta[name="sky-files"]')
+				meta?.content.split(' ').forEach((name) => {
+					const link = document.createElement('link')
+					link.rel = 'prefetch'
+					link.as = name.endsWith('.css') ? 'style' : 'script'
+					link.href = `/_astro/${name}`
+					document.head.append(link)
+				})
+				meta?.remove()
+			}
+			;['pointerover', 'focusin'].forEach((name) =>
+				document.addEventListener(
+					name,
+					(e) => {
+						const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]')
+						if (
+							link &&
+							(link.dataset.closeup || (link.origin === location.origin && isSky(link.pathname)))
+						)
+							fetchSky()
+					},
+					{ passive: true }
+				)
+			)
+			document.addEventListener('astro:before-preparation', (e) => {
+				if (isSky(e.to.pathname)) fetchSky()
+			})
+
 			// Every page change is one move: this page gathers into the black circle while the next one loads,
 			// and that opens out of it. The home page is a full load, and takes the circle over from here.
 			let stay: ReturnType<typeof setTimeout> | undefined
