@@ -241,30 +241,27 @@
 	.skyway-a:hover .mark {
 		transform: rotate(45deg);
 	}
-	@media (min-width: 720px) {
+	/* only where there is room for it beside the open menu */
+	@media (min-width: 800px) {
 		.skyway {
 			position: sticky;
 			top: 20px;
 			z-index: 11; /* over the fade behind the menu */
 			width: max-content;
-			margin: calc(20px - clamp(6.5rem, 14vh, 9rem)) 0 calc(clamp(6.5rem, 14vh, 9rem) - 64px);
+			/* the star stands on the edge of the text, and the longest place in the menu has room */
+			margin: calc(20px - clamp(6.5rem, 14vh, 9rem)) 0 calc(clamp(6.5rem, 14vh, 9rem) - 64px) -15px;
 		}
 		.skyway-a {
 			transition:
 				border-color 0.15s ease,
 				transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 		}
-		.foot-sky {
-			display: none; /* the pill is still in sight there */
-		}
-	}
-	/* the open menu needs the end of the longest of these, which moves over for it */
-	@media (min-width: 800px) {
-		.skyway {
-			margin-left: -15px; /* the star stands on the edge of the text, and the longest place in the menu has room */
-		}
+		/* the open menu needs the end of the longest of these, which moves over for it */
 		body:has(.nav.open) .skyway-a {
 			transform: translateX(-14px);
+		}
+		.foot-sky {
+			display: none; /* the pill is still in sight there */
 		}
 	}
 	/* The end of every page. */
@@ -1782,6 +1779,21 @@
 			display: inline;
 		}
 		.fig-click {
+			display: none;
+		}
+	}
+	/* on a phone a drawing with a version of its own is already as large as it gets: the full-size file is the
+	   wide one, and smaller there */
+	@media (max-width: 639px) {
+		.fig-own .fig-link {
+			pointer-events: none;
+		}
+		.fig-own .fig-hint {
+			display: none;
+		}
+	}
+	@media (scripting: none) {
+		#roll-excuse {
 			display: none;
 		}
 	}

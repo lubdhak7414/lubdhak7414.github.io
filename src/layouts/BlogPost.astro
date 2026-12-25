@@ -95,7 +95,8 @@ function figure(img: string) {
 }
 // A drawing opens its full-size file.
 function enlarge(src: string, picture: string) {
-	return `<figure class="fig"><a class="fig-link" href="${src}" data-astro-reload data-astro-prefetch="false">${picture}</a><figcaption class="fig-hint" aria-hidden="true"><span class="fig-tap">tap to enlarge</span><span class="fig-click">click to enlarge</span></figcaption></figure>`
+	const own = picture.startsWith('<picture>') ? ' fig-own' : ''
+	return `<figure class="fig${own}"><a class="fig-link" href="${src}" data-astro-reload data-astro-prefetch="false">${picture}</a><figcaption class="fig-hint" aria-hidden="true"><span class="fig-tap">tap to enlarge</span><span class="fig-click">click to enlarge</span></figcaption></figure>`
 }
 // Any other article: a body image "<name>.webp" with a "<name>-phone.webp" beside it (a drawing
 // restacked for a narrow screen) shows the phone one below 640px.
