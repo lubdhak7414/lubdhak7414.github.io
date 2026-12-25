@@ -50,7 +50,13 @@ is one link (the title's link stretches over it). */
 			)
 		}
 		<span class='upnext-body'>
-			<a class='upnext-title' href={href} data-closeup={closeup} set:text={typeset(title)} />
+			<a
+				class='upnext-title'
+				href={href}
+				data-closeup={closeup}
+				data-astro-prefetch={closeup && 'false'}
+				set:text={typeset(title)}
+			/>
 			<span class='upnext-text' set:text={typeset(text)} />
 			{meta && <span class='upnext-meta'>{meta}</span>}
 			<span class='upnext-go' aria-hidden='true'>
@@ -62,7 +68,12 @@ is one link (the title's link stretches over it). */
 	{
 		back && (
 			<p class='upnext-foot'>
-				<a href={back.href} data-closeup={back['data-closeup']} set:text={back.label} />
+				<a
+					href={back.href}
+					data-closeup={back['data-closeup']}
+					data-astro-prefetch={back['data-closeup'] && 'false'}
+					set:text={back.label}
+				/>
 			</p>
 		)
 	}

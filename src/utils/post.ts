@@ -34,12 +34,15 @@ export function entryHref(entry: Entry) {
 /**
  * The attributes of a link to it. A project opens one way from everywhere: its close-up on the home page
  * (/#<id>) first, then the case study. `data-closeup` is what BaseLayout.astro goes by; the address stays
- * the case study's, for search engines and for a browser without scripts.
+ * the case study's, for search engines and for a browser without scripts. That page is not loaded ahead from here:
+ * the close-up does it.
  */
 export function entryLink(entry: Entry) {
+	const project = entry.collection === 'project'
 	return {
 		href: entryHref(entry),
-		'data-closeup': entry.collection === 'project' ? entry.id : undefined
+		'data-closeup': project ? entry.id : undefined,
+		'data-astro-prefetch': project ? 'false' : undefined
 	}
 }
 

@@ -8,6 +8,7 @@ import { bezier, clamp } from '../ease.js'
 import { createIsland } from '../island.js'
 import { lensAt } from '../lens.js'
 import { apart, DHAKA, skyOver } from '../daylight'
+import { prefetch } from 'astro:prefetch'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -1182,6 +1183,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		$('gMeta').textContent = stackLine(p.stack)
 		$('gMeta').style.whiteSpace = 'pre-line'
 		$('gCase').href = p.href
+		prefetch(p.href)
 		;['gName', 'gLine', 'gMeta'].forEach((id) => {
 			$(id).dataset.split = ''
 		})
@@ -1325,6 +1327,14 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	function navMoving() {
 		return !['writing', 'sky', 'lens', 'work', 'about'].includes(mode)
 	}
+	// the pages one step from the place on screen are loaded ahead (Astro leaves it out on data saver and slow lines)
+	function loadAhead() {
+		const from = { sky: sideEl, work: workEl, about: aboutEl, writing: wrEl }[mode]
+		from?.querySelectorAll('a[data-fly]').forEach((a) => {
+			const { top, bottom } = a.getBoundingClientRect()
+			if (bottom > 0 && top < H) prefetch(a.href)
+		})
+	}
 	let navWasMoving = true
 	function navWatchMoves() {
 		const mv = navMoving()
@@ -1332,6 +1342,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 			navWasMoving = mv
 			if (mv) island.sepIntro()
 			else if (island.introWaiting) setTimeout(island.sepIntro, 1200)
+			if (!mv) loadAhead()
 		}
 		if (!mv && wanted !== null && (escLater || queued !== null)) {
 			// what was picked during a Back or Forward comes after it, and wins
