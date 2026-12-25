@@ -511,6 +511,17 @@ import { prefetch } from 'astro:prefetch'
 			/* not available here */
 		}
 	}
+	// The width of a planet's name, measured once: setting a font on the canvas makes the browser bring the styles of
+	// the whole page up to date, which is too much for every frame. Measured again when a font arrives.
+	const labelWidths = new Map()
+	document.fonts?.addEventListener('loadingdone', () => labelWidths.clear())
+	function labelWidth(p) {
+		if (!labelWidths.has(p)) {
+			labelFont()
+			labelWidths.set(p, ctx.measureText(p.name).width)
+		}
+		return labelWidths.get(p)
+	}
 	function labelAt(side, sp, p, lw, zs) {
 		const g = (p.size + 14) * zs,
 			sx = side.endsWith('<') ? 6 - lw / 2 : side.endsWith('>') ? lw / 2 - 6 : 0 // < and >: slid to one side
@@ -520,7 +531,7 @@ import { prefetch } from 'astro:prefetch'
 		return [sp.x + sx, sp.y + g + 12]
 	}
 	function placeLabels() {
-		labelFont()
+		labelWidths.clear() // the size of the names goes with the window
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
 		const dots = PLANETS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
@@ -552,7 +563,7 @@ import { prefetch } from 'astro:prefetch'
 				sides = new Map()
 			let total = 0
 			order.forEach((p) => {
-				const lw = ctx.measureText(p.name).width,
+				const lw = labelWidth(p),
 					c = at(p)
 				const opts = [
 					'below',
@@ -3387,14 +3398,13 @@ import { prefetch } from 'astro:prefetch'
 		// ---- text and the telescope rim: lines stay clear of them ----
 		const holes = [],
 			near = direct ? 0 : clamp(1 - farK.v / 0.55) * (1 - clamp((g - 0.6) / 0.4)) // near: the system itself, fading as it shrinks to a point
-		labelFont()
 		// names stay on screen at home; once the camera goes in, they leave with their planets
 		const slack = 2 * U * Math.max(0, zoom - 1)
 		const projPos = PLANETS.map((p) => {
 			const sp = S(p.x, p.y)
 			p.hover += ((p.hovering ? 1 : 0) - p.hover) * 0.12
 			const label = p.name
-			const lw = ctx.measureText(label).width
+			const lw = labelWidth(p)
 			const at = labelAt(p.side, sp, p, lw, zs),
 				lx = Math.max(lw / 2 + 14 - slack, Math.min(W - lw / 2 - 14 + slack, at[0])),
 				ly = at[1]
@@ -3409,16 +3419,15 @@ import { prefetch } from 'astro:prefetch'
 			return { sp, label, lx, ly, la, ta: p.tag ? p.hover * la : 0 }
 		})
 		// pointed at, a planet also says what it is, in one small line by its name
-		tagFont()
 		projPos.forEach((q, i) => {
 			if (q.ta < 0.02) return
+			tagFont()
 			const tw = ctx.measureText(PLANETS[i].tag).width
 			q.tx = Math.max(tw / 2 + 14, Math.min(W - tw / 2 - 14, q.lx))
 			const w = (tw + 20) * q.ta // the lines draw back as it fades in
 			q.ty = q.ly + (PLANETS[i].side.startsWith('above') ? -18 : 18)
 			holes.push({ x: q.tx - w / 2, y: q.ty - 13, w, h: 20, own: PLANETS[i] })
 		})
-		labelFont()
 		if (sideEl.classList.contains('on') && !sideEl.classList.contains('dim') && lens.v < 0.01) {
 			const sr = sideEl.getBoundingClientRect()
 			holes.push({ x: sr.left - 16, y: sr.top - 12, w: sr.width + 32, h: sr.height + 24 })
@@ -3561,6 +3570,7 @@ import { prefetch } from 'astro:prefetch'
 			// on hover: a thin ring; the project's name is always there
 			if (p.hover > 0.01) ring(sp.x, sp.y, (p.size + 6 + 3 * p.hover) * zs, 0.6 * p.hover, 0.8)
 			if (la > 0.01) {
+				labelFont()
 				ctx.textAlign = 'center'
 				ctx.fillStyle = 'rgba(232,232,228,' + la.toFixed(3) + ')'
 				ctx.fillText(label, lx, ly)
@@ -3568,7 +3578,6 @@ import { prefetch } from 'astro:prefetch'
 					tagFont()
 					ctx.fillStyle = 'rgba(232,232,228,' + (ta * 0.62).toFixed(3) + ')'
 					ctx.fillText(p.tag, tx, ty)
-					labelFont()
 				}
 			}
 		})
