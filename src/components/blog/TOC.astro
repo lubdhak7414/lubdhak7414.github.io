@@ -5,8 +5,8 @@ import { generateToc } from '@/utils'
 interface Props {
 	headings: MarkdownHeading[]
 	/** `sidebar`: the contents list in the sidebar (wide screens). `drawer`: the collapsible
-	 * list above the text on narrow screens. */
-	variant: 'sidebar' | 'drawer'
+	 * list above the text on narrow screens. `bits`: only its dots, at the head of the page there. */
+	variant: 'sidebar' | 'drawer' | 'bits'
 	label?: string
 }
 
@@ -19,7 +19,13 @@ const toc = generateToc(headings)
 
 {
 	toc.length > 0 &&
-		(variant === 'sidebar' ? (
+		(variant === 'bits' ? (
+			<span class='bits' aria-hidden='true'>
+				{toc.slice(0, 14).map(() => (
+					<i />
+				))}
+			</span>
+		) : variant === 'sidebar' ? (
 			<nav class='toc' aria-label={label}>
 				<p class='label toc-head' set:text={label} />
 				<ol>

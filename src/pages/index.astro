@@ -152,6 +152,14 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 					sessionStorage.getItem('orbit')
 				)
 					document.documentElement.classList.add('lit')
+				// the circle the last page ended on, and where it stands (scripts/passage.js)
+				const [when, x, y] = (sessionStorage.getItem('passage') || '0').split(' ')
+				if (Date.now() - when < 30000 && y) {
+					window.passageAt = [x, y]
+					document.documentElement.style.setProperty('--x', x)
+					document.documentElement.style.setProperty('--y', y)
+				}
+				sessionStorage.removeItem('passage')
 			} catch {
 				/* storage is off: the opening plays */
 			}

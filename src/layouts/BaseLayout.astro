@@ -44,11 +44,10 @@ const {
 		<script is:inline>
 			// from the home page: this one opens out of the black circle it ended on (scripts/passage.js)
 			try {
-				if (
-					Date.now() - sessionStorage.getItem('passage') < 30000 &&
-					!matchMedia('(prefers-reduced-motion: reduce)').matches
-				) {
+				const [when, x, y] = (sessionStorage.getItem('passage') || '0').split(' ')
+				if (Date.now() - when < 30000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 					document.documentElement.classList.add('passing')
+					window.passageAt = [x, y]
 					// if the scripts never come, the page still does
 					window.passageTimer = setTimeout(
 						() => document.documentElement.classList.remove('passing'),
@@ -71,7 +70,16 @@ const {
 		<a class='skip-link' href='#content'>skip to content</a>
 		<slot name='nav' />
 		<div class='passage' id='passage' aria-hidden='true' data-astro-transition-persist='passage'>
+			<i></i><canvas></canvas>
 		</div>
+		<script is:inline>
+			// the circle stands where the last page left it
+			if (window.passageAt?.[1])
+				['--x', '--y'].forEach((k, i) =>
+					document.getElementById('passage').style.setProperty(k, window.passageAt[i])
+				)
+			window.passageAt = null
+		</script>
 		<main id='content'>
 			<slot />
 		</main>
@@ -162,7 +170,7 @@ const {
 				const load = e.loader
 				clearTimeout(stay)
 				stay = undefined
-				const gone = gather()
+				const gone = gather(e.to)
 				e.loader = async () => {
 					await Promise.all([load(), gone])
 					if (!e.defaultPrevented || e.signal.aborted) return

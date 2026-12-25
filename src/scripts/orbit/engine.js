@@ -5,6 +5,7 @@
 import { sirius, constellation, figure } from './sky.js'
 import { bezier, clamp } from '../ease.js'
 import { createIsland } from '../island.js'
+import { lensAt } from '../lens.js'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -361,10 +362,8 @@ import { createIsland } from '../island.js'
 				width: width + 'px',
 				maxHeight: H - top - 16 + 'px'
 			})
-		if (W >= 860 || short) {
-			layout.R = Math.min(W * 0.2, H * (short ? 0.32 : 0.34))
-			layout.lx = short ? layout.R + 44 : Math.max(layout.R + 60, W * 0.5 - 220)
-			layout.ly = H * 0.5 + (short ? 22 : 0)
+		Object.assign(layout, lensAt(W, H))
+		if (layout.beside) {
 			const left = layout.lx + layout.R + (short ? 44 : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it
 			glanceAt(
@@ -373,9 +372,6 @@ import { createIsland } from '../island.js'
 				Math.min(short ? 460 : 400, W - left - (short ? 20 : 32))
 			)
 		} else {
-			layout.R = Math.min(W * 0.32, H * (H < 720 ? 0.16 : 0.2))
-			layout.lx = W / 2
-			layout.ly = layout.R + 86
 			const edge = Math.min(40, Math.max(20, W * 0.04)) // --pad-x in orbit.css
 			glanceAt(edge, layout.ly + layout.R + (H < 720 ? 40 : 60), W - 2 * edge)
 		}
@@ -656,18 +652,22 @@ import { createIsland } from '../island.js'
 			escLater = false
 			return
 		}
-		gather(() => {
-			if (divert(placeHash(), true)) return
-			mode = 'away'
-			leaving = true
-			passOn()
-			location.href = href
-			// nothing came: give the place back
-			stay = setTimeout(() => {
-				window.stop()
-				reopen()
-			}, 20000)
-		}, star)
+		gather(
+			() => {
+				if (divert(placeHash(), true)) return
+				mode = 'away'
+				leaving = true
+				passOn()
+				location.href = href
+				// nothing came: give the place back
+				stay = setTimeout(() => {
+					window.stop()
+					reopen()
+				}, 20000)
+			},
+			star,
+			focus && new URL(href, location.href).pathname === focus.href
+		)
 	}
 	function reopen() {
 		if (!leaving) return
@@ -1440,11 +1440,14 @@ import { createIsland } from '../island.js'
 		OPEN_EASE = bezier(0.45, 0, 0.3, 1),
 		TINY = 0.014 // the rocket, as small as the circle
 	const gate = new Tween(0) // 0 = at the place, 1 = only the circle
+	// where the circle stands: DOT, or right in the telescope between a close-up and its case study, whose
+	// pieces fly out of it and back into it
+	let hub = DOT
 	let gateAt = null, // the place that is gathering or opening
 		gateR = 0, // the size of the star it gathers round, at the place itself
 		gatePic = false // the telescope has its picture; without one, its planet is what becomes the circle
 	const spot = () => (mode === 'lens' ? mode : place)
-	const dotCam = (c, zoom) => ({ fx: c.fx, fy: c.fy, zoom, sx: DOT.x, sy: DOT.y })
+	const dotCam = (c, zoom) => ({ fx: c.fx, fy: c.fy, zoom, sx: hub.x, sy: hub.y })
 	// the sky at a place, described as "this star, where it sits on screen"; and how small it is in the circle
 	function anchored(at, star) {
 		if (at === 'projects') return { cam: HOME_CAM, zoom: 0.02, r: (STAR_R * U) / POSTER.unit }
@@ -1463,11 +1466,13 @@ import { createIsland } from '../island.js'
 		fx: 0,
 		fy: 0,
 		zoom: Math.pow((DOT.r * POSTER.unit) / (STAR_R * U), 1 / 0.55),
-		sx: DOT.x,
-		sy: DOT.y
+		sx: hub.x,
+		sy: hub.y
 	})
-	function gather(then, star) {
-		const at = spot()
+	function gather(then, star, inside) {
+		const at = spot(),
+			ms = inside ? GATHER_MS * 0.8 : GATHER_MS // the circle does not travel then
+		hub = inside ? { x: layout.lx / W, y: layout.ly / H } : DOT
 		mode = 'gather'
 		gateAt = at
 		if (at === 'lens') {
@@ -1478,21 +1483,21 @@ import { createIsland } from '../island.js'
 			gatePic = pic.v > 0.5 && !!shotLayers(focus)
 		} else hideText[at]()
 		still(gate, 0)
-		gate.set(1, GATHER_MS, GATHER_EASE)
+		gate.set(1, ms, GATHER_EASE)
 		if (at === 'work') {
 			// the rocket stays clear of the words until they have sunk
 			setTimeout(() => maskK.set(0, 220, easeOutCubic), rkNarrow() ? 340 : 160)
-			rkSet({ ...rkSeed(), yaw: rkc.yaw.v + 1.4 }, GATHER_MS, GATHER_EASE)
+			rkSet({ ...rkSeed(), yaw: rkc.yaw.v + 1.4 }, ms, GATHER_EASE)
 		} else if (at === 'about') {
 			layoutAbout()
 			dive = makeDive(aboutDot())
-			cam.zl.set(Math.log(dive.base.zoom), GATHER_MS, GATHER_EASE)
+			cam.zl.set(Math.log(dive.base.zoom), ms, GATHER_EASE)
 		} else if (at === 'projects' || at === 'writing') {
 			const a = anchored(at, star)
 			gateR = a.r
 			cam.jump(a.cam)
-			cam.set(dotCam(a.cam, a.zoom), GATHER_MS, GATHER_EASE)
-			parK.set(0, GATHER_MS * 0.6, easeOutCubic)
+			cam.set(dotCam(a.cam, a.zoom), ms, GATHER_EASE)
+			parK.set(0, ms * 0.6, easeOutCubic)
 		}
 		setTimeout(
 			() => {
@@ -1500,7 +1505,7 @@ import { createIsland } from '../island.js'
 				rkIdle()
 				then()
 			},
-			D(GATHER_MS * 0.95)
+			D(ms * 0.95)
 		)
 	}
 	// p: a project's close-up
@@ -1547,6 +1552,7 @@ import { createIsland } from '../island.js'
 			() => {
 				mode = p ? at : to
 				gateAt = null
+				hub = DOT
 				if (p) {
 					details.set(1, 420, easeOutCubic)
 					if (gatePic) [pic, focusPull].forEach((tw) => still(tw, 1))
@@ -1587,8 +1593,8 @@ import { createIsland } from '../island.js'
 	function drawGate(now) {
 		gate.update(now)
 		const g = mode === 'away' ? 1 : gate.v,
-			x = DOT.x * W,
-			y = DOT.y * H,
+			x = hub.x * W,
+			y = hub.y * H,
 			soft = (a, b) => {
 				const q = clamp((g - a) / (b - a))
 				return q * q * (3 - 2 * q)
@@ -1620,7 +1626,7 @@ import { createIsland } from '../island.js'
 	// the next page starts from the circle this one ended on
 	function passOn() {
 		try {
-			sessionStorage.setItem('passage', String(Date.now()))
+			sessionStorage.setItem('passage', [Date.now(), hub.x, hub.y].join(' '))
 		} catch {
 			/* storage is off: the page simply appears */
 		}
@@ -1629,6 +1635,8 @@ import { createIsland } from '../island.js'
 	// first paint (.seed), and the place opens out of that. No opening, no stop at home.
 	function arrive(to, p, star) {
 		mode = 'away'
+		const [hx, hy] = window.passageAt || []
+		if (p && hy) hub = { x: +hx, y: +hy }
 		noteSeen()
 		startBtn.classList.add('gone')
 		startBtn.inert = true
@@ -2756,8 +2764,8 @@ import { createIsland } from '../island.js'
 		pitch: 0.4,
 		roll: 0.3,
 		zoom: TINY,
-		ax: DOT.x,
-		ay: DOT.y
+		ax: hub.x,
+		ay: hub.y
 	})
 	// ---- launch ----
 	function launch(out) {

@@ -1,0 +1,16 @@
+// Where the telescope of a close-up stands on the home page. The case study needs it too: its pieces fly back
+// to exactly this spot (passage.js), and the telescope opens there (orbit/engine.js).
+export function lensAt(W, H) {
+	const short = H < 480 && W > H && W >= 480 // a phone on its side: the text stays beside the circle
+	if (W >= 860 || short) {
+		const R = Math.min(W * 0.2, H * (short ? 0.32 : 0.34))
+		return {
+			R,
+			lx: short ? R + 44 : Math.max(R + 60, W * 0.5 - 220),
+			ly: H * 0.5 + (short ? 22 : 0),
+			beside: true
+		}
+	}
+	const R = Math.min(W * 0.32, H * (H < 720 ? 0.16 : 0.2))
+	return { R, lx: W / 2, ly: R + 86, beside: false }
+}

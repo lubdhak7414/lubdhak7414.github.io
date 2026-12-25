@@ -123,6 +123,7 @@ const breadcrumbSchema = {
 				<p class='label'>
 					<a href='/projects/'>all projects</a>{data.draft && ' · draft'}
 				</p>
+				<TOC headings={headings} variant='bits' />
 			</div>
 			<h1 class='doc-title'>{headline}</h1>
 			{!glance.does && <p class='doc-lede' set:text={typeset(description)} />}

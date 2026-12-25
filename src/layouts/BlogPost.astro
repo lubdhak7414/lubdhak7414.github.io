@@ -217,6 +217,7 @@ const blogPostingSchema = {
 					}
 					{draft && ' · draft'}
 				</p>
+				<TOC headings={headings} variant='bits' />
 			</div>
 			<h1 class='doc-title' set:text={typeset(tidyTitle(title))} />
 			<p class='doc-lede' set:text={typeset(description)} />

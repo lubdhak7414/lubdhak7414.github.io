@@ -59,8 +59,8 @@ html.lit .nav {
 .seed {
 	display: none;
 	position: fixed;
-	left: 50vw;
-	top: 42%;
+	left: calc(var(--x, 0.5) * 100vw);
+	top: calc(var(--y, 0.42) * 100%);
 	width: 20px;
 	height: 20px;
 	margin: -10px;
