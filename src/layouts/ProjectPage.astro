@@ -17,6 +17,7 @@ import {
 	jsonLdScript,
 	isoDate
 } from '@/utils'
+import { sizeBodyImages } from '@/utils/bodyImages'
 import { keepCode, typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
 
@@ -59,7 +60,12 @@ const spec: SpecRow[] = [
 // No break at a hyphen inside a word ("8-bit", "hand-written") and no stranded "a" in the
 // headline; the stored title keeps the plain text for the head and the feeds.
 const headline = typeset(title)
-const body = keepCode(await Astro.slots.render('default'))
+const body = keepCode(
+	await sizeBodyImages(
+		await Astro.slots.render('default'),
+		`/src/content/project/${project.id}/`
+	)
+)
 
 // Topics stay out of sight: only the head (article:tag) and the JSON-LD (keywords) carry them.
 const tags = displayTags(project)

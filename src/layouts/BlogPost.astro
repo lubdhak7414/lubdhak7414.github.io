@@ -13,6 +13,7 @@ import UpNext from '@/components/doc/UpNext.astro'
 import type { Series } from '@/utils'
 import { PERSON_ID, displayTags, getEntrySocialImage, isoDate, jsonLdScript } from '@/utils'
 import { noteLabel, seriesPlace, tidyTitle } from '@/utils/series'
+import { sizeBodyImages } from '@/utils/bodyImages'
 import { keepCode, typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
 
@@ -141,7 +142,10 @@ function articlePicture(img: string) {
 	const picture = phonePicture(img)
 	return src && drawings.some((name) => src.includes(`/${name}.`)) ? enlarge(src, picture) : picture
 }
-const body = await Astro.slots.render('default')
+const body = await sizeBodyImages(
+	await Astro.slots.render('default'),
+	`/src/content/post/${post.id}/`
+)
 const content = keepCode(body.replace(/<img\b[^>]*>/g, series ? figure : articlePicture))
 
 const postUrl = new URL(`/blog/${post.id}/`, Astro.site).toString()
