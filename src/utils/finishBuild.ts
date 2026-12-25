@@ -20,7 +20,10 @@ export function finishBuild(): AstroIntegration {
 			'astro:build:done': async ({ dir, logger }) => {
 				const root = fileURLToPath(dir)
 				const files = (await readdir(root, { recursive: true, withFileTypes: true }))
-					.filter((file) => file.isFile() && /\.(html|js|css|xml|txt|webmanifest)$/.test(file.name))
+					.filter(
+						(file) =>
+							file.isFile() && /\.(html|js|css|xml|txt|webmanifest|svg|json)$/.test(file.name)
+					)
 					.map((file) => join(file.parentPath, file.name))
 				const texts = new Map<string, string>()
 				await Promise.all(files.map(async (file) => texts.set(file, await readFile(file, 'utf8'))))
@@ -49,6 +52,7 @@ export function finishBuild(): AstroIntegration {
 				for (const place of ['about', 'contact']) {
 					const file = join(root, place, 'index.html')
 					const names = scripts(texts.get(file)!)
+					if (!names.length) throw new Error(`No scripts found in ${file}: has their tag changed?`)
 					await add(
 						file,
 						names.map((name) => `<link rel="modulepreload" href="/_astro/${name}">`).join('')
@@ -65,13 +69,9 @@ export function finishBuild(): AstroIntegration {
 				}
 
 				// Vite also writes the original of every picture and drawing it was shown; most are not used.
-				const named = new Set(
-					[...texts.values()].flatMap(
-						(text) => text.match(/[^\s"'()<>/\\,;=&?#]+\.[a-z\d]{2,5}/g) ?? []
-					)
-				)
+				const everything = [...texts.values()].join('\n')
 				const unused = (await readdir(join(root, '_astro'))).filter(
-					(name) => !named.has(name) && !named.has(encodeURI(name))
+					(name) => !everything.includes(name) && !everything.includes(encodeURI(name))
 				)
 				await Promise.all(unused.map((name) => rm(join(root, '_astro', name))))
 				logger.info(`${unused.length} unused files left out of _astro.`)

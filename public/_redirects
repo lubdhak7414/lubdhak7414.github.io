@@ -1,31 +1,41 @@
+# Every rule is there with and without the last slash: there is no page left that would add it.
+
 # 301s for removed blog posts → the closest surviving topical tag hub (not the
 # generic /blog index, which Google can treat as a soft 404). Preserves whatever
 # link equity these previously-indexed URLs earned.
 /blog/seo-success-story/ /tags/seo/ 301
+/blog/seo-success-story /tags/seo/ 301
 /blog/recovered-hacked-wordpress-site/ /tags/wordpress/ 301
+/blog/recovered-hacked-wordpress-site /tags/wordpress/ 301
 /blog/responsive-blog-redesign/ /tags/web-development/ 301
+/blog/responsive-blog-redesign /tags/web-development/ 301
 /blog/custom-ecommerce-site/ /tags/web-development/ 301
+/blog/custom-ecommerce-site /tags/web-development/ 301
 
 # 301s for tag URLs that previously contained spaces (now slugified to hyphens).
 # Cloudflare Pages serves this file from the build output. Only the two tags still
 # used by a surviving post are kept; the others (custom-development, web-design,
 # website-recovery, website-security) pointed at tag pages that no longer build
 # after the post removals.
-# The bare index URL (no trailing path) is the most-linked form, so it gets an
-# explicit exact rule - the splat below only reliably covers the paginated
-# children (/2/, /3/, …). Exact rules are listed first so they win.
+# The bare address, with and without its last slash, gets exact rules; they are
+# listed first so they win. The * covers the old further pages (/2/, /3/, …), which
+# lead to the topic itself: none of them has a second page any more.
 /tags/page%20speed%20optimization/ /tags/page-speed-optimization/ 301
+/tags/page%20speed%20optimization /tags/page-speed-optimization/ 301
 /tags/web%20development/ /tags/web-development/ 301
-/tags/page%20speed%20optimization/* /tags/page-speed-optimization/:splat 301
-/tags/web%20development/* /tags/web-development/:splat 301
+/tags/web%20development /tags/web-development/ 301
+/tags/page%20speed%20optimization/* /tags/page-speed-optimization/ 301
+/tags/web%20development/* /tags/web-development/ 301
 
 # "project" was a bookkeeping tag, never a topic.
 /tags/project/ /projects/ 301
+/tags/project /projects/ 301
 /tags/project/* /projects/ 301
 
 # kde-plasma was merged into kde (2026-11-11).
 /tags/kde-plasma/ /tags/kde/ 301
-/tags/kde-plasma/* /tags/kde/:splat 301
+/tags/kde-plasma /tags/kde/ 301
+/tags/kde-plasma/* /tags/kde/ 301
 
 # Project write-ups moved out of the blog into the `project` collection: same slug,
 # new home under /projects/. Mirrored in astro.config.mjs `redirects` so the GitHub

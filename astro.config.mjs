@@ -55,6 +55,7 @@ function validateRedirectTargets() {
 				const redirectsFile = new URL('_redirects', dir)
 				if (!existsSync(fileURLToPath(redirectsFile))) return
 				const missing = new Set()
+				const hidden = new Set()
 				for (const line of readFileSync(redirectsFile, 'utf-8').split('\n')) {
 					const trimmed = line.trim()
 					if (!trimmed || trimmed.startsWith('#')) continue
@@ -62,11 +63,19 @@ function validateRedirectTargets() {
 					if (!target || !target.startsWith('/') || target.includes(':splat')) continue
 					const page = new URL(`.${target.replace(/\/$/, '')}/index.html`, dir)
 					if (!existsSync(fileURLToPath(page))) missing.add(target)
+					// an old address hands its place in the search results to a page that may not be in them
+					else if (/<meta content="noindex/.test(readFileSync(page, 'utf8'))) hidden.add(target)
 				}
 				if (missing.size) {
 					throw new Error(
 						`_redirects points at targets with no built page: ${[...missing].join(', ')}. ` +
 							`Update the redirect or restore the destination page.`
+					)
+				}
+				if (hidden.size) {
+					throw new Error(
+						`_redirects points at pages search engines are told to leave out: ${[...hidden].join(', ')}. ` +
+							`See noIndex in src/pages/tags/[tag]/[...page].astro, or change the redirect.`
 					)
 				}
 				logger.info('All internal _redirects targets resolve to built pages.')
