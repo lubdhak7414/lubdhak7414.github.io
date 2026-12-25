@@ -18,7 +18,6 @@ facts:
 shot:
   src: './preview2.png'
   alt: 'KDoit settings dialog next to the to-do widget on a KDE Plasma desktop'
-lens: { x: 0.834, y: 0.335, width: 5.4 }
 glance:
   tag: 'a to-do list on the desktop'
   does: 'A to-do list widget for the KDE Plasma 6 desktop.'

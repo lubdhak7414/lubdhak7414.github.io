@@ -21,7 +21,6 @@ facts:
 shot:
   src: './screenshot.png'
   alt: 'Chiptune SFX Maestro interface: prompt box, temperature slider, generate button and quick categories'
-lens: { x: 0.353, y: 0.495, width: 3.33 }
 glance:
   tag: 'words in, 8-bit sounds out'
   does: 'Turns a text prompt like "retro coin pickup" into a playable 8-bit sound effect.'

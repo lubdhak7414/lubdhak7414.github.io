@@ -18,7 +18,6 @@ facts:
 shot:
   src: './shot.webp'
   alt: 'BIZ BEE homepage: the club name on a blue gradient hero, with Explore Events and Learn More buttons'
-lens: { x: 0.5, y: 0.52, width: 4 }
 glance:
   does: 'The website of BIZ BEE, the business club at BRAC University in Dhaka.'
   did: 'Designed and built the site.'

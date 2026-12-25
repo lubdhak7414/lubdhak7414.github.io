@@ -17,7 +17,6 @@ facts:
 shot:
   src: './homepage.png'
   alt: 'Green Bangla Foundation homepage: navigation, headline and hero image'
-lens: { x: 0.33, y: 0.445, width: 7.2 }
 glance:
   does: 'A new website for a socio-economic development nonprofit in Bangladesh.'
   did: 'Built the site.'

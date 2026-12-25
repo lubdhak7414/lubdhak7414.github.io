@@ -23,7 +23,6 @@ facts:
 shot:
   src: './preview2.png'
   alt: 'Circular Alt+Tab open on a KDE Plasma desktop: the windows as pie slices in two rings with live thumbnails, the selected window named in the middle'
-lens: { x: 0.73, y: 0.63, width: 5 }
 glance:
   tag: 'a round window switcher'
   does: 'An Alt+Tab window switcher (a KWin plugin) for KDE Plasma 6.'
