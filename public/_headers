@@ -1,9 +1,3 @@
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-
 /*
   Cache-Control: public, max-age=3600, must-revalidate
   No-Vary-Search: key-order, params=("utm_source" "utm_medium" "utm_campaign" "utm_content" "utm_term")
@@ -13,3 +7,18 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+
+# Rules for the same header add up on Cloudflare Pages ("a, b"), so these take the one above off first ("!").
+# A file here never changes under its name: /_astro/ has a hash in it, and a changed font gets a new name.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The icons keep their names, so a week.
+/favicon/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
