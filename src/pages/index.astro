@@ -313,7 +313,7 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 				</div>
 				<div class='ab-col ab-right' id='abRight'>
 					<div class='ab-shape' id='abShapeR'></div>
-					<p>
+					<p class='ab-top'>
 						<span class='ab-avatar' data-unit
 							><Image
 								class='keep'
@@ -323,6 +323,9 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 								height={168}
 								loading='eager'
 							/></span
+						><a class='ab-now' data-unit href='/#contact'
+							><i aria-hidden='true'></i>taking new clients<span aria-hidden='true'><b>→</b></span
+							></a
 						>
 					</p>
 					<h2 class='ab-name'>{siteConfig.author}</h2>
@@ -331,7 +334,10 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 						I work on web apps at Metaora, a software company in Atlanta, and since 2019 I’ve built
 						and fixed WordPress sites for small businesses.
 					</p>
-					<p class='ab-bio'>Outside work I write small open-source tools for the Linux desktop.</p>
+					<p class='ab-bio'>
+						Outside work I write small open-source tools for the Linux desktop. Away from code I
+						play RTS games, like Broken Arrow.
+					</p>
 					<p class='ab-bio'>
 						Lubdhak is the Bengali name for Sirius, the brightest star. You have looked at it once
 						in your life (hopefully).
@@ -339,7 +345,8 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 					<p class='ab-k'>education</p>
 					<p class='ab-edu'>BSc in Computer Science and Engineering, BRAC University</p>
 					<p class='ab-links'>
-						<a class='ab-link' data-unit data-fly href='/about/'>experience and skills</a>
+						<a class='ab-link' data-unit data-fly href='/about/'>experience</a>
+						<a class='ab-link' data-unit href='/resume.pdf' target='_blank'>résumé</a>
 						<a class='ab-link' data-unit href={`mailto:${email}`}>email</a>
 						<a class='ab-link' data-unit href={github} target='_blank' rel='noopener noreferrer'
 							>GitHub</a

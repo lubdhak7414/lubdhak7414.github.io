@@ -1320,7 +1320,7 @@ import { lensAt } from '../lens.js'
 
 	const aboutRight = () => [
 		...$('abRight').querySelectorAll(
-			'.ab-avatar, .ab-name, .ab-role, .ab-bio, .ab-k, .ab-edu, .ab-link'
+			'.ab-avatar, .ab-now, .ab-name, .ab-role, .ab-bio, .ab-k, .ab-edu, .ab-link'
 		)
 	]
 	const aboutLeft = () => [...$('abLeft').querySelectorAll('.ab-k, .ab-build')]
@@ -1474,7 +1474,12 @@ import { lensAt } from '../lens.js'
 			const R = (q) => [...$('abRight').querySelectorAll(q)],
 				L = aboutLeft()
 			riseBlocks(
-				[R('.ab-avatar, .ab-name, .ab-role'), R('.ab-bio'), R('.ab-k, .ab-edu'), R('.ab-link')],
+				[
+					R('.ab-avatar, .ab-now, .ab-name, .ab-role'),
+					R('.ab-bio'),
+					R('.ab-k, .ab-edu'),
+					R('.ab-link')
+				],
 				0
 			)
 			riseBlocks([L.slice(0, 3), L.slice(3)], BLOCK_GAP)
