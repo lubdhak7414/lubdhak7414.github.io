@@ -5,6 +5,7 @@
 import { sirius, constellation, figure } from './sky.js'
 import { bezier, clamp } from '../ease.js'
 import { createIsland } from '../island.js'
+import { apart, DHAKA, skyOver } from '../daylight'
 ;(function () {
 	// ======================= the content (written into the page by src/pages/index.astro) =======================
 	const DATA = JSON.parse(document.getElementById('orbit-data').textContent)
@@ -604,7 +605,8 @@ import { createIsland } from '../island.js'
 	const PLACES = { __proto__: null, writing: 'writing', contact: 'work', about: 'about' }
 	const placeHash = () =>
 		focus ? focus.id : Object.keys(PLACES).find((k) => PLACES[k] === place) || ''
-	// the place the address asks for. /#writing/<post> is writing with that post's star lit.
+	// the place the address asks for. /#writing/<post> is writing with that post's star lit; /#contact/<what> is
+	// the flight check with its first question answered, and is read once: from there on it is /#contact.
 	// For an address that is no place, stay here and put the right one back. (/#pacioli+more was once a page of
 	// its own; it opens the close-up.)
 	function readHash() {
@@ -612,6 +614,7 @@ import { createIsland } from '../island.js'
 			[id, rest] = asked.toLowerCase().split(/[+/]/)
 		let h = asked ? placeHash() : ''
 		if (PLACES[id] || PROJECTS.some((p) => p.id === id)) h = id
+		if (id === 'contact' && rest) fcAsk(rest)
 		if (id === 'writing' && rest) {
 			const s = far.stars.find((q) => q.post && q.post.el.pathname.split('/')[2] === rest)
 			if (s) {
@@ -724,7 +727,10 @@ import { createIsland } from '../island.js'
 		)
 	})
 	window.addEventListener('pageshow', (e) => {
-		if (e.persisted) reopen()
+		if (e.persisted) {
+			fcRead() // answered on another page in the meantime
+			reopen()
+		}
 	})
 
 	// ======================= state =======================
@@ -1344,6 +1350,7 @@ import { createIsland } from '../island.js'
 			workEl.inert = true
 			fc.busy = true
 			riseOut([...rowParts(), ...stageParts()])
+			fcSky.classList.add('gone')
 		},
 		about() {
 			aboutEl.inert = true
@@ -2388,9 +2395,10 @@ import { createIsland } from '../island.js'
 		// the form side stays clear: the rocket fades out under the text
 		if (maskK.v > 0.001) {
 			rk.globalCompositeOperation = 'destination-out'
-			const floor = Math.min(0.55 * rkH, fcStage.offsetTop - 14)
+			const form = fcStage.getBoundingClientRect(),
+				floor = Math.min(0.55 * rkH, form.top - 14)
 			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * 0.12 : floor
-			const clear = fcStage.offsetLeft + fcStage.offsetWidth
+			const clear = form.right
 			const g = rkNarrow()
 				? rk.createLinearGradient(0, rkFloor, 0, rkFloor - 0.09 * rkH)
 				: rk.createLinearGradient(clear, 0, clear + rkW * 0.06, 0)
@@ -2445,11 +2453,36 @@ import { createIsland } from '../island.js'
 			/* not available here */
 		}
 	}
-	try {
-		const [cur, reached, ...ans] = JSON.parse(sessionStorage.getItem(FC_KEY)) || []
-		if (ans.length === 4) Object.assign(fc, { cur, reached, ans: [...ans, null] })
-	} catch {
-		/* nothing kept */
+	function fcRead() {
+		try {
+			const [cur, reached, ...ans] = JSON.parse(sessionStorage.getItem(FC_KEY)) || []
+			if (ans.length === 4) Object.assign(fc, { cur, reached, ans: [...ans, null] })
+		} catch {
+			/* nothing kept */
+		}
+	}
+	fcRead()
+	// "ask about this" on /contact/ (src/pages/contact.astro) comes with the first question answered
+	const FC_ASK = {
+		__proto__: null,
+		hire: 'i wanna hire you',
+		website: 'i want a website',
+		fix: 'fix or move my site'
+	}
+	function fcAsk(what) {
+		const v = FC_ASK[what]
+		if (!v) return
+		if (fc.ans[0] !== v) fc.ans[1] = null
+		fc.ans[0] = v
+		fc.reached = Math.max(fc.reached, 1)
+		// already here, by an address typed in: go there as from the list
+		if (mode === 'work' && !fc.busy) {
+			fc.busy = true
+			moveToStep(1, riseOut(stageParts()))
+			return
+		}
+		fc.cur = 1
+		fcKeep()
 	}
 	const GLYPH = {
 		hire: '<svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="35" r="10"/><ellipse cx="60" cy="35" rx="44" ry="13" transform="rotate(-14 60 35)"/><circle cx="101" cy="25" r="3" fill="currentColor" stroke="none"/><circle cx="60" cy="35" r="2" fill="currentColor" stroke="none"/></svg>',
@@ -2664,9 +2697,31 @@ import { createIsland } from '../island.js'
 	]
 	const rowParts = () => [
 		fcKick,
+		$('fcSub'),
 		...fcList.querySelectorAll('.fc-row'),
+		...fcSky.querySelectorAll('p'),
 		...workEl.querySelectorAll('.fc-more a')
 	]
+
+	// ---- the sky over Dhaka, where the email goes: the dot is where the sun or the moon is now ----
+	const fcSky = $('fcSky')
+	function skyTick() {
+		const at = new Date(),
+			{ clock, offset, f, night } = skyOver(at, DHAKA.zone, DHAKA.at),
+			turned = fcSky.classList.contains('night') !== night
+		if ($('fcTime').textContent !== clock) $('fcTime').textContent = clock
+		$('fcApart').textContent = apart(offset + at.getTimezoneOffset())
+		// at sunrise and sunset the one goes down on the right and the other comes up on the left: no slide back
+		if (turned) fcSky.classList.add('turn')
+		fcSky.classList.toggle('night', night)
+		fcSky.style.setProperty('--at', (f * 180).toFixed(1) + 'deg')
+		if (turned) {
+			void fcSky.offsetWidth
+			fcSky.classList.remove('turn')
+		}
+	}
+	skyTick()
+	setInterval(skyTick, 10000)
 
 	function choose(i, v, el) {
 		if (fc.busy || mode !== 'work') return
@@ -2743,6 +2798,9 @@ import { createIsland } from '../island.js'
 		maskK.set(1, OPEN_MS * 0.8)
 		riseIn(rowParts(), OPEN_MS * 0.55)
 		riseIn(stageParts(), OPEN_MS * 0.75)
+		skyTick()
+		fcSky.classList.remove('on', 'gone')
+		setTimeout(() => fcSky.classList.add('on'), D(OPEN_MS * 0.75))
 		setTimeout(() => {
 			fc.busy = false
 		}, D(OPEN_MS))
@@ -2771,6 +2829,7 @@ import { createIsland } from '../island.js'
 		const now = performance.now()
 		setTimeout(() => {
 			riseOut(rowParts())
+			fcSky.classList.add('gone')
 			maskK.set(0, 1200, easeInOutCubic)
 			const p = Object.assign(
 				{ fx: 0, fy: 1.9, fz: 0, yaw: rkc.yaw.v + 0.6, pitch: -0.16, roll: 0, zoom: 0.9 },
