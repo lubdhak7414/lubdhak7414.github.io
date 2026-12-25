@@ -1780,6 +1780,7 @@ import { prefetch } from 'astro:prefetch'
 	let rkW = 1,
 		rkH = 1,
 		rkDpr = 1,
+		rkBlur = '',
 		rkDirty = false
 	function rkResize() {
 		rkDpr = Math.min(2, window.devicePixelRatio || 1)
@@ -2034,35 +2035,43 @@ import { prefetch } from 'astro:prefetch'
 		const out = []
 		let from = null, // the last point kept
 			last = null, // the last one looked at
-			dir = 0, // from `from`, every point since lies in this direction,
+			far = 0, // how far that one is from it,
+			ux = 0,
+			uy = 0, // in this direction,
 			lo = 0,
-			hi = 0 // give or take this much
+			hi = 0 // which may still turn this much without leaving a point behind
 		for (const p of pts) {
 			if (!p || !from) {
 				if (last !== from) out.push(last)
 				out.push(p)
 				from = last = p
-				lo = -Infinity
-				hi = Infinity
+				far = 0
 				continue
 			}
-			let d = Math.hypot(p[0] - from[0], p[1] - from[1]),
-				turn = Math.atan2(p[1] - from[1], p[0] - from[0])
-			if (lo === -Infinity) dir = turn
-			let off = turn - dir
-			off -= Math.round(off / (Math.PI * 2)) * Math.PI * 2
-			if (off < lo || off > hi || d < Math.hypot(last[0] - from[0], last[1] - from[1])) {
+			let dx = p[0] - from[0],
+				dy = p[1] - from[1]
+			if (far) {
+				const along = dx * ux + dy * uy,
+					turn = (dy * ux - dx * uy) / along
+				if (along >= far && turn >= lo && turn <= hi) {
+					lo = Math.max(lo, turn - 0.01 / along)
+					hi = Math.min(hi, turn + 0.01 / along)
+					far = along
+					last = p
+					continue
+				}
 				out.push(last)
 				from = last
-				d = Math.hypot(p[0] - from[0], p[1] - from[1])
-				dir = Math.atan2(p[1] - from[1], p[0] - from[0])
-				off = 0
-				lo = -Infinity
-				hi = Infinity
+				dx = p[0] - from[0]
+				dy = p[1] - from[1]
 			}
-			const slack = d > 0.01 ? Math.asin(0.01 / d) : Math.PI
-			lo = Math.max(lo, off - slack)
-			hi = Math.min(hi, off + slack)
+			// the first one after a point that was kept gives the direction
+			const d = Math.sqrt(dx * dx + dy * dy)
+			far = d > 0.01 ? d : 0
+			ux = dx / d
+			uy = dy / d
+			hi = 0.01 / d
+			lo = -hi
 			last = p
 		}
 		if (last !== from) out.push(last)
@@ -2239,7 +2248,7 @@ import { prefetch } from 'astro:prefetch'
 		}
 		if (L && L.vel > 4) blur = Math.max(blur, Math.min(1.4, (L.vel - 4) * 0.06))
 		const bf = 'blur(' + (blur > 0.05 ? blur : 0).toFixed(2) + 'px)' // never switched off: no layer churn
-		if (rkCanvas.style.filter !== bf) rkCanvas.style.filter = bf
+		if (rkBlur !== bf) rkCanvas.style.filter = rkBlur = bf
 
 		// ground: two pad rings, the outer one dashed, like the orbits; fades in close-ups and from below
 		const gy = -0.62
@@ -2599,7 +2608,7 @@ import { prefetch } from 'astro:prefetch'
 			rk.setTransform(1, 0, 0, 1, 0, 0)
 			rk.clearRect(0, 0, rkCanvas.width, rkCanvas.height)
 			rkDirty = false
-			if (rkCanvas.style.filter) rkCanvas.style.filter = ''
+			if (rkBlur) rkCanvas.style.filter = rkBlur = ''
 		}
 	}
 
@@ -3384,6 +3393,7 @@ import { prefetch } from 'astro:prefetch'
 		ctx.stroke()
 	}
 	let seedEl = $('seed')
+	const placed = new Map() // where the buttons over the planets were put last
 	let frozen = false // the empty sky behind the rocket: wiped once, then left alone
 	function frame(now) {
 		navWatchMoves()
@@ -3658,8 +3668,11 @@ import { prefetch } from 'astro:prefetch'
 			}
 		})
 		// the real buttons follow, all at once: a style write between text draws makes the browser recompute styles
-		const place2d = (b, q) =>
-			(b.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)')
+		const place2d = (b, q) => {
+			const at = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'
+			if (placed.get(b) !== at) b.style.transform = at // a write that changes nothing costs a style pass too
+			placed.set(b, at)
+		}
 		place2d(starBtn, ce)
 		projPos.forEach(({ sp }, i) => place2d(pbtns[i], sp))
 		try {
