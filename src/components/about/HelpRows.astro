@@ -1,11 +1,12 @@
 ---
 import { getAllPosts, getAllProjects, entryLink, type Entry } from '@/utils/post'
 import { typeset } from '@/utils/typeset'
+import { siteConfig } from '@/site-config'
 
 // What I take on: web applications (the bio's line), then the three freelance services (the bullets
 // on /about/, made parallel), each with the pages on the site that show that kind of work. Proof is
 // looked up by id, so titles come from the content collections; an id that is missing (or a draft in
-// production) simply drops out.
+// production) simply drops out. `ask` is the answer it gives to the flight check's first question.
 const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()])
 const entries: Entry[] = [...projects, ...posts]
 const find = (collection: Entry['collection'], id: string) =>
@@ -16,11 +17,13 @@ const label = (entry: Entry) =>
 const rows = [
 	{
 		key: 'web apps',
+		ask: 'website',
 		text: 'Custom web applications, from the database to the screens people use.',
 		proof: [find('project', 'pacioli'), find('project', 'php-no-framework')]
 	},
 	{
 		key: 'websites',
+		ask: 'website',
 		text: 'WordPress sites and shops for small businesses and organisations: new builds, redesigns and repairs, with hosting, domains and email setup.',
 		proof: [
 			find('project', 'ni-driving-test-routes'),
@@ -30,11 +33,13 @@ const rows = [
 	},
 	{
 		key: 'security',
+		ask: 'fix',
 		text: 'Cleaning up hacked sites, closing the way in and making it harder to happen again.',
 		proof: [find('post', 'wordpress-css-rootkit'), find('post', 'legacy-api-security')]
 	},
 	{
 		key: 'migrations',
+		ask: 'fix',
 		text: 'Moving a site, its domain and its email to a new provider.',
 		proof: [find('post', 'wordpress-email-migration')]
 	}
@@ -43,7 +48,7 @@ const rows = [
 
 <ul class='help'>
 	{
-		rows.map(({ key, text, proof }) => (
+		rows.map(({ key, ask, text, proof }) => (
 			<li class='help-row'>
 				<span class='help-key'>{key}</span>
 				<div class='help-body'>
@@ -58,6 +63,14 @@ const rows = [
 							</span>
 						</p>
 					)}
+					<p class='help-ask'>
+						<a
+							href={`mailto:${siteConfig.socials.email}?subject=${encodeURIComponent(key)}`}
+							data-ask={ask}
+						>
+							ask about this<span class='sr-only'>({key})</span>
+						</a>
+					</p>
 				</div>
 			</li>
 		))
@@ -87,7 +100,45 @@ const rows = [
 		line-height: var(--lh-text);
 		color: var(--text);
 	}
+	/* across from the proof, where there is room for both */
+	.help-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		column-gap: var(--s5);
+	}
+	.help-text {
+		grid-column: 1 / -1;
+	}
+	.help-ask {
+		grid-column: 2;
+		margin-top: var(--s2);
+		font-size: var(--t-ui);
+		line-height: var(--lh-small);
+	}
+	.help-ask a {
+		display: inline-block;
+		padding-block: 0.125rem;
+		color: var(--muted);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		text-decoration-color: var(--accent-line);
+		transition:
+			color 0.15s ease,
+			text-decoration-color 0.15s ease;
+	}
+	.help-ask a:hover {
+		color: var(--accent);
+		text-decoration-color: currentColor;
+	}
 	@media (max-width: 520px) {
+		.help-body {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.help-ask {
+			grid-column: 1;
+		}
 		.help-row {
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--s1);

@@ -2,6 +2,7 @@
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import HelpRows from '@/components/about/HelpRows.astro'
 import ContactCard from '@/components/about/ContactCard.astro'
+import { siteConfig } from '@/site-config'
 
 const meta = {
 	description:
@@ -10,7 +11,10 @@ const meta = {
 }
 ---
 
-{/* For clients: what I can help with (each with proof on the site), then how to reach me. */}
+{
+	/* What I can help with (each with proof on the site), then how to reach me. The rocket on the home page
+(/#contact, "work with me") is where one starts: every row leads there with its first question answered. */
+}
 <ShellLayout meta={meta} place='work'>
 	<header class='page-head'>
 		<h1>what i can help with</h1>
@@ -18,7 +22,10 @@ const meta = {
 	<section aria-label='what i can help with'>
 		<HelpRows />
 		<p class='page-note'>
-			what i have done so far: <a href='/about/'>experience and skills</a>
+			hiring? read <a href='/about/'>experience and skills</a>, or <a
+				href={`mailto:${siteConfig.socials.email}?subject=a%20role`}
+				data-ask='hire'>ask about a role</a
+			>
 		</p>
 	</section>
 	<section aria-labelledby='reach-h'>
@@ -26,3 +33,13 @@ const meta = {
 		<ContactCard />
 	</section>
 </ShellLayout>
+
+<script>
+	// "ask about this": without scripts an email, with them the flight check with its first question
+	// answered (FC_ASK in engine.js)
+	document.addEventListener('astro:page-load', () => {
+		document.querySelectorAll<HTMLAnchorElement>('a[data-ask]').forEach((a) => {
+			a.href = `/#contact/${a.dataset.ask}`
+		})
+	})
+</script>

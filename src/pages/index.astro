@@ -254,12 +254,31 @@ const description = `${siteConfig.author} ${siteConfig.bio[0]!.toLowerCase()}${s
 				<section class='work' id='work' aria-label='work with me'>
 					<canvas id='rk' aria-hidden='true'></canvas>
 					<h2 class='fc-kick' id='fcKick'>flight check</h2>
+					<p class='fc-sub' id='fcSub'>five short questions that write the email for you</p>
 					<div class='fc-foot'>
+						{/* where the email goes: the sun or the moon over Dhaka, on its way across */}
+						<div class='fc-sky' id='fcSky'>
+							<svg class='fc-arc' viewBox='0 0 96 54' aria-hidden='true'
+								><path class='fc-way' d='M4 48A44 44 0 0 1 92 48' pathLength='1'></path><g
+									class='fc-orb'
+									><g
+										><circle cx='4' cy='48' r='4.5'></circle><path
+											d='M9.2 48.5A5.2 5.2 0 1 1 3.5 42.8A4 4 0 0 0 9.2 48.5Z'></path></g
+									></g
+								></svg
+							>
+							<div>
+								<p class='fc-now' data-unit><span id='fcTime'></span> in Dhaka</p>
+								<p class='fc-apart' data-unit><span id='fcApart'></span></p>
+							</div>
+						</div>
 						<p class='fc-more'><a data-unit data-fly href='/contact/'>what i can help with</a></p>
 						<p class='fc-more fc-mail'><a data-unit href={`mailto:${email}`}>{email}</a></p>
 					</div>
-					<ol class='fc-list' id='fcList' aria-label='flight checks'></ol>
-					<div class='fc-stage' id='fcStage' aria-live='polite'></div>
+					<div class='fc-form'>
+						<ol class='fc-list' id='fcList' aria-label='flight checks'></ol>
+						<div class='fc-stage' id='fcStage' aria-live='polite'></div>
+					</div>
 					<div class='fc-count' id='fcCount' aria-live='polite'>
 						<p class='fc-num' id='fcNum'></p>
 					</div>
