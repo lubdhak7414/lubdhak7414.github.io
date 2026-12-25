@@ -398,8 +398,6 @@ import { prefetch } from 'astro:prefetch'
 		U = 0,
 		short = false,
 		dpr = 1
-	const lc = document.createElement('canvas'),
-		lctx = lc.getContext('2d') // the line layer
 	const layout = { lx: 0, ly: 0, R: 0 }
 	function resize() {
 		dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -460,9 +458,8 @@ import { prefetch } from 'astro:prefetch'
 		PROJECTS.forEach((p) => {
 			p.size = (p.r * U) / POSTER.unit
 		})
-		lc.width = canvas.width = Math.round(W * dpr)
-		lc.height = canvas.height = Math.round(H * dpr)
-		lctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+		canvas.width = Math.round(W * dpr)
+		canvas.height = Math.round(H * dpr)
 		placeLabels()
 		startBtn.style.top = hit.style.top = homeY + 'px'
 		startBtn.style.left = hit.style.left = homeX + 'px'
@@ -3485,23 +3482,20 @@ import { prefetch } from 'astro:prefetch'
 					dot(p.x, p.y, b.size, b.alpha * a * k * tw)
 				})
 		}
-		drawStars(bgStars, day * (1 - g))
-		drawStars(nightStars, 1 - day)
 
 		// inside the star every orbit is far off screen, and from the constellation it has shrunk away: draw none of it
 		const system = near > 0 && !(0.1 * U * zoom > 2 * Math.hypot(W, H) && !focus)
 		// ---- the lines: three rings and four orbits, thin, drawing themselves in ----
 		if (system) {
-			lctx.clearRect(0, 0, W, H)
-			lctx.lineWidth = 0.8
-			lctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
+			ctx.lineWidth = 0.8
+			ctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
 			orbitLines.forEach((o) => {
 				const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
 				if (prog <= 0) return
 				const c = S(o.x, o.y)
 				const mid = -Math.PI / 2
-				lctx.beginPath()
-				lctx.ellipse(
+				ctx.beginPath()
+				ctx.ellipse(
 					c.x,
 					c.y,
 					o.rx * U * ex * zoom,
@@ -3510,27 +3504,23 @@ import { prefetch } from 'astro:prefetch'
 					mid - prog * Math.PI,
 					mid + prog * Math.PI
 				)
-				lctx.stroke()
+				ctx.stroke()
 			})
-			lctx.save()
-			lctx.globalCompositeOperation = 'destination-out'
-			lctx.fillStyle = '#000'
-			holes.forEach((h) => {
-				lctx.beginPath()
-				if (h.w) lctx.rect(h.x, h.y, h.w, h.h)
-				else lctx.arc(h.x, h.y, h.r, 0, Math.PI * 2)
-				lctx.fill()
-			})
+			// They stop short of the text and of the telescope: the sky is painted over them there, before anything
+			// else is on it. (On a full-screen canvas of their own, with these places cut out, they looked the same, but
+			// that copy took Firefox two thirds of every frame.)
+			ctx.fillStyle = '#000'
+			holes.forEach((h) => ctx.fillRect(h.x, h.y, h.w, h.h))
 			if (rim) {
-				lctx.strokeStyle = '#000'
-				lctx.lineWidth = 34
-				lctx.beginPath()
-				lctx.arc(rim.x, rim.y, rim.r + 9, 0, Math.PI * 2)
-				lctx.stroke()
+				ctx.strokeStyle = '#000'
+				ctx.lineWidth = 34
+				ctx.beginPath()
+				ctx.arc(rim.x, rim.y, rim.r + 9, 0, Math.PI * 2)
+				ctx.stroke()
 			}
-			lctx.restore()
-			ctx.drawImage(lc, 0, 0, W, H)
 		}
+		drawStars(bgStars, day * (1 - g))
+		drawStars(nightStars, 1 - day)
 
 		// ---- the star, its tiny moon (Sirius B), and the planets (the projects) ----
 		const k = (U / POSTER.unit) * zs
