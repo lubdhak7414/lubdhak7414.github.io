@@ -47,7 +47,12 @@ const {
 			// from the home page: this one opens out of the black circle it ended on (scripts/passage.js)
 			try {
 				const [when, x, y] = (sessionStorage.getItem('passage') || '0').split(' ')
-				if (Date.now() - when < 30000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				// (or with the browser's own Back or Forward, which can't bring the circle along)
+				const byBrowser = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+				if (
+					(byBrowser || Date.now() - when < 30000) &&
+					!matchMedia('(prefers-reduced-motion: reduce)').matches
+				) {
 					document.documentElement.classList.add('passing')
 					window.passageAt = [x, y]
 					// if the scripts never come, the page still does
@@ -189,7 +194,7 @@ const {
 				open()
 				stayed()
 			}
-			// the load was stopped: by the browser's button, or with Escape
+			// the load was stopped: by the browser's button, or with Escape once the page is on its way to the sky
 			const giveBack = () => setTimeout(() => stay && reopen(), 120)
 			;(window as Window & { navigation?: EventTarget }).navigation?.addEventListener(
 				'navigateerror',

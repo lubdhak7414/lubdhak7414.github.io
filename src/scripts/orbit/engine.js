@@ -1549,7 +1549,9 @@ import { prefetch } from 'astro:prefetch'
 		headFor(to)
 		direct = from !== 'projects' && to !== 'projects'
 		zoomTo(from, to, ms)
-		setTimeout(showText[to], D(ms * (to === 'projects' ? 0.88 : 0.7)))
+		// (about has further to grow from the constellation, and its text waits for the star to be there)
+		const at = to === 'projects' ? 0.88 : from === 'writing' ? 0.82 : 0.7
+		setTimeout(showText[to], D(ms * at))
 		setTimeout(
 			() => {
 				mode = to

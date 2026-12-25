@@ -85,6 +85,13 @@ function dots(b, leaving) {
 					}))
 				: marks
 	}
+	// Leaving, what is far out of sight above or below is only a piece or two: all of them would come from one
+	// point and draw one thick bar.
+	if (leaving && all.length) {
+		const above = all.filter((d) => d.y < -40).slice(0, -2),
+			below = all.filter((d) => d.y > innerHeight + 40).slice(2)
+		all = all.filter((d) => !above.includes(d) && !below.includes(d))
+	}
 	// what is out of sight comes from just outside the window
 	return all
 		.map((d) => ({ ...d, y: Math.max(-40, Math.min(innerHeight + 40, d.y)) }))
