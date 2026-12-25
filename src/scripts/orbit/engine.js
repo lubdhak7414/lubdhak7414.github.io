@@ -3,6 +3,7 @@
 // The orbit home page: every animation is computed live here, no library, no video.
 // Started from the "expand the universe" handoff (branch orbit/4-nav-springy).
 import { sirius, constellation, figure } from './sky.js'
+import { drawEmblem } from './emblems.js'
 import { bezier, clamp } from '../ease.js'
 import { createIsland } from '../island.js'
 import { lensAt } from '../lens.js'
@@ -205,6 +206,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	const rand = mulberry32(9)
 	const rr = (a, b) => a + rand() * (b - a)
 	const lerp = (a, b, t) => a + (b - a) * t
+	const clamp1 = (v) => Math.max(-1, Math.min(1, v))
 	const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 	const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -857,6 +859,15 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		tx = e.clientX / W - 0.5
 		ty = e.clientY / H - 0.5
 	})
+	// where the pointer really is, for what answers it: a mouse, or a finger while it is down
+	let aim = null
+	;['pointerdown', 'pointermove'].forEach((n) =>
+		window.addEventListener(n, (e) => (aim = { x: e.clientX, y: e.clientY }))
+	)
+	;['pointerup', 'pointercancel'].forEach((n) =>
+		window.addEventListener(n, (e) => e.pointerType !== 'mouse' && (aim = null))
+	)
+	document.documentElement.addEventListener('pointerleave', () => (aim = null))
 	resize()
 
 	// the star itself is the way into the about page (which is inside it)
@@ -889,7 +900,6 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	pbtns.push(starBtn) // switched on and off with the planets
 	function setHover(p, on) {
 		p.hovering = on
-		if (on) loadShot(p)
 	}
 
 	// ======================= flow =======================
@@ -1111,89 +1121,28 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	]
 	const glanceParts = () => glanceBlocks().flat()
 
-	// ---- what the telescope sees: the project's own screenshot. It comes in out of focus and sharpens, and the
-	// mouse looks around in it. The day layer shows everything as its negative, so by day the picture is
-	// drawn as a negative first and comes out right.
-	const pic = new Tween(0),
-		focusPull = new Tween(0)
-	function loadShot(p) {
-		if (p.img) return
-		p.img = new Image()
-		p.img.src = p.shot
-	}
-	function shotLayers(p) {
-		if (!p.img || !p.img.complete || !p.img.naturalWidth) return null
-		if (p.layers && p.layersWhite === whiteMode) return p.layers
-		const w = p.img.naturalWidth,
-			h = p.img.naturalHeight
-		// three copies: sharp, soft and very soft (a small copy stretched back up is a cheap blur)
-		p.layers = [1, 1 / 16, 1 / 44].map((s) => {
-			const c = document.createElement('canvas')
-			c.width = Math.max(2, Math.round(w * s))
-			c.height = Math.max(2, Math.round(h * s))
-			const g = c.getContext('2d')
-			g.imageSmoothingQuality = 'high'
-			g.fillStyle = '#fff'
-			g.fillRect(0, 0, c.width, c.height)
-			g.drawImage(p.img, 0, 0, c.width, c.height)
-			if (whiteMode) {
-				g.globalCompositeOperation = 'difference'
-				g.fillStyle = '#fff'
-				g.fillRect(0, 0, c.width, c.height)
-			}
-			return c
+	// ---- what the telescope shows: the project's emblem (emblems.js). It grows out of the planet in the middle
+	// and goes back into it.
+	const pic = new Tween(0), // how far it has come out
+		EMBLEM_MS = 1100
+	let picAt = 0 // when it began to
+	function drawPic(x, y, r, now) {
+		// it starts while the circle is still opening round it
+		if ((mode === 'lens' || (mode === 'open' && gate.v < 0.55)) && pic.to === 0) {
+			pic.set(1, EMBLEM_MS, (p) => p) // it has its own curve
+			picAt = now
+		}
+		if (pic.v <= 0) return
+		dot(x, y, r, pic.v, '0,0,0,') // nothing of the sky shows through it
+		drawEmblem(focus.id, ctx, x, y, r, {
+			t: Math.max(0, now - picAt) / 1000,
+			k: pic.v,
+			m: aim && { x: (aim.x - x) / r, y: (aim.y - y) / r },
+			still: RM
 		})
-		p.layersWhite = whiteMode
-		return p.layers
 	}
-	const COARSE = window.matchMedia && window.matchMedia('(hover: none)').matches
-	function drawShot(x, y, r, now) {
-		const layers = shotLayers(focus)
-		if (!layers) return
-		if (mode === 'lens' && pic.to === 0) {
-			pic.set(1, 700, easeInOutCubic)
-			focusPull.v = 0
-			focusPull.set(1, 1500, easeInOutCubic)
-		}
-		if (pic.v < 0.004) return
-		const iw = layers[0].width,
-			ih = layers[0].height,
-			at = focus.lens || { x: 0.5, y: 0.5, width: 2.84 }, // the part worth seeing sits in the middle
-			w = at.width * r,
-			h = (ih * w) / iw,
-			kb = Math.max((2.1 * r) / iw, (2.1 * r) / ih)
-		const lookX = COARSE && !RM ? 0.32 * Math.sin(now / 5200) : mx,
-			lookY = COARSE ? 0 : my
-		// looking around moves the picture a little, and never far enough to show its edge
-		const slide = (size, rest, look) => {
-			if (size < 2 * r) return size / 2
-			const here = Math.min(size - r, Math.max(r, rest * size)),
-				room = look > 0 ? size - r - here : here - r
-			return here + look * Math.min(room, r * 0.7)
-		}
-		const dx = x - slide(w, at.x, clamp1(lookX * 2.2)),
-			dy = y - slide(h, at.y, clamp1(lookY * 2.2))
-		ctx.save()
-		ctx.beginPath()
-		ctx.arc(x, y, r, 0, Math.PI * 2)
-		ctx.clip()
-		ctx.imageSmoothingQuality = 'high'
-		const f = focusPull.v,
-			mid = clamp((1 - f) * 2)
-		ctx.globalAlpha = pic.v
-		ctx.fillStyle = '#000' // nothing of the sky shows through the picture
-		ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
-		ctx.globalAlpha = pic.v // a picture wider than the lens is tall rests on its own soft colours
-		ctx.drawImage(layers[2], x - (iw * kb) / 2, y - (ih * kb) / 2, iw * kb, ih * kb)
-		ctx.globalAlpha = pic.v * clamp(f * 3)
-		ctx.drawImage(layers[0], dx, dy, w, h)
-		if (mid > 0) {
-			ctx.globalAlpha = pic.v * mid * clamp(f * 3)
-			ctx.drawImage(layers[1], dx, dy, w, h)
-		}
-		ctx.restore()
-	}
-	const clamp1 = (v) => Math.max(-1, Math.min(1, v))
+	// what is left of the planet while its emblem comes out of it
+	const planetLeft = () => 1 - easeOutCubic(clamp(pic.v / 0.35))
 
 	// one unit per name, the dot kept with the name before it, so no line starts with a dot
 	const stackLine = (s) => s.map((t) => t.replace(/ /g, '\u00a0')).join('\u00a0· ')
@@ -1225,7 +1174,6 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		details.to = 1
 		details.moving = false
 		setHover(p, false)
-		loadShot(p)
 		setHash(p.id)
 		dimHome()
 		corner(false)
@@ -1410,6 +1358,9 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		const on = mode === 'sky'
 		if (on !== homeLive) homeOnly.forEach((el) => (el.inert = !on))
 		homeLive = on
+		// a finger on the emblem plays with it, and does not pull the page
+		const touch = mode === 'lens' ? 'pinch-zoom' : ''
+		if (canvas.style.touchAction !== touch) canvas.style.touchAction = touch
 	}
 	// each place has its own name in the tab and in the browser's history
 	const homeTitle = document.title,
@@ -1512,7 +1463,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		workEl.classList.toggle('on', to === 'work')
 		still(lens, p ? 1 : 0)
 		still(details, 1)
-		;[pic, focusPull].forEach((tw) => still(tw, 0))
+		still(pic, 0)
 	}
 	function travel(to) {
 		const from = place
@@ -1566,8 +1517,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 	// pieces fly out of it and back into it
 	let hub = DOT
 	let gateAt = null, // the place that is gathering or opening
-		gateR = 0, // the size of the star it gathers round, at the place itself
-		gatePic = false // the telescope has its picture; without one, its planet is what becomes the circle
+		gateR = 0 // the size of the star it gathers round, at the place itself
 	const spot = () => (mode === 'lens' ? mode : place)
 	const dotCam = (c, zoom) => ({ fx: c.fx, fy: c.fy, zoom, sx: hub.x, sy: hub.y })
 	// the sky at a place, described as "this star, where it sits on screen"; and how small it is in the circle
@@ -1602,7 +1552,6 @@ import { apart, DHAKA, skyOver } from '../daylight'
 			glanceEl.inert = true
 			setTimeout(() => glanceEl.classList.remove('on'), D(out))
 			details.set(0, 220, easeOutCubic)
-			gatePic = pic.v > 0.5 && !!shotLayers(focus)
 		} else hideText[at]()
 		still(gate, 0)
 		gate.set(1, ms, GATHER_EASE)
@@ -1644,10 +1593,8 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		still(gate, 1)
 		gate.set(0, ms, OPEN_EASE)
 		if (p) {
-			loadShot(p)
 			writeGlance(p)
 			still(details, 0)
-			gatePic = !!shotLayers(p)
 			setTimeout(
 				() => {
 					glanceEl.inert = false
@@ -1675,11 +1622,8 @@ import { apart, DHAKA, skyOver } from '../daylight'
 				mode = p ? at : to
 				gateAt = null
 				hub = DOT
-				if (p) {
-					details.set(1, 420, easeOutCubic)
-					if (gatePic) [pic, focusPull].forEach((tw) => still(tw, 1))
-					else still(pic, 0)
-				} else if (to !== 'work') setScene(to)
+				if (p) details.set(1, 420, easeOutCubic)
+				else if (to !== 'work') setScene(to)
 				if (at === 'projects') homeAgain()
 			},
 			D(ms + 30)
@@ -1730,19 +1674,17 @@ import { apart, DHAKA, skyOver } from '../daylight'
 			const q = clamp((rkc.zl.v / Math.log(TINY) - 0.62) / 0.38)
 			dot(rkc.ax.v * W, rkc.ay.v * H, DOT.r * q * q * (3 - 2 * q), 1)
 		} else {
-			// the eyepiece itself is the circle: it closes over the picture, or opens on it
+			// the emblem goes back into its planet, and the planet is the circle
 			const lx = lerp(layout.lx, x, g),
 				ly = lerp(layout.ly, y, g),
-				full = gatePic ? layout.R : focus.size * 1.9 * Math.pow(3.1, 0.55),
-				r = Math.exp(lerp(Math.log(full), Math.log(DOT.r), g))
-			dot(lx, ly, r, 1)
-			if (gatePic) {
-				pic.v = 1 - soft(0.1, 0.55)
-				focusPull.v = 1
-				drawShot(lx, ly, r - 1, now)
-			}
+				full = focus.size * 1.9 * Math.pow(3.1, 0.55),
+				rim = lerp(layout.R, DOT.r, g)
+			if (mode === 'gather') pic.v = Math.min(pic.v, 1 - soft(0, 0.4))
+			else pic.update(now)
+			drawPic(lx, ly, rim, now)
+			dot(lx, ly, Math.exp(lerp(Math.log(full), Math.log(DOT.r), g)) * planetLeft(), 1)
 			details.update(now)
-			eyepiece(lx, ly, gatePic ? r : lerp(layout.R, DOT.r, g), 1 - soft(0, 0.5), now)
+			eyepiece(lx, ly, rim, 1 - soft(0, 0.5), now)
 		}
 	}
 	// the next page starts from the circle this one ended on
@@ -1777,13 +1719,8 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		place = to
 		setCur()
 		island.placeNow(p ? p.name : island.words[to])
-		if (p) loadShot(p)
-		// the text splits into lines when it rises, so its fonts come first, and the close-up opens on its picture
-		// (but neither holds the page up for long)
-		Promise.race([
-			Promise.all([document.fonts?.ready, p?.img.decode().catch(() => {})]),
-			new Promise((done) => setTimeout(done, 500))
-		]).then(() => {
+		// the text splits into lines when it rises, so its fonts come first (but they do not hold the page up for long)
+		Promise.race([document.fonts?.ready, new Promise((done) => setTimeout(done, 500))]).then(() => {
 			resize()
 			open(to, p, star)
 		})
@@ -3308,8 +3245,8 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		ctx.arc(x, y, r, 0, Math.PI * 2)
 		ctx.fill()
 	}
-	function dot(x, y, size, a) {
-		ctx.fillStyle = 'rgba(255,255,255,' + a + ')'
+	function dot(x, y, size, a, ink = '255,255,255,') {
+		ctx.fillStyle = 'rgba(' + ink + a + ')'
 		ctx.beginPath()
 		ctx.arc(x, y, Math.max(0, size), 0, Math.PI * 2)
 		ctx.fill()
@@ -3381,7 +3318,6 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		lens.update(now)
 		details.update(now)
 		pic.update(now)
-		focusPull.update(now)
 		farK.update(now)
 		parK.update(now)
 		gate.update(now)
@@ -3633,12 +3569,12 @@ import { apart, DHAKA, skyOver } from '../daylight'
 				ctx.arc(x, y, r + 1, 0, Math.PI * 2)
 				ctx.fill()
 			}
-			if (mode === 'lens' || mode === 'toSky') drawShot(x, y, r - 1, now)
+			if (mode === 'lens' || mode === 'toSky') drawPic(x, y, r - 1, now)
 			// eyepiece: rings, ticks and a crosshair
 			eyepiece(x, y, r, L, now)
 			if (det > 0.01) {
 				ctx.lineWidth = 1
-				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * L * det * (1 - pic.v) + ')' // no scratches on the picture
+				ctx.strokeStyle = 'rgba(255,255,255,' + 0.35 * L * det * (1 - pic.v) + ')' // no scratches on the emblem
 				;[0, 1, 2, 3].forEach((k) => {
 					const a = (k * Math.PI) / 2 + Math.PI / 4 // diagonals: never on top of the axis
 					ctx.beginPath()
@@ -3649,14 +3585,14 @@ import { apart, DHAKA, skyOver } from '../daylight'
 			}
 		}
 
-		// ===== the planet in the telescope, until its picture is there =====
+		// ===== the planet in the telescope, until its emblem comes out of it =====
 		if (focus) {
 			const L = lens.v,
 				s = S(focus.x, focus.y),
 				core = focus.size * zs * (1 + L * 0.9),
-				bare = 1 - pic.v // it gives way to the picture of it
+				bare = planetLeft()
 			glow(s.x, s.y, core, bare, 5)
-			dot(s.x, s.y, core, bare)
+			dot(s.x, s.y, core * bare, 1)
 			if (det > 0.01) {
 				ring(s.x, s.y, core * 2.2, 0.32 * L * det * bare, 1)
 				// small dots circle it, one for each thing it is built with

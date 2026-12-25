@@ -1,5 +1,5 @@
 ---
-import { getImage, Image } from 'astro:assets'
+import { Image } from 'astro:assets'
 import { render } from 'astro:content'
 import { Icon } from 'astro-icon/components'
 
@@ -34,15 +34,6 @@ const projects = await Promise.all(
 	all.map(async (entry) => {
 		const { data } = entry
 		const { remarkPluginFrontmatter } = await render(entry)
-		const picture = data.shot ?? data.coverImage
-		const shot =
-			picture &&
-			(await getImage({
-				src: picture.src,
-				width: Math.min(1920, picture.src.width),
-				format: 'webp',
-				quality: 82
-			}))
 		// The takeaways are inline HTML; here they are set as plain text.
 		const takeaways = ((remarkPluginFrontmatter.takeaways ?? []) as string[]).map((html) =>
 			html
@@ -60,9 +51,7 @@ const projects = await Promise.all(
 			line: curlQuotes(data.glance.does ?? data.description),
 			tag: data.glance.tag,
 			glance: [data.glance.did, takeaways[0] ?? (status && `${status}.`)].filter(Boolean),
-			stack,
-			shot: shot?.src ?? '',
-			lens: data.lens
+			stack
 		}
 	})
 )

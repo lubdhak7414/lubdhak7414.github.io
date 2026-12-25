@@ -60,17 +60,14 @@ const project = defineCollection({
 			name: z.string().max(32).optional(),
 			// The order of the projects everywhere (lowest first).
 			homePageIdx: z.number().optional(),
-			// A real screenshot of the thing: the close-up on the home page, the case-study cover and
-			// the picture in "next project", which goes without when there is none.
+			// A real screenshot of the thing: the case-study cover and the picture in "next project",
+			// which goes without when there is none. (The close-up on the home page is drawn: emblems.js.)
 			shot: z
 				.object({
 					src: context.image(),
 					alt: z.string()
 				})
 				.optional(),
-			// Where the round close-up on the home page rests on that picture: the point in the middle
-			// of the lens (fractions of the picture) and the picture's width in lens radii.
-			lens: z.object({ x: z.number(), y: z.number(), width: z.number() }).optional(),
 			links: z
 				.array(
 					z.object({

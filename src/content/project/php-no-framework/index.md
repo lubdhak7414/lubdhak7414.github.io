@@ -20,7 +20,6 @@ facts:
 shot:
   src: './repbase-roster.png'
   alt: 'RepBase class roster with colour-coded full and near-full capacity rows'
-lens: { x: 0.25, y: 0.5, width: 4.15 }
 glance:
   does: 'Three management systems, for a café, a library and a gym, in plain PHP and MySQL.'
   did: 'Built all three, with hand-written SQL.'
