@@ -249,8 +249,19 @@
 			width: max-content;
 			margin: calc(20px - clamp(6.5rem, 14vh, 9rem)) 0 calc(clamp(6.5rem, 14vh, 9rem) - 64px);
 		}
+		.skyway-a {
+			transition:
+				border-color 0.15s ease,
+				transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+		}
 		.foot-sky {
 			display: none; /* the pill is still in sight there */
+		}
+	}
+	/* the open menu needs the end of the longest of these, which moves over for it */
+	@media (min-width: 800px) {
+		body:has(.nav.open) .skyway-a {
+			transform: translateX(-28px);
 		}
 	}
 	/* The end of every page. */
