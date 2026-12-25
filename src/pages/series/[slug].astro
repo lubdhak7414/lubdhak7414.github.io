@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 
 import UpNext from '@/components/doc/UpNext.astro'
 import ShellLayout from '@/layouts/ShellLayout.astro'
-import { PERSON_ID, getAllPosts, getSeries, isoDate, jsonLdScript } from '@/utils'
+import { authorRef, getAllPosts, getSeries, isoDate, jsonLdScript } from '@/utils'
 import { tidyTitle } from '@/utils/series'
 import { typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
@@ -32,7 +32,7 @@ const schema = [
 		name: series.title,
 		description: series.about,
 		inLanguage: siteConfig.lang,
-		author: { '@id': PERSON_ID, name: siteConfig.author },
+		author: authorRef,
 		mainEntity: {
 			'@type': 'ItemList',
 			numberOfItems: series.parts.length,

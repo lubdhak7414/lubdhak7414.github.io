@@ -2,7 +2,14 @@
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import PostRow from '@/components/blog/PostRow.astro'
 import SeriesRow from '@/components/blog/SeriesRow.astro'
-import { getAllPosts, sortByPublishDate, writingItems } from '@/utils'
+import {
+	entryHref,
+	getAllPosts,
+	jsonLdScript,
+	listSchema,
+	sortByPublishDate,
+	writingItems
+} from '@/utils'
 
 const meta = {
 	description:
@@ -27,9 +34,21 @@ const byYear = years.map((year) => ({
 	year,
 	posts: posts.filter((item) => dateOf(item).getFullYear() === year)
 }))
+
+const schema = listSchema(
+	'/blog/',
+	meta.title,
+	meta.description,
+	posts.map((item) =>
+		item.kind === 'series'
+			? { name: item.series.title, path: `/series/${item.series.slug}/` }
+			: { name: item.entry.data.title, path: entryHref(item.entry) }
+	)
+)
 ---
 
 <ShellLayout meta={meta} place='writing'>
+	<script slot='head' type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 	<header class='page-head'>
 		<h1>all writing</h1>
 		<p class='page-note'>

@@ -1,7 +1,7 @@
 ---
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import WorkRow from '@/components/project/WorkRow.astro'
-import { getAllProjects } from '@/utils'
+import { entryHref, getAllProjects, jsonLdScript, listSchema } from '@/utils'
 
 const meta = {
 	description:
@@ -11,9 +11,19 @@ const meta = {
 
 // Already in homepage order (homePageIdx, then newest); don't re-sort.
 const projects = await getAllProjects()
+const schema = listSchema(
+	'/projects/',
+	meta.title,
+	meta.description,
+	projects.map((project) => ({
+		name: project.data.name ?? project.data.title,
+		path: entryHref(project)
+	}))
+)
 ---
 
 <ShellLayout meta={meta} place='projects'>
+	<script slot='head' type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 	<header class='page-head'>
 		<h1>{`all ${projects.length} projects`}</h1>
 	</header>

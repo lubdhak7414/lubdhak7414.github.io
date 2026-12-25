@@ -14,7 +14,8 @@ export const GET = async () => {
 		title: siteConfig.title,
 		description: 'Articles on WordPress, web security, Linux and computer science.',
 		site: import.meta.env.SITE,
-		customData: `<language>${siteConfig.lang}</language>`,
+		xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+		customData: `<language>${siteConfig.lang}</language><atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml"/>`,
 		items: sortByPublishDate(posts).map((post) => ({
 			title: post.data.title,
 			description: post.data.description,

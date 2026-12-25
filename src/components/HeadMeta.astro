@@ -13,6 +13,7 @@ const {
 	ogImage,
 	ogImageWidth,
 	ogImageHeight,
+	ogImageAlt,
 	publishDate,
 	modifiedDate,
 	noIndex,
@@ -33,6 +34,9 @@ const socialImageURL = defaultCard
 	: new URL(ogImage!, Astro.site).href
 const ogWidth = defaultCard ? defaultCard.width : ogImageWidth
 const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
+const ogAlt = defaultCard
+	? `${siteConfig.author}, ${siteConfig.role.toLowerCase()} in Dhaka: a star and its planets on thin orbits`
+	: ogImageAlt
 ---
 
 <meta charset='utf-8' />
@@ -47,7 +51,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 {/* Robots */}
 {
 	noIndex ? (
-		<meta content='noindex, nofollow' name='robots' />
+		<meta content='noindex' name='robots' />
 	) : (
 		<meta content='max-snippet:-1, max-image-preview:large, max-video-preview:-1' name='robots' />
 	)
@@ -75,6 +79,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 <meta content={socialImageURL} property='og:image' />
 {ogWidth && <meta content={String(ogWidth)} property='og:image:width' />}
 {ogHeight && <meta content={String(ogHeight)} property='og:image:height' />}
+{ogAlt && <meta content={ogAlt} property='og:image:alt' />}
 {
 	publishDate && (
 		<>
@@ -94,6 +99,7 @@ const ogHeight = defaultCard ? defaultCard.height : ogImageHeight
 <meta content={shareTitle} name='twitter:title' />
 <meta content={description} name='twitter:description' />
 <meta content={socialImageURL} name='twitter:image' />
+{ogAlt && <meta content={ogAlt} name='twitter:image:alt' />}
 
 {/* Sitemap */}
 <link href='/sitemap-index.xml' rel='sitemap' />

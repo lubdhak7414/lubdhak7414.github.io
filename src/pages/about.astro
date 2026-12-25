@@ -7,7 +7,7 @@ import { personSchema } from '@/utils'
 const description = `About ${siteConfig.author}: a full stack developer in Dhaka who works on web apps at Metaora and builds and fixes WordPress sites for small businesses.`
 const schema = {
 	'@context': 'https://schema.org',
-	'@type': 'AboutPage',
+	'@type': ['AboutPage', 'ProfilePage'],
 	url: `${siteConfig.url}/about/`,
 	mainEntity: { '@id': personSchema['@id'] }
 }

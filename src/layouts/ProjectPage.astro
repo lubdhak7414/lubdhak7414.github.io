@@ -9,7 +9,7 @@ import Spec from '@/components/doc/Spec.astro'
 import type { SpecRow } from '@/components/doc/Spec.astro'
 import UpNext from '@/components/doc/UpNext.astro'
 import {
-	PERSON_ID,
+	authorRef,
 	displayTags,
 	entryLink,
 	getAllProjects,
@@ -61,21 +61,19 @@ const spec: SpecRow[] = [
 // headline; the stored title keeps the plain text for the head and the feeds.
 const headline = typeset(title)
 const body = keepCode(
-	await sizeBodyImages(
-		await Astro.slots.render('default'),
-		`/src/content/project/${project.id}/`
-	)
+	await sizeBodyImages(await Astro.slots.render('default'), `/src/content/project/${project.id}/`)
 )
 
 // Topics stay out of sight: only the head (article:tag) and the JSON-LD (keywords) carry them.
 const tags = displayTags(project)
 const projectUrl = new URL(`/projects/${project.id}/`, Astro.site).toString()
-const authorRef = { '@id': PERSON_ID, name: siteConfig.author }
 const articleSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'Article',
 	headline: title,
 	description,
+	url: projectUrl,
+	inLanguage: siteConfig.lang,
 	datePublished: publishIso,
 	dateModified: isoDate(updated ?? publishDate),
 	...(social.src && { image: new URL(social.src, Astro.site).toString() }),
@@ -106,6 +104,7 @@ const breadcrumbSchema = {
 		ogImage: social.src,
 		ogImageWidth: social.width,
 		ogImageHeight: social.height,
+		ogImageAlt: social.alt,
 		publishDate: publishIso,
 		modifiedDate: updated ? isoDate(updated) : undefined,
 		tags,

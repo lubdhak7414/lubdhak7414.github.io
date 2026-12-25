@@ -20,9 +20,12 @@ export async function getCrawlerSafeOgImage(src: ImageMetadata, format: 'png' | 
  */
 export async function getEntrySocialImage(data: {
 	ogImage?: string | undefined
-	coverImage?: { src: ImageMetadata } | undefined
-}): Promise<{ src?: string; width?: number; height?: number }> {
+	coverImage?: { src: ImageMetadata; alt: string } | undefined
+}): Promise<{ src?: string; width?: number; height?: number; alt?: string }> {
 	if (data.ogImage) return { src: data.ogImage }
-	if (data.coverImage) return getCrawlerSafeOgImage(data.coverImage.src, 'jpeg')
+	if (data.coverImage) {
+		const { src, alt } = data.coverImage
+		return { ...(await getCrawlerSafeOgImage(src, 'jpeg')), alt }
+	}
 	return {}
 }

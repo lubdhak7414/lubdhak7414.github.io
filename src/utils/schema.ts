@@ -1,4 +1,5 @@
 import { siteConfig } from '@/site-config'
+import face from '@/assets/face.png'
 
 // Canonical site origin - single source of truth lives in site.config.ts (and is
 // also used as `site` in astro.config.mjs), so a domain change updates the `@id`,
@@ -10,6 +11,14 @@ const ORIGIN = siteConfig.url
 // as one entity; every other page (blog posts) references the entity by `@id`
 // only, avoiding duplicate structured data across the site.
 export const PERSON_ID = `${ORIGIN}/#person`
+
+/** Whoever wrote a page: the same person, named, because the full entry is not on that page. */
+export const authorRef = {
+	'@type': 'Person',
+	'@id': PERSON_ID,
+	name: siteConfig.author,
+	url: `${ORIGIN}/about/`
+}
 
 const [givenName, ...rest] = siteConfig.author.split(' ')
 const familyName = rest.at(-1) ?? ''
@@ -27,8 +36,9 @@ export const personSchema = {
 	email: `mailto:${siteConfig.socials.email}`,
 	jobTitle: siteConfig.role,
 	description: siteConfig.bio,
+	image: new URL(face.src, ORIGIN).href,
+	worksFor: { '@type': 'Organization', name: 'Metaora' },
 	knowsAbout: ['Software Development', 'KDE', 'Linux', 'Web Development', 'Databases', 'DevOps'],
-	publishingPrinciples: `${ORIGIN}/about/`,
 	address: {
 		'@type': 'PostalAddress',
 		addressCountry: siteConfig.location
@@ -39,9 +49,39 @@ export const personSchema = {
 export const websiteSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'WebSite',
+	'@id': `${ORIGIN}/#website`,
 	name: siteConfig.author,
-	url: ORIGIN,
+	alternateName: ['saf1', 'saf1.me'],
+	url: `${ORIGIN}/`,
+	inLanguage: siteConfig.lang,
 	publisher: { '@id': PERSON_ID },
 	copyrightHolder: { '@id': PERSON_ID },
 	copyrightYear: new Date().getFullYear()
 }
+
+/** A page that is a list: what is on it, in its order. */
+export const listSchema = (
+	path: string,
+	name: string,
+	description: string,
+	items: { name: string; path: string }[]
+) => ({
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	url: ORIGIN + path,
+	name,
+	description,
+	inLanguage: siteConfig.lang,
+	isPartOf: { '@id': websiteSchema['@id'] },
+	author: authorRef,
+	mainEntity: {
+		'@type': 'ItemList',
+		numberOfItems: items.length,
+		itemListElement: items.map((item, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			name: item.name,
+			url: ORIGIN + item.path
+		}))
+	}
+})

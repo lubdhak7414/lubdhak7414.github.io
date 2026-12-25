@@ -75,6 +75,10 @@ function validateRedirectTargets() {
 	}
 }
 
+// The finished page at an address of the sitemap, which is written last.
+const built = (url) =>
+	readFileSync(new URL(`./dist${new URL(url).pathname}index.html`, import.meta.url), 'utf8')
+
 // Project write-ups that moved from /blog/ to /projects/. Cloudflare Pages serves real
 // 301s for these from public/_redirects; this list makes Astro also emit meta-refresh
 // pages at the old URLs for hosts that ignore _redirects (the GitHub Pages backup).
@@ -104,7 +108,18 @@ export default defineConfig({
 	},
 	integrations: [
 		expressiveCode(expressiveCodeOptions),
-		sitemap(),
+		sitemap({
+			// what a page tells search engines itself: whether it wants to be found, and when it last changed
+			filter: (url) => !/<meta content="noindex/.test(built(url)),
+			serialize(item) {
+				const date = (name) =>
+					built(item.url).match(
+						new RegExp(`content="([^"]+)" property="article:${name}_time"`)
+					)?.[1]
+				const lastmod = date('modified') ?? date('published')
+				return lastmod ? { ...item, lastmod } : item
+			}
+		}),
 		mdx(),
 		icon(),
 		validateRedirectTargets(),

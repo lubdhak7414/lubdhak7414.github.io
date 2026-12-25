@@ -25,6 +25,8 @@ export type SiteMeta = {
 	ogImage?: string | undefined
 	ogImageWidth?: number | undefined
 	ogImageHeight?: number | undefined
+	/** What the picture shows, for someone who cannot see it. */
+	ogImageAlt?: string | undefined
 	publishDate?: string | undefined
 	modifiedDate?: string | undefined
 	/** Topics, kept in the head only (article:tag); the page itself shows none. */

@@ -63,7 +63,9 @@ const { page, tag, count } = Astro.props
 
 const meta = {
 	description: `${count} on ${topic(tag)} by ${siteConfig.author}.`,
-	title: `Topic: ${topic(tag)}`
+	title: `Topic: ${topic(tag)}`,
+	// one entry is no list: that page says what the entry itself says. (Old addresses lead to these two: public/_redirects.)
+	noIndex: page.total === 1 && !['seo', 'page-speed-optimization'].includes(slugifyTag(tag))
 }
 
 const tagUrl = new URL(`/tags/${Astro.params.tag}/`, Astro.site).toString()

@@ -11,7 +11,7 @@ import Gist from '@/components/doc/Gist.astro'
 import UpNext from '@/components/doc/UpNext.astro'
 
 import type { Series } from '@/utils'
-import { PERSON_ID, displayTags, getEntrySocialImage, isoDate, jsonLdScript } from '@/utils'
+import { authorRef, displayTags, getEntrySocialImage, isoDate, jsonLdScript } from '@/utils'
 import { noteLabel, seriesPlace, tidyTitle } from '@/utils/series'
 import { sizeBodyImages } from '@/utils/bodyImages'
 import { keepCode, typeset } from '@/utils/typeset'
@@ -151,10 +151,6 @@ const content = keepCode(body.replace(/<img\b[^>]*>/g, series ? figure : article
 const postUrl = new URL(`/blog/${post.id}/`, Astro.site).toString()
 const blogUrl = new URL('/blog/', Astro.site).toString()
 const ogAbsolute = social.src ? new URL(social.src, Astro.site).toString() : undefined
-// Reference the canonical Person entity (defined in full on the homepage + /about)
-// by `@id` so Google consolidates the entity, but still inline `name`: the Person
-// node isn't on this page, and Google requires `name` once an author object exists.
-const authorRef = { '@id': PERSON_ID, name: siteConfig.author }
 const breadcrumbSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'BreadcrumbList',
@@ -169,6 +165,8 @@ const blogPostingSchema = {
 	'@type': 'BlogPosting',
 	headline: title,
 	description,
+	url: postUrl,
+	inLanguage: siteConfig.lang,
 	datePublished: publishIso,
 	dateModified: modifiedIso ?? publishIso,
 	...(ogAbsolute && { image: ogAbsolute }),
@@ -189,6 +187,7 @@ const blogPostingSchema = {
 		ogImage: social.src,
 		ogImageWidth: social.width,
 		ogImageHeight: social.height,
+		ogImageAlt: social.alt,
 		publishDate: publishIso,
 		modifiedDate: modifiedIso,
 		tags,
