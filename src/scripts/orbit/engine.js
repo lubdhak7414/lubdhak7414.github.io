@@ -3069,19 +3069,10 @@ import { prefetch } from 'astro:prefetch'
 		scan = null
 		rkIdle()
 		fcCount.classList.remove('on')
-		// back to the start of everything: the page is put back, the form reset for the next pilot
+		// back to the start of everything. The answers stay in the form: nobody can tell whether a mail app opened.
 		workEl.classList.remove('on')
 		workEl.inert = true
-		Object.assign(fc, {
-			cur: 0,
-			reached: 0,
-			ans: [null, null, null, null, null],
-			name: '',
-			email: '',
-			busy: false,
-			entered: false
-		})
-		fcKeep()
+		Object.assign(fc, { busy: false, entered: false })
 		maskK.v = maskK.from = maskK.to = 1
 		maskK.moving = false
 		place = 'projects'
@@ -3093,6 +3084,7 @@ import { prefetch } from 'astro:prefetch'
 		setTimeout(() => {
 			if (place !== 'projects' || focus) return // already gone elsewhere
 			const s = $('sent')
+			$('sentTo').href = href
 			s.classList.add('on')
 			riseIn([...s.children], 0)
 			setTimeout(() => {

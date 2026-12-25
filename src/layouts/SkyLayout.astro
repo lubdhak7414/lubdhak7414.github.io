@@ -461,7 +461,7 @@ const names = {
 
 				<div class='sent' id='sent' role='status'>
 					<p>your email app should be open with the note ready to send.</p>
-					<p>if it isn’t, write to {email}</p>
+					<p data-unit>if it isn’t, write to <a id='sentTo' href={`mailto:${email}`}>{email}</a></p>
 				</div>
 			</Later>
 		</main>

@@ -347,7 +347,7 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-mail, .g-all) a {
+:is(.s-all, .fc-mail, .g-all, .sent) a {
 	display: inline-block;
 	padding: var(--s1) 0;
 	font-size: var(--t-ui);
@@ -361,7 +361,7 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-mail, .g-all) a:hover {
+:is(.s-all, .fc-mail, .g-all, .sent) a:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;
 }
@@ -1414,6 +1414,13 @@ textarea.fc-in {
 .sent.on {
 	opacity: 1;
 }
+.sent.on a {
+	pointer-events: auto;
+}
+/* on a phone it stands where the contributions are, which make room for it */
+.side.stacked:has(~ main .sent.on) :is(.gh, .gh-line, .s-links) {
+	visibility: hidden;
+}
 .sent p {
 	margin: 0;
 	color: var(--text-body);
@@ -1597,7 +1604,7 @@ a.btn {
 }
 /* a place that is out of sight is not drawn at all. Each of its words is a layer of its own (will-change), and some
    300 of them went to the screen with every frame. The name stays for a screen reader, so it only gives up its layers. */
-.js :is(.about, .writing, .glance, .side):not(.on),
+.js :is(.about, .writing, .glance, .side, .sent):not(.on),
 .js .side.dim {
 	visibility: hidden;
 }
