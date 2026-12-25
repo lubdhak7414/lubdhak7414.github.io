@@ -65,7 +65,7 @@ of its half sit in a closed list under it. Plain details, no script. */
 					href={back.href}
 					rel='prev'
 					title={back.title}
-					aria-label={`Previous: ${back.title}`}
+					aria-label={`${back.text}: ${back.title}`}
 					class:list={[back.cross && 'series-x']}
 				>
 					<span aria-hidden='true'>&larr;</span>
@@ -83,7 +83,7 @@ of its half sit in a closed list under it. Plain details, no script. */
 					href={on.href}
 					rel='next'
 					title={on.title}
-					aria-label={`Next: ${on.title}`}
+					aria-label={`${on.text}: ${on.title}`}
 					class:list={[on.cross && 'series-x']}
 				>
 					<span class:list={[!on.cross && 'series-hide']} set:text={on.text} />

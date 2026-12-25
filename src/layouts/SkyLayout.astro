@@ -182,11 +182,13 @@ const names = {
 		<button class='start' id='start' type='button'>expand the universe</button>
 
 		<Later when={elsewhere}>
-			<Name class='name' id='name'>
-				<span class='nm' id='nm'>{siteConfig.author}</span>
-				<span class='what' id='what'>{siteConfig.role.toLowerCase()} in Dhaka</span>
-				<span class='what does' id='does'>web apps and WordPress sites, built and fixed</span>
-			</Name>
+			<header class='top'>
+				<Name class='name' id='name'>
+					<span class='nm' id='nm'>{siteConfig.author}</span>
+					<span class='what' id='what'>{siteConfig.role.toLowerCase()} in Dhaka</span>
+					<span class='what does' id='does'>web apps and WordPress sites, built and fixed</span>
+				</Name>
+			</header>
 			<aside class='side' id='side' aria-label='activity and links'>
 				<p class='s-pick' data-unit>pick a planet <span id='sArrow' aria-hidden='true'>→</span></p>
 				<ul class='s-list' aria-label='projects'>

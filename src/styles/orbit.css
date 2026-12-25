@@ -157,6 +157,10 @@ button {
 	outline-offset: 2px;
 }
 
+/* a landmark for the name, with no box of its own */
+.top {
+	display: contents;
+}
 .name {
 	position: fixed;
 	left: 50%;
