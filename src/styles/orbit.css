@@ -1664,7 +1664,9 @@ a.btn {
 
 @media (prefers-reduced-motion: reduce) {
 	* {
-		transition-duration: 1ms !important;
+		/* none at all: with 1ms, a size the script reads right after a change was still the old one, and the menu came
+		   out too wide */
+		transition-duration: 0s !important;
 		transition-delay: 0s !important;
 		animation: none !important;
 	}
