@@ -35,7 +35,7 @@ function cachedChrome() {
 }
 // The page's typeface for the diagram labels, as a style sheet the headless browser can load.
 const face = (weight) =>
-	`@font-face{font-family:Montserrat;font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(new URL(`./public/fonts/montserrat-latin-${weight}-normal.woff2`, import.meta.url), 'base64')})}`
+	`@font-face{font-family:Montserrat;font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(new URL(`./public/fonts/montserrat-${weight}.woff2`, import.meta.url), 'base64')})}`
 const montserratCss = `data:text/css;base64,${Buffer.from(face(400) + face(600)).toString('base64')}`
 import expressiveCode from 'astro-expressive-code'
 import { siteConfig, expressiveCodeOptions } from './src/site.config'

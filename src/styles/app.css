@@ -40,13 +40,14 @@
 	--font-mono: var(--mono);
 }
 
-/* ---------- Fonts (self-hosted from @fontsource-variable 5.3.0; CSP is font-src 'self') ---------- */
+/* ---------- Fonts (self-hosted from @fontsource-variable 5.3.0, cut to the weights and characters
+   used here; CSP is font-src 'self'). They are kept for a year by browsers: a changed file needs a new name. ---------- */
 @font-face {
 	font-family: 'JetBrains Mono';
 	font-style: normal;
 	font-display: swap;
-	font-weight: 100 800;
-	src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+	font-weight: 400 700;
+	src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2-variations');
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
 		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -55,22 +56,51 @@
 	font-family: 'JetBrains Mono';
 	font-style: normal;
 	font-display: swap;
-	font-weight: 100 800;
-	src: url('/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+	font-weight: 400 700;
+	src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2-variations');
 	unicode-range:
 		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
 		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
 		U+A720-A7FF;
 }
-/* Math (MathML from KaTeX): Noto Sans Math 3.000 (OFL), subset to what the notes use plus Latin,
-   Greek, the common operators and the italic and bold letters. Only pages with math load it; a
-   symbol outside the subset falls back to the system's own math font. */
+/* Math (MathML from KaTeX): Noto Sans Math 3.000 (OFL) in two files. The first has the characters the notes
+   use, and the root sign, which the browser draws itself and only ever takes from this first file. The second
+   has the rest of Latin, Greek, the common operators and the italic and bold letters, and is only loaded by a
+   page that needs one of them. A symbol in neither falls back to the system's own math font. */
 @font-face {
 	font-family: 'Noto Sans Math';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 400;
-	src: url('/fonts/noto-sans-math-small.woff2') format('woff2');
+	src: url('/fonts/noto-sans-math-notes.woff2') format('woff2');
+	unicode-range:
+		U+20, U+23, U+28-29, U+2B-2C, U+2E-3E, U+41-46, U+48-59, U+5B, U+5D, U+61-7B, U+7D-7E, U+A0,
+		U+B1, U+D7, U+302, U+3B1-3B5, U+3B7-3B8, U+3BB-3BC, U+3C0, U+3C3-3C4, U+3C6, U+3D5, U+3F5,
+		U+2009, U+2016, U+2026, U+2032, U+210E, U+211D, U+2190, U+2192, U+2202, U+2207-2208, U+220F,
+		U+2211-2212, U+221A, U+221E, U+2223, U+2225, U+222A-222B, U+223C, U+2248, U+2260, U+2264-2265,
+		U+2295, U+2299, U+22A4, U+22C5, U+230A-230B, U+1D41A-1D41C, U+1D41E, U+1D420-1D421, U+1D426,
+		U+1D428, U+1D42B-1D42C, U+1D42E-1D439, U+1D43B-1D44C, U+1D44E-1D454, U+1D456-1D467, U+1D4A9,
+		U+1D53C, U+1D6FB-1D700, U+1D702-1D703, U+1D706-1D707, U+1D70B, U+1D70E-1D70F, U+1D711,
+		U+1D715-1D716, U+1D719, U+1D739-1D73A, U+1D741, U+1D748, U+1D7CE-1D7CF;
+}
+@font-face {
+	font-family: 'Noto Sans Math';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400;
+	src: url('/fonts/noto-sans-math-more.woff2') format('woff2');
+	unicode-range:
+		U+21-22, U+24-27, U+2A, U+2D, U+3F-40, U+47, U+5A, U+5C, U+5E-5F, U+7C, U+A7, U+AC, U+F7,
+		U+300-301, U+303-304, U+391-3A1, U+3A3-3A9, U+3B6, U+3B9-3BA, U+3BD-3BF, U+3C1-3C2, U+3C5,
+		U+3C7-3C9, U+3D1, U+3D6, U+2018-2019, U+201C-201D, U+2020, U+2033-2034, U+2102, U+210A-210D,
+		U+210F-2113, U+2115, U+2119-211C, U+2124, U+2128, U+212C-212D, U+212F-2131, U+2133-2138,
+		U+213C-2140, U+2145-2149, U+2191, U+2193-2194, U+21A6, U+21D0-21D4, U+2200-2201, U+2203-2206,
+		U+2209-220E, U+2213, U+2217-2219, U+221B-221D, U+2220-2222, U+2224, U+2226-2229, U+222C-2230,
+		U+223D, U+2243-2247, U+2249-224C, U+2261-2263, U+2266-226B, U+2282-228B, U+2296-2298, U+22A5,
+		U+22CD, U+22EE-22F1, U+2308-2309, U+27E8-27E9, U+299B, U+29A0, U+29A3, U+29B8, U+2AEE,
+		U+1D400-1D419, U+1D41D, U+1D41F, U+1D422-1D425, U+1D427, U+1D429-1D42A, U+1D42D, U+1D43A,
+		U+1D44D, U+1D6A4-1D6A5, U+1D6A8-1D6FA, U+1D701, U+1D704-1D705, U+1D708-1D70A, U+1D70C-1D70D,
+		U+1D710, U+1D712-1D714, U+1D717-1D718, U+1D71A-1D71B;
 }
 
 @layer base {
