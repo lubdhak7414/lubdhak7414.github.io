@@ -49,7 +49,7 @@ html.lit .day {
 html.lit :is(.start, .hit) {
 	display: none;
 }
-html.lit .nav {
+html.lit .nav:not(.away) {
 	opacity: 1;
 	visibility: visible;
 	transition: none;
@@ -1416,6 +1416,11 @@ textarea.fc-in {
 }
 .sent.on a {
 	pointer-events: auto;
+}
+@media (max-height: 760px) and (min-width: 720px) {
+	.sent {
+		bottom: 32px; /* clear of the line under the name */
+	}
 }
 /* on a phone it stands where the contributions are, which make room for it */
 .side.stacked:has(~ main .sent.on) :is(.gh, .gh-line, .s-links) {

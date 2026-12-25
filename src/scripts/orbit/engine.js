@@ -989,6 +989,7 @@ import { prefetch } from 'astro:prefetch'
 			riseIn(nameParts(), 0)
 			showSide(180)
 			navEl.classList.add('on')
+			navEl.classList.remove('away')
 			setCur()
 		}, D(3300))
 		setTimeout(() => {
@@ -1764,6 +1765,7 @@ import { prefetch } from 'astro:prefetch'
 			el.classList.remove('snap')
 		})
 		navEl.classList.add('on')
+		navEl.classList.remove('away')
 		focus = p || null
 		place = to
 		setCur()
@@ -3010,6 +3012,7 @@ import { prefetch } from 'astro:prefetch'
 	function launch(out) {
 		mode = 'launch'
 		navEl.classList.remove('on')
+		navEl.classList.add('away') // from the first paint too, where it stands without .on
 		island.close()
 		if (RM) {
 			finishLaunch()
