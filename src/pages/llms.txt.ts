@@ -57,8 +57,8 @@ export async function GET() {
 		'',
 		'## Resources',
 		`- Writing: ${new URL('/blog/', siteConfig.url).href}`,
-		`- Contact: ${new URL('/contact/', siteConfig.url).href}`,
-		`- About: ${new URL('/about/', siteConfig.url).href}`,
+		`- What I can help with, and contact: ${new URL('/what-i-can-help-with/', siteConfig.url).href}`,
+		`- Experience and skills: ${new URL('/experience/', siteConfig.url).href}`,
 		`- RSS: ${new URL('/rss.xml', siteConfig.url).href}`
 	]
 

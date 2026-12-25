@@ -2522,7 +2522,7 @@ import { apart, DHAKA, skyOver } from '../daylight'
 		}
 	}
 	fcRead()
-	// "ask about this" on /contact/ (src/pages/contact.astro) comes with the first question answered
+	// "ask about this" on src/pages/what-i-can-help-with.astro comes with the first question answered
 	const FC_ASK = {
 		__proto__: null,
 		hire: 'i wanna hire you',

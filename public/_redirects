@@ -42,3 +42,8 @@
 # With the project write-ups gone the blog index fits on one page, so the old second
 # page of the paginated index forwards to the index.
 /blog/2/ /blog/ 301
+
+# "about" and "contact" are places on the home page. The two pages that had these addresses are
+# /experience/ and /what-i-can-help-with/ now. Mirrored in the Astro config.
+/about/ /#about 301
+/contact/ /#contact 301

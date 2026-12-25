@@ -12,17 +12,17 @@ const meta = {
 ---
 
 {
-	/* What I can help with (each with proof on the site), then how to reach me. The rocket on the home page
+	/* What I can help with, each with proof on the site, then the two ways to write. The rocket on the home page
 (/#contact, "work with me") is where one starts: every row leads there with its first question answered. */
 }
-<ShellLayout meta={meta} place='work'>
+<ShellLayout meta={meta} place='work' word='what i can help with'>
 	<header class='page-head'>
 		<h1>what i can help with</h1>
 	</header>
 	<section aria-label='what i can help with'>
 		<HelpRows />
 		<p class='page-note'>
-			hiring? read <a href='/about/'>experience and skills</a>, or <a
+			hiring? read <a href='/experience/'>experience and skills</a>, or <a
 				href={`mailto:${siteConfig.socials.email}?subject=a%20role`}
 				data-ask='hire'>ask about a role</a
 			>

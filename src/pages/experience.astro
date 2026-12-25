@@ -64,12 +64,16 @@ const label = (entry: Entry) =>
 const aboutPageSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'AboutPage',
-	url: `${siteConfig.url}/about/`,
+	url: `${siteConfig.url}/experience/`,
 	mainEntity: { '@id': personSchema['@id'] }
 }
 ---
 
-<ShellLayout meta={{ title: 'Experience and skills', description: aboutDescription }} place='about'>
+<ShellLayout
+	meta={{ title: 'Experience and skills', description: aboutDescription }}
+	place='about'
+	word='experience'
+>
 	<Fragment slot='head'>
 		<script type='application/ld+json' set:html={jsonLdScript(personSchema)} is:inline />
 		<script type='application/ld+json' set:html={jsonLdScript(aboutPageSchema)} is:inline />

@@ -1,7 +1,6 @@
 // The sky over a place: its clock, and where the sun (by day) or the moon (by night) stands on its way from
-// one horizon to the other. Computed here from the sun's own movement, no network. Used by the two skies of the
-// contact card and by the small one beside the rocket. The list of cities is not imported here: only the card
-// needs it, and it is long.
+// one horizon to the other. Computed here from the sun's own movement, no network. Used by the small sky beside
+// the rocket.
 
 const RAD = Math.PI / 180
 const DAY = 86400000
@@ -48,26 +47,6 @@ export function apart(minutes: number) {
 		: `${h} hour${h > 1 ? 's' : ''}`
 	return `${long} ${minutes > 0 ? 'ahead of' : 'behind'} you`
 }
-function utcLabel(offset: number) {
-	const sign = offset < 0 ? '-' : '+'
-	const abs = Math.abs(offset)
-	return `UTC${sign}${Math.floor(abs / 60)}${abs % 60 ? `:${pad(abs % 60)}` : ''}`
-}
-// Old IANA names some browsers still report.
-const renamed: Record<string, string> = {
-	Calcutta: 'Kolkata',
-	Saigon: 'Ho Chi Minh',
-	Katmandu: 'Kathmandu',
-	Rangoon: 'Yangon',
-	Kiev: 'Kyiv'
-}
-/** "Europe/London" -> "London", "America/Argentina/Buenos_Aires" -> "Buenos Aires". */
-export function cityOf(zone: string | undefined, offset: number) {
-	if (!zone || !zone.includes('/') || zone.startsWith('Etc/')) return utcLabel(offset)
-	const city = zone.slice(zone.lastIndexOf('/') + 1)
-	return renamed[city] ?? city.replace(/_/g, ' ')
-}
-
 // NOAA general solar position approximation: sunrise and sunset instants at a place for a
 // calendar date there (zenith 90.833 degrees for refraction and the sun's disc), given the
 // zone's offset in minutes. The solar noon is the one nearest local noon of that date, so it

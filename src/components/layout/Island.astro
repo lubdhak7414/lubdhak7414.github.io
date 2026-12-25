@@ -15,8 +15,8 @@ interface Props {
 const places: { key: Place; label: string; href: string }[] = [
 	{ key: 'projects', label: 'projects', href: '/projects/' },
 	{ key: 'writing', label: 'writing', href: '/blog/' },
-	{ key: 'work', label: 'work with me', href: '/contact/' },
-	{ key: 'about', label: 'about', href: '/about/' }
+	{ key: 'work', label: 'work with me', href: '/what-i-can-help-with/' },
+	{ key: 'about', label: 'about', href: '/experience/' }
 ]
 const { place, home = false } = Astro.props
 const word = Astro.props.word ?? places.find(({ key }) => key === place)?.label ?? ''

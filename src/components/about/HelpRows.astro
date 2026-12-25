@@ -4,7 +4,7 @@ import { typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
 
 // What I take on: web applications (the bio's line), then the three freelance services (the bullets
-// on /about/, made parallel), each with the pages on the site that show that kind of work. Proof is
+// on /experience/, made parallel), each with the pages on the site that show that kind of work. Proof is
 // looked up by id, so titles come from the content collections; an id that is missing (or a draft in
 // production) simply drops out. `ask` is the answer it gives to the flight check's first question.
 const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()])

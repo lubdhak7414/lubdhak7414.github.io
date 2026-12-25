@@ -339,7 +339,7 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-more, .g-all) a {
+:is(.s-all, .fc-mail, .g-all) a {
 	display: inline-block;
 	padding: var(--s1) 0;
 	font-size: var(--t-ui);
@@ -353,7 +353,7 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-more, .g-all) a:hover {
+:is(.s-all, .fc-mail, .g-all) a:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;
 }
@@ -448,7 +448,8 @@ html.js .s-list {
 	bottom: 6vh;
 	display: grid;
 	grid-template-columns: auto auto;
-	gap: var(--s3) var(--s5);
+	align-items: center;
+	gap: var(--s4) var(--s5);
 }
 /* the sky over Dhaka, on the line above the two links: the arc of the contact card, small. It draws itself in,
    and the sun or the moon goes up it to where it is now. */
@@ -543,6 +544,43 @@ html.js .s-list {
 }
 .fc-more a {
 	pointer-events: auto;
+}
+/* what one can ask for: the strongest line here that is not a filled button, with the ring that marks where to
+   look. The ring breathes now and then. */
+.fc-help .btn.line {
+	padding-left: 18px;
+	background: #000; /* the rocket's tip passes behind it on a phone */
+	border-color: var(--text);
+}
+.fc-help .btn.line:hover,
+.fc-help .btn.line:active {
+	background: #1c1c1c;
+}
+.fc-help i {
+	flex: none;
+	width: 6px;
+	height: 6px;
+	margin-right: var(--s3);
+	border-radius: 50%;
+	background: currentColor;
+	outline: 1px solid var(--muted);
+	outline-offset: 3px;
+	animation: look-here 4.5s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+@keyframes look-here {
+	0%,
+	64%,
+	100% {
+		outline-offset: 3px;
+	}
+	80% {
+		outline-offset: 5.5px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.fc-help i {
+		animation: none;
+	}
 }
 .fc-list {
 	position: absolute;
@@ -844,6 +882,24 @@ textarea.fc-in {
 		right: var(--pad-x);
 		top: 76px;
 	}
+	/* across from "flight check", as high as the menu; a finger has its 44px all the same */
+	.fc-help {
+		top: 71px;
+	}
+	.fc-help .btn.line {
+		position: relative;
+		min-height: 36px;
+		padding: 0 14px 0 13px;
+		font-size: var(--t-small);
+	}
+	.fc-help .btn.line::after {
+		content: '';
+		position: absolute;
+		inset: -5px 0;
+	}
+	.fc-help i {
+		margin-right: 10px;
+	}
 	.fc-card {
 		height: 128px;
 	}
@@ -888,7 +944,8 @@ textarea.fc-in {
 	}
 }
 @media (max-width: 359px) {
-	.fc-sky {
+	.fc-sky,
+	.fc-kick {
 		display: none;
 	}
 }
@@ -1687,7 +1744,10 @@ html:not(.js) :is(.ab-link, .ab-now) {
 	.fc-more {
 		position: absolute;
 		right: 24px;
-		top: 28px;
+		top: 24px;
+	}
+	.fc-help .btn.line {
+		min-height: 36px;
 	}
 	.fc-mail {
 		display: none;
