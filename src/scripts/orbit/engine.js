@@ -343,7 +343,7 @@ import { prefetch } from 'astro:prefetch'
 			const k = first ? 1 : clamp((gap * step - air) / 1.4) // this half fades in once there is room for it
 			if (k <= 0) break
 			ctx.strokeStyle = 'rgba(255,255,255,' + (a * k).toFixed(3) + ')'
-			ctx.beginPath()
+			// each by itself: a plain line is the cheapest thing there is to draw (see wipe)
 			for (let i = first ? 0 : step; i < RAYS; i += first ? step : step * 2) {
 				const q = rays[i],
 					x0 = x + q.cos * r0,
@@ -355,10 +355,11 @@ import { prefetch } from 'astro:prefetch'
 					const d = Math.hypot(x0 - finger.x, y0 - finger.y) / 80
 					if (d < 3) l = Math.min(Math.max(l, cap * 0.94), l + huge * len * 0.55 * Math.exp(-d * d))
 				}
+				ctx.beginPath()
 				ctx.moveTo(x0, y0)
 				ctx.lineTo(x0 + q.cos * l, y0 + q.sin * l)
+				ctx.stroke()
 			}
-			ctx.stroke()
 		}
 	}
 	// a few very faint stars scattered across the whole sheet (minimal; dark on white)
@@ -1696,6 +1697,8 @@ import { prefetch } from 'astro:prefetch'
 			ctx.stroke()
 		}
 	}
+	// how much of the circle there is while it rides on the rocket
+	const rider = () => clamp((rkc.zl.v / Math.log(TINY) - 0.62) / 0.38)
 	// the flight check or a telescope on its way into the circle or out of it
 	function drawGate(now) {
 		gate.update(now)
@@ -1712,8 +1715,8 @@ import { prefetch } from 'astro:prefetch'
 		} else if (gateAt === 'work') {
 			rkFrame(now)
 			// the circle rides on the rocket, which grows out of it
-			const q = clamp((rkc.zl.v / Math.log(TINY) - 0.62) / 0.38)
-			dot(rkc.ax.v * W, rkc.ay.v * H, DOT.r * q * q * (3 - 2 * q), 1)
+			const q = rider()
+			if (q > 0) dot(rkc.ax.v * W, rkc.ay.v * H, DOT.r * q * q * (3 - 2 * q), 1)
 		} else {
 			// the emblem goes back into its planet, and the planet is the circle
 			const lx = lerp(layout.lx, x, g),
@@ -2017,21 +2020,98 @@ import { prefetch } from 'astro:prefetch'
 			}
 		}
 	}
+	// The line colour at strength a, mixed with the black behind it beforehand: the same picture, but a see-through
+	// line first goes to a mask as large as the whole shape, and a solid one straight to the screen.
+	const onBlack = (a) => {
+		const q = clamp(a)
+		return `rgb(${Math.round(232 * q)},${Math.round(232 * q)},${Math.round(228 * q)})`
+	}
 	const LN = (a) => 'rgba(232,232,228,' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'
-	function path(pts, close) {
-		rk.beginPath()
-		let pen = false
+	// A line without the points that make no difference: each one left out is within a hundredth of a pixel of the
+	// line drawn without it. A straight edge is worked out in many short pieces (each can be hidden by something) and
+	// drawn in as few as it has gaps: every point costs, on the graphics card too.
+	function slim(pts) {
+		const out = []
+		let from = null, // the last point kept
+			last = null, // the last one looked at
+			dir = 0, // from `from`, every point since lies in this direction,
+			lo = 0,
+			hi = 0 // give or take this much
 		for (const p of pts) {
-			if (!p) {
-				pen = false
+			if (!p || !from) {
+				if (last !== from) out.push(last)
+				out.push(p)
+				from = last = p
+				lo = -Infinity
+				hi = Infinity
 				continue
 			}
-			if (!pen) {
-				rk.moveTo(p[0], p[1])
-				pen = true
-			} else rk.lineTo(p[0], p[1])
+			let d = Math.hypot(p[0] - from[0], p[1] - from[1]),
+				turn = Math.atan2(p[1] - from[1], p[0] - from[0])
+			if (lo === -Infinity) dir = turn
+			let off = turn - dir
+			off -= Math.round(off / (Math.PI * 2)) * Math.PI * 2
+			if (off < lo || off > hi || d < Math.hypot(last[0] - from[0], last[1] - from[1])) {
+				out.push(last)
+				from = last
+				d = Math.hypot(p[0] - from[0], p[1] - from[1])
+				dir = Math.atan2(p[1] - from[1], p[0] - from[0])
+				off = 0
+				lo = -Infinity
+				hi = Infinity
+			}
+			const slack = d > 0.01 ? Math.asin(0.01 / d) : Math.PI
+			lo = Math.max(lo, off - slack)
+			hi = Math.min(hi, off + slack)
+			last = p
 		}
+		if (last !== from) out.push(last)
+		return out
+	}
+	function trace(pts) {
+		let pen = false
+		for (const p of slim(pts)) {
+			if (p) rk[pen ? 'lineTo' : 'moveTo'](p[0], p[1])
+			pen = !!p
+		}
+	}
+	function path(pts, close) {
+		rk.beginPath()
+		trace(pts)
 		if (close) rk.closePath()
+	}
+	// the same line in dashes, each a line of its own: Firefox can't draw a dash pattern on the graphics card
+	function dashed(pts, on, off, from = 0) {
+		const all = on + off
+		let last = null,
+			at = 0 // how far into the pattern
+		rk.beginPath()
+		for (const p of pts) {
+			if (p && !last) {
+				at = ((from % all) + all) % all
+				if (at < on) rk.moveTo(p[0], p[1])
+			} else if (p) {
+				const dx = p[0] - last[0],
+					dy = p[1] - last[1],
+					len = Math.hypot(dx, dy)
+				let gone = 0
+				while (len - gone >= (at < on ? on : all) - at) {
+					gone += (at < on ? on : all) - at
+					const x = last[0] + (dx * gone) / len,
+						y = last[1] + (dy * gone) / len
+					if (at < on) {
+						rk.lineTo(x, y)
+						at = on
+					} else {
+						rk.moveTo(x, y)
+						at = 0
+					}
+				}
+				at += len - gone
+				if (at < on) rk.lineTo(p[0], p[1])
+			}
+			last = p
+		}
 	}
 
 	// ---- launch state ----
@@ -2079,7 +2159,7 @@ import { prefetch } from 'astro:prefetch'
 		Object.keys(rkc).forEach((k) => rkc[k].update(now))
 		maskK.update(now)
 		rk.setTransform(rkDpr, 0, 0, rkDpr, 0, 0)
-		rk.clearRect(0, 0, rkW, rkH)
+		wipe(rk, true)
 		rkDirty = true
 		const L = launchState(now)
 		const fade = L ? L.fade : 1
@@ -2175,12 +2255,11 @@ import { prefetch } from 'astro:prefetch'
 					const P = [R * SINS[k % RN], gy, R * COSS[k % RN]]
 					pts.push(finHit(P, -1) ? null : V.p(V.v(P[0], P[1], P[2])))
 				}
-				rk.setLineDash(dash || [])
-				rk.strokeStyle = LN(a * gA)
-				path(pts)
+				rk.strokeStyle = onBlack(a * gA)
+				if (dash) dashed(pts, ...dash)
+				else path(pts)
 				rk.stroke()
 			})
-			rk.setLineDash([])
 			rk.strokeStyle = LN(0.35 * gA) // twelve ticks on the inner ring
 			for (let k = 0; k < 12; k++) {
 				const s = Math.sin((k / 12) * Math.PI * 2),
@@ -2215,13 +2294,10 @@ import { prefetch } from 'astro:prefetch'
 				const a = V.p(V.v(0, -0.6 + lift, 0)),
 					b = V.p(V.v(0, gy, 0))
 				if (a && b) {
-					rk.setLineDash([5, 7])
-					rk.lineDashOffset = -now * 0.12
 					rk.strokeStyle = LN(0.5 * fade)
 					rk.lineWidth = 0.9
-					path([a, b])
+					dashed([a, b], 5, 7, -now * 0.12)
 					rk.stroke()
-					rk.setLineDash([])
 				}
 			}
 			if (L.ign > 0) {
@@ -2316,7 +2392,7 @@ import { prefetch } from 'astro:prefetch'
 					pts.push(bodyHit(P) || finHit(P, j) ? null : V.p(V.v(P[0], P[1], P[2])))
 				}
 			}
-			rk.strokeStyle = LN(0.92 * fade)
+			rk.strokeStyle = onBlack(0.92 * fade)
 			rk.lineWidth = 1
 			path(pts)
 			rk.stroke()
@@ -2329,7 +2405,7 @@ import { prefetch } from 'astro:prefetch'
 			const t = Math.max(...[below, above].map((q) => (q ? turn([y, r, q[2], q[3]]) : 0))),
 				open = !below ? clamp((y - cy) / (0.12 * V.dist)) : 0 // 1 well below an open end: all of its rim shows
 			rk.lineWidth = 0.9
-			rk.strokeStyle = LN(0.85 * fade)
+			rk.strokeStyle = onBlack(0.85 * fade)
 			if (t > 0) {
 				path(arc(y, r, ca - t, ca + t, true))
 				rk.stroke()
@@ -2344,19 +2420,19 @@ import { prefetch } from 'astro:prefetch'
 		if (under) order.reverse()
 		order.forEach((i) => {
 			const st = SKIN[i],
-				step = [4, 8, 45, 8][i]
+				[l, m] = outline[i],
+				// an outline with no gaps already holds the discs between the first and the last
+				step = l.every(Boolean) ? st.length - 1 : [4, 8, 45, 8][i]
 			rk.fillStyle = '#000'
 			// discs along it, and the outline between them
 			rk.beginPath()
 			for (let j = 0; j < st.length; j += step) {
 				const pts = arc(st[j][0], st[j][1], 0, Math.PI * 2)
 				if (pts.some((p) => !p)) continue
-				rk.moveTo(pts[0][0], pts[0][1])
-				for (const p of pts) rk.lineTo(p[0], p[1])
+				trace(pts)
 				rk.closePath()
 			}
 			rk.fill()
-			const [l, m] = outline[i]
 			path(
 				[...l, ...m.slice().reverse()].filter(Boolean).map((P) => V.p(V.v(P[0], P[1], P[2]))),
 				true
@@ -2375,7 +2451,7 @@ import { prefetch } from 'astro:prefetch'
 					rk.stroke()
 				}
 			}
-			rk.strokeStyle = LN(0.95 * fade)
+			rk.strokeStyle = onBlack(0.95 * fade)
 			rk.lineWidth = 1.1
 			;[l, m].forEach((side) => {
 				path(side.map((P) => P && seen(P)))
@@ -2421,7 +2497,7 @@ import { prefetch } from 'astro:prefetch'
 						v = V.v(rad * Math.sin(th), y + lift, rad * Math.cos(th))
 					pts.push(V.face(V.n(Math.sin(th), -slope, Math.cos(th)), v) > 0 ? V.p(v) : null)
 				}
-				rk.strokeStyle = LN((j ? 0.7 : 0.95) * fade)
+				rk.strokeStyle = onBlack((j ? 0.7 : 0.95) * fade)
 				rk.lineWidth = j ? 0.8 : 1
 				path(pts)
 				rk.stroke()
@@ -2468,12 +2544,10 @@ import { prefetch } from 'astro:prefetch'
 				rk.strokeStyle = LN(0.95 * a)
 				path(front)
 				rk.stroke()
-				rk.setLineDash([2, 4])
 				rk.lineWidth = 0.8
 				rk.strokeStyle = LN(0.4 * a)
-				path(back)
+				dashed(back, 2, 4)
 				rk.stroke()
-				rk.setLineDash([])
 			}
 		}
 		// speed lines once it is really going
@@ -3286,6 +3360,16 @@ import { prefetch } from 'astro:prefetch'
 		ctx.arc(x, y, r, 0, Math.PI * 2)
 		ctx.fill()
 	}
+	// Every frame starts empty, and is emptied in strips. In one piece it would look the same, but Firefox takes a
+	// canvas off the graphics card, for good, when more than a third of its frames are mostly shapes it has not drawn
+	// before, and a sky growing into place is nothing else. Plain rectangles and lines count for it, so there are
+	// always enough. (They overlap, or their edges would leave a trace of the last frame.)
+	const STRIPS = 64
+	function wipe(c, clear) {
+		const h = Math.ceil(H / STRIPS)
+		c.fillStyle = '#000'
+		for (let y = 0; y < H; y += h) c[clear ? 'clearRect' : 'fillRect'](0, y, W, h + 1)
+	}
 	function dot(x, y, size, a, ink = '255,255,255,') {
 		ctx.fillStyle = 'rgba(' + ink + a + ')'
 		ctx.beginPath()
@@ -3300,7 +3384,7 @@ import { prefetch } from 'astro:prefetch'
 		ctx.stroke()
 	}
 	let seedEl = $('seed')
-	let frozen = false // the sky behind the flight check: wiped once, then left alone
+	let frozen = false // the empty sky behind the rocket: wiped once, then left alone
 	function frame(now) {
 		navWatchMoves()
 		flipTick(now)
@@ -3314,8 +3398,7 @@ import { prefetch } from 'astro:prefetch'
 			if (mode === 'work' || mode === 'launch') {
 				if (!frozen) {
 					// wiped first: with reduced motion the last frame is still the place you left
-					ctx.fillStyle = '#000'
-					ctx.fillRect(0, 0, W, H)
+					wipe(ctx)
 					frozen = true
 				}
 				if (canvas.style.filter) canvas.style.filter = canvas.style.transform = ''
@@ -3324,14 +3407,15 @@ import { prefetch } from 'astro:prefetch'
 				return
 			}
 		}
-		frozen = false
 		mx += (tx - mx) * 0.04
 		my += (ty - my) * 0.04
 		finger.x += (finger.tx - finger.x) * 0.16
 		finger.y += (finger.ty - finger.y) * 0.16
 		finger.v += ((finger.on ? 1 : 0) - finger.v) * 0.08
-		ctx.fillStyle = '#000'
-		ctx.fillRect(0, 0, W, H)
+		// with only the rocket on its way there is nothing on the sky, and it is wiped once
+		const empty = mode !== 'away' && gateAt === 'work' && rider() <= 0
+		if (!(empty && frozen)) wipe(ctx)
+		frozen = empty
 		const cx = homeX,
 			cy = homeY
 
@@ -3488,7 +3572,9 @@ import { prefetch } from 'astro:prefetch'
 		// ---- the lines: three rings and four orbits, thin, drawing themselves in ----
 		if (system) {
 			ctx.lineWidth = 0.8
-			ctx.strokeStyle = 'rgba(232,232,228,' + 0.8 * lerp(1, 0.12, lens.v) * near + ')' // faint inside the telescope
+			const a = 0.8 * lerp(1, 0.12, lens.v) * near // faint inside the telescope
+			// on its way the camera gives them a new size in every frame, and then they are drawn the cheap way
+			ctx.strokeStyle = cam.moving ? onBlack(a) : 'rgba(232,232,228,' + a + ')'
 			orbitLines.forEach((o) => {
 				const prog = easeInOutCubic(clamp((t - o.birth) / 1500))
 				if (prog <= 0) return
