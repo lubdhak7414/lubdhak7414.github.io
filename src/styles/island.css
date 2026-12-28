@@ -227,10 +227,11 @@
 	display: flex;
 	width: max-content;
 	margin: 0;
-	padding: 2px 10px 10px;
+	padding: 8px 10px 14px;
 	list-style: none;
 }
 .nav-it {
+	position: relative;
 	display: block;
 	padding: 4px 10px;
 	border: 0;
@@ -241,6 +242,12 @@
 	cursor: pointer;
 	opacity: 0.65;
 	transition: opacity 100ms ease;
+}
+/* a finger's 44px, with the marker as thin as it was */
+.nav-it::before {
+	content: '';
+	position: absolute;
+	inset: -9px 0;
 }
 .nav-it.cur,
 .nav-it:hover {

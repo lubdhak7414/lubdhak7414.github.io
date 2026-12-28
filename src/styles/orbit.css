@@ -22,6 +22,7 @@ body {
 	margin: 0;
 	height: 100%;
 	background: #000;
+	-webkit-tap-highlight-color: transparent; /* the planets and buttons answer a finger themselves */
 }
 html.js,
 .js body {
@@ -254,14 +255,15 @@ button {
 
 .corner {
 	position: fixed;
-	right: 18px;
-	bottom: 16px;
+	right: max(18px, var(--safe));
+	bottom: max(16px, env(safe-area-inset-bottom, 0px));
 	display: flex;
 	z-index: 4;
 }
 
 /* the side block, left of the orbits */
 .side {
+	scroll-margin-left: var(--safe); /* only so that the script can read it */
 	position: fixed;
 	width: 280px;
 	text-align: right;
@@ -301,7 +303,7 @@ button {
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 14px;
+	gap: 24px;
 	margin: var(--s4) 0 0;
 }
 .s-icon {
@@ -314,7 +316,7 @@ button {
 .s-icon::after {
 	content: '';
 	position: absolute;
-	inset: -12px -7px;
+	inset: -12px;
 }
 .s-icon:hover,
 .s-icon:active {
@@ -353,6 +355,14 @@ button {
 /* the way to every project, under "pick a planet" */
 .s-all {
 	margin: 2px 0 18px;
+}
+.s-all a {
+	position: relative;
+}
+.s-all a::after {
+	content: '';
+	position: absolute;
+	inset: -8px;
 }
 /* the text links of every place here: the underline of every other page */
 :is(.s-all, .s-links, .fc-mail, .g-all, .sent) a:not(.s-icon),
@@ -852,7 +862,9 @@ textarea.fc-in {
 	}
 }
 /* a phone, either way up: the five checks are their dots alone, in a row across from "check 2 of 5" */
-@media (max-width: 899px), (max-height: 479px) and (orientation: landscape) {
+@media (max-width: 899px),
+	(max-width: 1199px) and (orientation: portrait),
+	(max-height: 479px) and (min-width: 480px) and (orientation: landscape) {
 	.fc-sub {
 		display: none;
 	}
@@ -893,7 +905,7 @@ textarea.fc-in {
 		clip-path: inset(50%);
 	}
 }
-@media (max-width: 899px) {
+@media (max-width: 899px), (max-width: 1199px) and (orientation: portrait) {
 	.fc-kick {
 		left: var(--pad-x);
 		top: 78px;
@@ -962,9 +974,17 @@ textarea.fc-in {
 		margin-bottom: var(--s1);
 	}
 }
-@media (max-width: 899px) and (min-height: 700px) {
+@media (max-width: 899px) and (min-height: 700px),
+	(max-width: 1199px) and (orientation: portrait) and (min-height: 700px) {
 	.fc-form {
 		bottom: max(6vh, 4.5rem);
+	}
+}
+/* an upright tablet: the questions keep to a column in the middle */
+@media (min-width: 600px) and (max-width: 1199px) and (orientation: portrait) {
+	.fc-form {
+		width: min(560px, 100% - 2 * var(--pad-x));
+		margin-inline: auto;
 	}
 }
 @media (max-width: 359px) {
@@ -977,6 +997,21 @@ textarea.fc-in {
 	.fc-sky,
 	.fc-mail {
 		display: none;
+	}
+}
+/* a phone whose browser gives half the window to the keyboard: the question alone */
+@media (max-width: 479px) and (max-height: 479px) {
+	.fc-kick,
+	.fc-more {
+		display: none;
+	}
+	.fc-form {
+		bottom: 0;
+		max-height: calc(100dvh - 80px);
+		overflow: hidden auto;
+		scrollbar-width: none;
+		padding: 8px 4px var(--s3);
+		margin-inline: -4px;
 	}
 }
 
@@ -1179,7 +1214,7 @@ textarea.fc-in {
 .about.narrow .ab-col {
 	position: static;
 	overflow: visible;
-	padding: 112px var(--pad-x) var(--s5);
+	padding: var(--top, 112px) var(--pad-x) var(--s5);
 	text-align: left;
 }
 .about.narrow .ab-left {
@@ -1204,6 +1239,44 @@ textarea.fc-in {
 	}
 	.about.narrow .ab-build + .ab-k {
 		margin-top: 0;
+	}
+}
+
+/* an upright tablet: the words as large as the page */
+@media (min-width: 700px) and (min-height: 480px) {
+	.about.narrow :is(.ab-bio, .ab-edu, .ab-build) {
+		font-size: var(--t-read);
+	}
+	.about.narrow :is(.ab-role, .ab-k, .ab-now) {
+		font-size: var(--t-note);
+	}
+	.about.narrow .ab-name {
+		font-size: var(--t-h1);
+	}
+	.about.narrow .ab-avatar {
+		width: 120px;
+		height: 120px;
+	}
+	.about.narrow .ab-bio {
+		max-width: 600px;
+		margin-bottom: var(--s4) !important;
+	}
+}
+/* a phone on its side: who on the left, the words on the right */
+@media (min-width: 640px) and (max-height: 479px) {
+	.about.narrow :is(.ab-right, .ab-left) {
+		padding-left: calc(var(--pad-x) + 290px);
+	}
+	.about.narrow :is(.ab-top, .ab-name, .ab-role) {
+		position: absolute;
+		left: var(--pad-x);
+		top: var(--top);
+	}
+	.about.narrow .ab-name {
+		margin-top: 100px;
+	}
+	.about.narrow .ab-role {
+		margin-top: 130px;
 	}
 }
 
@@ -1267,7 +1340,7 @@ textarea.fc-in {
 }
 /* on the narrowest phones still one line */
 @media (max-width: 364px) {
-	.w-all {
+	.btn.w-all {
 		padding-inline: var(--s3);
 		white-space: nowrap;
 	}
@@ -1334,7 +1407,7 @@ textarea.fc-in {
 	padding-bottom: 26px; /* holds the room under the rising line, or there would be something to scroll */
 }
 /* it scrolls only where it cannot fit: short windows, small laptops, tablets on their side and phones */
-@media (min-width: 900px) and (max-width: 1180px) {
+@media (min-width: 900px) and (max-width: 1180px) and (max-height: 900px) {
 	.writing {
 		width: 44vw;
 		max-height: calc(100vh - 152px);
@@ -1398,12 +1471,50 @@ textarea.fc-in {
 		font-size: var(--t-small);
 	}
 }
+/* the lowest laptop windows: a line that does not fit fades out, it is not cut through */
+@media (min-width: 900px) and (max-height: 700px) {
+	.writing {
+		mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+	}
+}
+/* a phone on its side: beside the constellation, as on a desk */
+@media (min-width: 480px) and (max-height: 479px) and (orientation: landscape) {
+	.writing:not(.narrow) {
+		left: var(--pad-x);
+		top: 72px;
+		bottom: 0;
+		width: 48vw;
+		height: auto;
+		max-height: none;
+		margin: 0;
+		transform: none;
+		overflow: hidden auto;
+		scrollbar-width: none;
+	}
+	.writing:not(.narrow) .w-now {
+		min-height: 0;
+		padding-bottom: var(--s4);
+	}
+	.writing:not(.narrow) .w-title {
+		font-size: var(--t-h2);
+	}
+	.writing:not(.narrow) .w-line {
+		margin-top: var(--s2);
+	}
+	.writing:not(.narrow) .w-group {
+		grid-template-columns: 1fr;
+	}
+	.writing:not(.narrow) .w-link {
+		padding: 6px 0;
+		font-size: var(--t-ui);
+	}
+}
 .writing.narrow {
 	overflow: hidden auto;
 	scrollbar-width: none;
 	left: var(--pad-x);
 	right: var(--pad-x);
-	top: calc(34vh + 120px);
+	top: calc(var(--sky, 34vh) + 120px);
 	bottom: 0;
 	width: auto;
 	max-height: none;
@@ -1457,7 +1568,7 @@ textarea.fc-in {
 	}
 }
 /* on a phone it stands where the contributions are, which make room for it */
-.side.stacked:has(~ main .sent.on) :is(.gh, .gh-line, .s-links) {
+.side.stacked:has(~ main .sent.on) :is(.s-all, .gh, .gh-line, .s-links) {
 	visibility: hidden;
 }
 .sent p {
@@ -1575,7 +1686,7 @@ textarea.fc-in {
 	/* always in reach, however long the text is */
 	position: sticky;
 	bottom: -4px;
-	padding: 20px var(--s1) var(--s1);
+	padding: 20px var(--s1) var(--s2);
 	margin: -20px -4px 0;
 	background: linear-gradient(transparent, #000 16px); /* text that scrolls under it fades out */
 	display: flex;
@@ -1588,7 +1699,13 @@ textarea.fc-in {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 var(--s4);
-	margin: 0;
+	margin: var(--s2) 0 0;
+}
+/* a tablet reads it from further away */
+@media (min-width: 700px) and (min-height: 760px) and (orientation: portrait) {
+	:is(.g-line, .g-list li) {
+		font-size: var(--t-read);
+	}
 }
 #gOut[hidden],
 .rw:has(> #gOut[hidden]) {
@@ -1620,6 +1737,21 @@ a.btn {
 .btn.solid:hover,
 .btn.solid:active {
 	background: #fff;
+}
+/* the narrowest phones: both ways out of a close-up on one line, the text needs the other */
+@media (max-width: 389px) {
+	.g-actions {
+		gap: var(--s2);
+	}
+	.g-actions .btn {
+		padding-inline: 0.875rem;
+	}
+}
+@media (max-width: 349px) {
+	.g-actions .btn {
+		padding-inline: 0.625rem;
+		font-size: var(--t-small);
+	}
 }
 .btn.line {
 	background: none;
@@ -1815,7 +1947,10 @@ html:not(.js) .s-links {
 html:not(.js) :is(.ab-link, .ab-now) {
 	border-color: rgba(233, 233, 233, 0.4);
 }
-@media (max-height: 479px) and (orientation: landscape) {
+@media (max-height: 479px) and (min-width: 480px) and (orientation: landscape) {
+	.side:not(.stacked) .s-time {
+		display: none;
+	}
 	.fc-field {
 		margin-bottom: var(--s2);
 	}
@@ -1831,6 +1966,12 @@ html:not(.js) :is(.ab-link, .ab-now) {
 	.g-name {
 		font-size: var(--t-h2);
 	}
+	.g-actions {
+		gap: var(--s2);
+	}
+	.g-actions .btn {
+		padding-inline: 0.875rem;
+	}
 	.g-line,
 	.g-list {
 		margin-bottom: var(--s3);
@@ -1844,7 +1985,7 @@ html:not(.js) :is(.ab-link, .ab-now) {
 		right: auto;
 	}
 	.fc-form {
-		left: 24px;
+		left: max(24px, var(--safe));
 		right: auto;
 		top: 72px;
 		bottom: auto;
@@ -1866,7 +2007,7 @@ html:not(.js) :is(.ab-link, .ab-now) {
 		visibility: hidden;
 	}
 	.sent {
-		left: 24px;
+		left: max(24px, var(--safe));
 		top: 84px;
 		bottom: auto;
 		transform: none;
@@ -1884,7 +2025,7 @@ html:not(.js) :is(.ab-link, .ab-now) {
 	}
 	.fc-more {
 		position: absolute;
-		right: 24px;
+		right: max(24px, var(--safe));
 		top: 24px;
 	}
 	.fc-help .btn.line {

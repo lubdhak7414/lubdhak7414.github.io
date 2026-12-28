@@ -41,5 +41,9 @@
 	--measure: 40rem; /* running text */
 	--key: 5.75rem; /* the column of dates and small keys: "technologies" is the widest */
 	--key-gap: 1.25rem;
-	--pad-x: clamp(1.25rem, 4vw, 2.5rem); /* the side margin */
+	--safe: max(
+		env(safe-area-inset-left, 0px),
+		env(safe-area-inset-right, 0px)
+	); /* a notch, on its side */
+	--pad-x: max(clamp(1.25rem, 4vw, 2.5rem), var(--safe) + 0.5rem); /* the side margin */
 }

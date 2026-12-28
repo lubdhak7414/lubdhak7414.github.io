@@ -403,12 +403,30 @@ import { prefetch } from 'astro:prefetch'
 		H = 0,
 		U = 0,
 		short = false,
+		safe = 0, // what a notch takes from the side
 		dpr = 1
 	const layout = { lx: 0, ly: 0, R: 0 }
+	// Some browsers shrink the page for the keyboard: the sky keeps its size meanwhile, only the form moves up.
+	const typing = () =>
+		window.innerWidth === W &&
+		window.innerHeight < H &&
+		!!document.activeElement?.matches('.fc-in') &&
+		matchMedia('(pointer: coarse)').matches
+	const holdSize = (on) =>
+		document.querySelectorAll('canvas').forEach((c) => (c.style.height = on ? H + 'px' : ''))
+	document.addEventListener('focusout', () =>
+		setTimeout(() => window.innerHeight !== H && window.dispatchEvent(new Event('resize')), 300)
+	)
 	function resize() {
+		if (typing()) {
+			holdSize(true)
+			return
+		}
+		holdSize(false)
 		dpr = Math.min(window.devicePixelRatio || 1, 2)
 		W = window.innerWidth
 		H = window.innerHeight
+		safe = parseFloat(getComputedStyle(sideEl).scrollMarginLeft) || 0
 		// the composition takes ~60% of the height (or 72% of the width), leaving plenty of empty space
 		short = H < 480 && W > H && W >= 480 // a phone on its side: the list stays beside the orbits
 		// the list sits beside the orbits on a wide window, and under them on a tall one
@@ -418,7 +436,7 @@ import { prefetch } from 'astro:prefetch'
 		sideEl.classList.toggle('stacked', !beside)
 		$('sArrow').textContent = beside ? '→' : '↑' // point at the orbits
 		U = Math.min(
-			((short ? 0.61 : beside ? 0.6 : W >= 700 ? 0.5 : H < 720 ? 0.48 : 0.56) * H) / COMP.h,
+			((short ? 0.61 : beside ? 0.6 : W >= 700 ? 0.56 : H < 720 ? 0.48 : 0.56) * H) / COMP.h,
 			(beside ? Math.min(0.72 * W, W - sideW - sideGap - 48) : (W < 700 ? 0.88 : 0.72) * W) / COMP.w
 		)
 		const orbitsLeft = P2U(22 - POSTER.sx),
@@ -429,7 +447,13 @@ import { prefetch } from 'astro:prefetch'
 			if (short) homeY = 62 - orbitsTop * U
 			if (!beside) homeY = Math.min(homeY, 84 - orbitsTop * U) // the top of the orbits, just under the menu
 			// not enough room on the left for the list: the orbits and the name move over
-			const shift = beside ? Math.max(0, 24 + sideW + sideGap - (homeX + orbitsLeft * U)) : 0
+			let shift = beside ? Math.max(0, 24 + sideW + sideGap - (homeX + orbitsLeft * U)) : 0
+			// on a phone on its side the list and the orbits stand in the middle as one group
+			if (short) {
+				const left = homeX + orbitsLeft * U - sideGap - sideW,
+					right = homeX + (COMP.cx + COMP.w / 2) * U
+				shift = Math.max(24 + safe - left, (W - left - right) / 2)
+			}
 			homeX += shift
 			const barY = homeY + TITLE.barY * U
 			nameEl.style.left = W / 2 + shift + 'px'
@@ -446,7 +470,16 @@ import { prefetch } from 'astro:prefetch'
 			Object.assign(sideEl.style, { left: '50%', top: top + 'px' })
 			// nothing scrolls here, so the orbits give way until the whole list fits
 			const over = top + sideEl.offsetHeight + 10 - H
-			if (over <= 0) break
+			if (over <= 0) {
+				// an upright tablet has room to spare: the whole of it stands nearer the middle
+				if (W >= 600) {
+					const down = Math.min(0.42 * -over, 0.12 * H)
+					homeY += down
+					nameEl.style.top = barY + down + 'px'
+					sideEl.style.top = top + down + 'px'
+				}
+				break
+			}
 			U = Math.max(U * 0.6, U - over / (TITLE.barY - orbitsTop))
 		}
 		HOME_CAM.sx = homeX / W
@@ -478,18 +511,19 @@ import { prefetch } from 'astro:prefetch'
 				width: width + 'px',
 				maxHeight: H - top - 16 + 'px'
 			})
-		Object.assign(layout, lensAt(W, H))
+		Object.assign(layout, lensAt(W, H, safe))
 		if (layout.beside) {
 			const left = layout.lx + layout.R + (short ? 44 : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it
 			glanceAt(
 				left,
 				Math.max(76, H / 2 - 190),
-				Math.min(short ? 460 : 400, W - left - (short ? 20 : 32))
+				Math.min(short ? 460 : 400, W - left - (short ? 20 + safe : 32))
 			)
 		} else {
-			const edge = Math.min(40, Math.max(20, W * 0.04)) // --pad-x in orbit.css
-			glanceAt(edge, layout.ly + layout.R + (H < 720 ? 40 : 60), W - 2 * edge)
+			const edge = Math.min(40, Math.max(20, W * 0.04)), // --pad-x in orbit.css
+				width = Math.min(560, W - 2 * edge)
+			glanceAt((W - width) / 2, layout.ly + layout.R + (H < 760 ? 24 : 60), width)
 		}
 		if (focus) cam.set(lensCam(focus), 1)
 	}
@@ -560,7 +594,7 @@ import { prefetch } from 'astro:prefetch'
 		// how bad a spot is: off screen or on the title, then each name it runs into (text on text cannot be read), then each planet or star it covers
 		const hits = (b, boxes, p) =>
 			(b.x < listEdge || b.x + b.w > W - 10 ? 100 : 0) +
-			(b.y + b.h > barTop ? 15 : 0) +
+			(b.y + b.h > barTop - 6 ? 25 : 0) +
 			10 *
 				dots.filter(
 					(d) =>
@@ -951,6 +985,9 @@ import { prefetch } from 'astro:prefetch'
 		b.addEventListener('click', () => openLens(p))
 		b.addEventListener('mouseenter', () => setHover(p, true))
 		b.addEventListener('mouseleave', () => setHover(p, false))
+		// a finger gets the same answer the moment it lands
+		b.addEventListener('pointerdown', () => setHover(p, true))
+		b.addEventListener('pointercancel', () => setHover(p, false))
 		b.addEventListener('focus', () => b.matches(':focus-visible') && setHover(p, true)) // by keyboard
 		b.addEventListener('blur', () => setHover(p, false))
 		$('pbtns').appendChild(b)
@@ -1768,7 +1805,7 @@ import { prefetch } from 'astro:prefetch'
 			rkFrame(now)
 			// the circle rides on the rocket, which grows out of it
 			const q = rider()
-			if (q > 0) dot(rkc.ax.v * W, rkc.ay.v * H, DOT.r * q * q * (3 - 2 * q), 1)
+			if (q > 0) dot(rkc.ax.v * W, rkY(), DOT.r * q * q * (3 - 2 * q), 1)
 		} else {
 			// the emblem goes back into its planet, and the planet is the circle
 			const lx = lerp(layout.lx, x, g),
@@ -1844,15 +1881,25 @@ import { prefetch } from 'astro:prefetch'
 	}
 	rkResize()
 	window.addEventListener('resize', () => {
+		if (typing()) return
 		rkResize()
-		// its place in the window depends on the layout, which turning a phone changes
+		// its place in the window depends on the layout, which turning a phone changes, on the way here too
 		rkFloor = 0
-		if (mode === 'work') rkJump(poseFor(fc.cur))
+		if (place === 'work' && !launching) rkJump(poseFor(fc.cur))
 	})
-	const rkNarrow = () => rkW < 900 && !(rkH < 480 && rkW > rkH) // on its side, a phone has the wide layout
-	let rkFloor = 0 // on a phone the rocket ends just above the question
-	const rkBase = () =>
-		(rkNarrow() ? Math.min(0.4 * rkH, 0.8 * rkW) : Math.min(0.68 * rkH, 0.42 * rkW)) / 4.9 // px per rocket unit
+	// the rocket above the question: a phone or a tablet held upright (on its side, a phone has the wide layout)
+	const rkNarrow = () => !short && (rkW < 900 || (rkW < 1200 && rkH > rkW))
+	// there it fills the room between the menu and the question, whatever the window leaves of it
+	const RK_TOP = 112
+	let rkFloor = 0
+	const rkRoom = () => Math.max(0, (rkFloor || 0.5 * rkH) - RK_TOP)
+	const rkBase = () => {
+		if (short) return Math.min(rkH - 96, 0.42 * rkW) / 4.9
+		if (!rkNarrow()) return Math.min(0.68 * rkH, 0.42 * rkW) / 4.9 // px per rocket unit
+		const free = Math.min(0.4 * rkH, 0.8 * rkW)
+		return lerp(free, Math.min(rkRoom(), 0.8 * rkW, 0.5 * rkH), rkc.seat.v) / 4.9
+	}
+	const rkY = () => lerp(rkc.ay.v * rkH, RK_TOP + rkRoom() / 2, rkc.seat.v)
 	const easeInCubic = (t) => t * t * t
 
 	// ---- the model: a body of revolution (its radius at each height) + fins + porthole ----
@@ -1998,14 +2045,17 @@ import { prefetch } from 'astro:prefetch'
 		roll: new Tween(0),
 		zl: new Tween(0),
 		ax: new Tween(0.72),
-		ay: new Tween(0.5)
+		ay: new Tween(0.5),
+		seat: new Tween(0) // 1 = in its room above the question
 	}
 	const maskK = new Tween(1) // fades the rocket away under the form
 	function anchorFor(launch) {
 		return rkNarrow()
-			? { ax: 0.5, ay: launch ? 0.56 : 0.27 }
-			: { ax: launch ? 0.5 : 0.71, ay: launch ? 0.56 : 0.5 }
+			? { ax: 0.5, ay: launch ? 0.56 : (RK_TOP + rkRoom() / 2) / rkH, seat: launch ? 0 : 1 }
+			: { ax: launch ? 0.5 : 0.71, ay: launch ? 0.56 : short ? 0.5 + 42 / rkH : 0.5, seat: 0 }
 	}
+	// where the room is small the whole nose stays in it: how close each check goes there
+	const RK_CLOSER = { 0: 0.86, 4: 0.6 }
 	function poseFor(i, from) {
 		const c = PARTS[i].cam,
 			y = from == null ? rkc.yaw.v : from
@@ -2019,19 +2069,19 @@ import { prefetch } from 'astro:prefetch'
 				yaw,
 				pitch: c.pitch,
 				roll: c.roll,
-				zoom: c.zoom * (i === 0 && rkNarrow() ? 0.7 : 1)
+				zoom: c.zoom * (rkNarrow() || short ? (RK_CLOSER[i] ?? 0.88) : 1)
 			},
 			anchorFor(false)
 		)
 	}
 	function rkSet(c, dur, ease) {
-		;['fx', 'fy', 'fz', 'yaw', 'pitch', 'roll', 'ax', 'ay'].forEach((k) =>
+		;['fx', 'fy', 'fz', 'yaw', 'pitch', 'roll', 'ax', 'ay', 'seat'].forEach((k) =>
 			rkc[k].set(c[k], dur, ease || CAMERA_EASE)
 		)
 		rkc.zl.set(Math.log(c.zoom), dur, ease || CAMERA_EASE)
 	}
 	function rkJump(c) {
-		;['fx', 'fy', 'fz', 'yaw', 'pitch', 'roll', 'ax', 'ay'].forEach((k) => {
+		;['fx', 'fy', 'fz', 'yaw', 'pitch', 'roll', 'ax', 'ay', 'seat'].forEach((k) => {
 			const t = rkc[k]
 			t.v = t.from = t.to = c[k]
 			t.moving = false
@@ -2240,7 +2290,9 @@ import { prefetch } from 'astro:prefetch'
 		wipe(rk, true)
 		rkDirty = true
 		const L = launchState(now)
-		const fade = L ? L.fade : 1
+		// hardly any room above the question (the keyboard is up): no rocket, rather than a slice of one
+		const fade =
+			(L ? L.fade : 1) * (rkNarrow() ? lerp(1, clamp((rkRoom() - 110) / 50), rkc.seat.v) : 1)
 		const base = rkBase()
 		const c = {
 			fx: rkc.fx.v,
@@ -2251,7 +2303,7 @@ import { prefetch } from 'astro:prefetch'
 			roll: rkc.roll.v,
 			zoom: Math.exp(rkc.zl.v) * (L ? L.zoomMul : 1),
 			ax: rkc.ax.v * rkW,
-			ay: rkc.ay.v * rkH
+			ay: rkY()
 		}
 		const V = makeView(c, base)
 		const lift = L ? L.lift : 0
@@ -2649,7 +2701,7 @@ import { prefetch } from 'astro:prefetch'
 		if (maskK.v > 0.001) {
 			rk.globalCompositeOperation = 'destination-out'
 			const form = fcStage.getBoundingClientRect(),
-				floor = Math.min(0.55 * rkH, form.top - 14)
+				floor = Math.min((short || rkW < 600 ? 0.6 : 0.72) * rkH, form.top - 14)
 			rkFloor = rkFloor ? rkFloor + (floor - rkFloor) * follow(0.12) : floor
 			const clear = form.right
 			const g = rkNarrow()
@@ -2835,7 +2887,7 @@ import { prefetch } from 'astro:prefetch'
 					pills(['hack cleanup', 'repairs', 'new host or email', 'not sure yet'], a[1])
 			else
 				h +=
-					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" aria-label="tell me in a line" autocomplete="off" placeholder="i have an idea about…" value="' +
+					'<p class="fc-q">tell me in a line</p><div class="fc-field" data-unit><input class="fc-in" id="fcLine" type="text" aria-label="tell me in a line" autocomplete="off" enterkeyhint="next" placeholder="i have an idea about…" value="' +
 					esc(a[1] || '') +
 					'"></div><button type="button" class="btn line" id="fcNext">next</button><p class="fc-hint" id="fcHint"></p>'
 		} else if (i === 2) {
@@ -2858,10 +2910,10 @@ import { prefetch } from 'astro:prefetch'
 		} else {
 			h +=
 				'<p class="fc-q">who’s flying?</p>' +
-				'<div class="fc-field" data-unit><label class="fc-lab" for="fcName">name</label><input class="fc-in" id="fcName" type="text" autocomplete="name" value="' +
+				'<div class="fc-field" data-unit><label class="fc-lab" for="fcName">name</label><input class="fc-in" id="fcName" type="text" autocomplete="name" enterkeyhint="next" value="' +
 				esc(fc.name) +
 				'"></div>' +
-				'<div class="fc-field" data-unit><label class="fc-lab" for="fcMail">email</label><input class="fc-in" id="fcMail" type="email" autocomplete="email" placeholder="so i can write back" value="' +
+				'<div class="fc-field" data-unit><label class="fc-lab" for="fcMail">email</label><input class="fc-in" id="fcMail" type="email" autocomplete="email" enterkeyhint="send" placeholder="so i can write back" value="' +
 				esc(fc.email) +
 				'"></div>' +
 				'<button type="button" class="btn solid fc-go" id="fcLaunch">send</button><p class="fc-hint" id="fcHint">opens your email app, all filled in.</p>'
@@ -2947,7 +2999,11 @@ import { prefetch } from 'astro:prefetch'
 			$('fcMail').addEventListener('input', (e) => (fc.email = e.target.value))
 			;['fcName', 'fcMail'].forEach((id) =>
 				$(id).addEventListener('keydown', (e) => {
-					if (e.key === 'Enter') tryLaunch()
+					if (e.key !== 'Enter') return
+					// from the name on to the email, with nothing to complain about yet
+					if (id === 'fcName' && e.target.value.trim() && !$('fcMail').value.trim())
+						$('fcMail').focus()
+					else tryLaunch()
 				})
 			)
 		}
@@ -3078,7 +3134,8 @@ import { prefetch } from 'astro:prefetch'
 		roll: 0.3,
 		zoom: TINY,
 		ax: hub.x,
-		ay: hub.y
+		ay: hub.y,
+		seat: 0
 	})
 	// ---- launch ----
 	const sentEl = $('sent'),
@@ -3243,7 +3300,7 @@ import { prefetch } from 'astro:prefetch'
 		let a, b, R
 		if (narrow) {
 			// its edge crosses the top, under the menu, highest right of the middle; the star fills the rest
-			const top = 94,
+			const top = short ? 60 : W >= 700 ? Math.max(104, 0.12 * H) : 104,
 				drop = Math.min(0.15 * W, 0.16 * H), // how much lower the edge is at the left
 				dx = 0.75 * W
 			R = (dx * dx + drop * drop) / (2 * drop)
@@ -3275,7 +3332,7 @@ import { prefetch } from 'astro:prefetch'
 			// the text starts below the edge, and what scrolls up ends at it
 			const pad = parseFloat(getComputedStyle($('abLeft')).paddingLeft) || 20,
 				edge = b - Math.sqrt(R * R - (a - pad) * (a - pad))
-			$('abRight').style.cssText = 'padding-top:' + Math.round(edge + 36) + 'px'
+			$('abRight').style.cssText = `--top:${Math.round(edge + (short ? 32 : 36))}px`
 			$('abLeft').style.cssText = ''
 			aboutEl.style.clipPath = `circle(${(R - 2).toFixed(1)}px at ${a.toFixed(1)}px ${b.toFixed(1)}px)`
 			return
@@ -3427,15 +3484,24 @@ import { prefetch } from 'astro:prefetch'
 		if (s) focusPost(s)
 		canvas.style.cursor = s ? 'pointer' : ''
 	})
+	// a finger cannot point first: its first tap on a star shows the piece, the next one opens it
+	let tapped = null
+	canvas.addEventListener('pointerdown', (e) => {
+		tapped = e.pointerType !== 'mouse' && mode === 'writing' ? { focus: farFocus } : null
+	})
 	canvas.addEventListener('click', (e) => {
 		const s = mode === 'writing' ? nearestStar(e) : null
 		if (!s) return
+		if (tapped && tapped.focus !== s) {
+			focusPost(s)
+			return
+		}
 		history.replaceState(null, '', addressOf('writing/' + s.post.el.pathname.split('/')[2]))
 		leaveTo(s.post.el.href, s)
 	})
 	wrParts().forEach((el) => (el.hasAttribute('data-unit') ? wrapUnit(el) : splitWords(el)))
 	function layoutFar() {
-		const narrow = W < 900,
+		const narrow = W < 900 && !short,
 			xs = constellation.map((s) => s.dx).concat(0),
 			ys = constellation.map((s) => s.dy).concat(0)
 		const x0 = Math.min(...xs),
@@ -3444,12 +3510,17 @@ import { prefetch } from 'astro:prefetch'
 			y1 = Math.max(...ys)
 		const box = narrow
 			? { x: 0.12 * W, y: 92, w: 0.76 * W, h: 0.34 * H }
-			: { x: 0.5 * W, y: 0.16 * H, w: 0.4 * W, h: 0.7 * H }
+			: short
+				? { x: 0.58 * W, y: 74, w: 0.34 * W, h: H - 74 - 34 }
+				: W < 1180
+					? { x: 0.57 * W, y: 0.16 * H, w: 0.35 * W, h: 0.7 * H }
+					: { x: 0.5 * W, y: 0.16 * H, w: 0.4 * W, h: 0.7 * H }
 		const px = Math.min(box.w / (x1 - x0), box.h / (y1 - y0)) // screen px per degree of sky
 		far.deg = px / (U * FAR_ZOOM)
 		far.sx = (box.x + box.w / 2 - ((x0 + x1) / 2) * px) / W
 		far.sy = (box.y + box.h / 2 - ((y0 + y1) / 2) * px) / H
 		wrEl.classList.toggle('narrow', narrow)
+		wrEl.style.setProperty('--sky', Math.round(0.34 * H) + 'px') // the height of the constellation above it
 	}
 	const farCam = () => ({ fx: 0, fy: 0, zoom: FAR_ZOOM, sx: far.sx, sy: far.sy })
 	const starSize = (s) => (1.4 + (4.7 - s.mag) * 1.05) * (s.post ? 1 : 0.7)

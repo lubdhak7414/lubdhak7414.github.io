@@ -269,7 +269,11 @@ async function gatherNow(to) {
 		waiting = root.classList.contains('passing')
 	if (!waiting) hub = DOT
 	if (!waiting && closeup && to?.pathname === '/' && to.hash === closeup) {
-		const l = lensAt(innerWidth, innerHeight)
+		const probe = document.createElement('i')
+		probe.style.cssText = 'position:fixed;visibility:hidden;width:var(--safe)'
+		document.body.append(probe)
+		const l = lensAt(innerWidth, innerHeight, probe.offsetWidth)
+		probe.remove()
 		hub = { x: l.lx / innerWidth, y: l.ly / innerHeight }
 	}
 	stage().style.setProperty('--x', hub.x)
