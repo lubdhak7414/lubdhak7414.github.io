@@ -836,6 +836,12 @@ textarea.fc-in {
 	line-height: 1.15;
 	color: var(--text);
 }
+/* a low window: the count keeps off the rocket's nose */
+@media (max-height: 720px) {
+	.work .fc-count {
+		top: 4vh;
+	}
+}
 /* a window too short for the sky and the questions */
 @media (max-height: 639px) {
 	.fc-sky {

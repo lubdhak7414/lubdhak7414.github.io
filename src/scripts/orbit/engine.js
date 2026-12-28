@@ -1461,6 +1461,7 @@ import { prefetch } from 'astro:prefetch'
 		showSide(120)
 	}
 	function dimHome() {
+		sentGo()
 		if (!nameEl.classList.contains('dim')) riseOut([...nameParts(), ...sideParts()])
 		nameEl.classList.add('dim')
 		sideEl.classList.add('dim')
@@ -3024,6 +3025,7 @@ import { prefetch } from 'astro:prefetch'
 	workEl.inert = true
 	function fcEnter() {
 		workEl.inert = false
+		fcBody.forEach((x) => (x.inert = false))
 		if (!fc.entered) {
 			rowsHTML()
 			fc.entered = true
@@ -3061,15 +3063,18 @@ import { prefetch } from 'astro:prefetch'
 	const sentEl = $('sent'),
 		sentTo = $('sentTo'),
 		sentParts = [...sentEl.children] // as they are now: rising wraps them, and the wrapper is not a text to split
+	const fcBody = workEl.querySelectorAll('.fc-form, .fc-foot') // out of reach once sent; the count is read out
 	let countdown = [],
-		sentTimer
+		sentTimer,
+		sentGoing = false
 	function launch() {
+		sentTo.href = mailtoHref()
 		mode = 'launch'
+		fcBody.forEach((x) => (x.inert = true))
 		navEl.classList.remove('on')
 		navEl.classList.add('away') // from the first paint too, where it stands without .on
 		island.close()
 		sentOff()
-		sentTo.href = mailtoHref()
 		setTimeout(
 			() => {
 				if (launching) launching.sent = true
@@ -3085,7 +3090,9 @@ import { prefetch } from 'astro:prefetch'
 		// everything goes at once, and the camera sets off with it
 		riseOut([...stageParts(), ...rowParts()])
 		fcSky.classList.add('gone')
-		maskK.set(0, 950, easeInOutCubic)
+		// on a phone the rocket stays clear of the words until they have sunk
+		if (rkNarrow()) countdown.push(setTimeout(() => maskK.set(0, 600, easeInOutCubic), 350))
+		else maskK.set(0, 950, easeInOutCubic)
 		rkSet(
 			{
 				fx: 0,
@@ -3133,14 +3140,16 @@ import { prefetch } from 'astro:prefetch'
 				'note: ' + (a[3] || '-'),
 				'',
 				'from: ' + fc.name + ' (' + fc.email + ')'
-			]
+			],
+			// a mail link wants whole line breaks, and half a character would stop it
+			enc = (t) => encodeURIComponent((t.toWellFormed?.() ?? t).replace(/\r?\n/g, '\r\n'))
 		return (
 			'mailto:' +
 			DATA.email +
 			'?subject=' +
-			encodeURIComponent('flight check · ' + (a[0] || 'hello')) +
+			enc('flight check · ' + (a[0] || 'hello')) +
 			'&body=' +
-			encodeURIComponent(lines.join('\n'))
+			enc(lines.join('\n'))
 		)
 	}
 	function finishLaunch() {
@@ -3164,7 +3173,7 @@ import { prefetch } from 'astro:prefetch'
 		beginReveal()
 		// a mail app may not open, so the address stays on screen too
 		setTimeout(() => {
-			if (place !== 'projects' || focus) return // already gone elsewhere
+			if (place !== 'projects' || focus || mode === 'gather') return // already gone elsewhere
 			sentEl.classList.add('on')
 			riseIn(sentParts, 0)
 			sentStay()
@@ -3172,15 +3181,22 @@ import { prefetch } from 'astro:prefetch'
 	}
 	// the note's time runs only while somebody is looking
 	function sentStay() {
+		if (sentGoing) return
 		clearTimeout(sentTimer)
 		if (document.hidden || !sentEl.classList.contains('on')) return
-		sentTimer = setTimeout(() => {
-			riseOut(sentParts)
-			sentTimer = setTimeout(sentOff, 500)
-		}, 25000)
+		sentTimer = setTimeout(sentGo, 25000)
+	}
+	// it sinks: its time is over, or the sky is left for another place
+	function sentGo() {
+		if (sentGoing || !sentEl.classList.contains('on')) return
+		clearTimeout(sentTimer)
+		sentGoing = true
+		riseOut(sentParts)
+		sentTimer = setTimeout(sentOff, 500)
 	}
 	function sentOff() {
 		clearTimeout(sentTimer)
+		sentGoing = false
 		sentEl.classList.remove('on')
 	}
 
