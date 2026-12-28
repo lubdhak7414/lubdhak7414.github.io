@@ -299,6 +299,7 @@ button {
 }
 .s-links {
 	display: flex;
+	align-items: center;
 	justify-content: flex-end;
 	gap: 14px;
 	margin: var(--s4) 0 0;
@@ -354,7 +355,7 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-mail, .g-all, .sent) a,
+:is(.s-all, .s-links, .fc-mail, .g-all, .sent) a:not(.s-icon),
 .sent button {
 	display: inline-block;
 	padding: var(--s1) 0;
@@ -369,7 +370,7 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-mail, .g-all, .sent) a:hover,
+:is(.s-all, .s-links, .fc-mail, .g-all, .sent) a:not(.s-icon):hover,
 .sent button:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;

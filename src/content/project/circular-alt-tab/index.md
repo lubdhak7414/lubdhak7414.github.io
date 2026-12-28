@@ -17,7 +17,7 @@ links:
     }
   - { label: 'KDE Store page', url: 'https://store.kde.org/p/2362960/', kind: 'store' }
 facts:
-  status: 'Published on the KDE Store'
+  status: 'Published on the KDE Store, over 5,000 downloads'
   license: 'GPLv3'
   stack: ['QML', 'KWin', 'KDE Plasma 6']
 shot:
