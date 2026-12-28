@@ -3,7 +3,7 @@ title: 'NI Driving Test Routes website'
 name: 'NI Driving Test Routes'
 description: 'A WooCommerce shop selling driving test route guides for Northern Ireland, built on WordPress and Elementor, which I have kept running since launch.'
 publishDate: '03 November 2024'
-homePageIdx: 11
+homePageIdx: 8
 updatedDate: '03 November 2024'
 coverImage:
   src: './cover.jpg'
@@ -13,7 +13,6 @@ links:
 tags: ['wordpress', 'seo']
 facts:
   status: 'Live'
-  license: 'Not open source (client work)'
   client: 'Test Routes NI'
   stack: ['WordPress', 'WooCommerce', 'Elementor', 'Stripe']
 shot:
@@ -30,6 +29,7 @@ The brief was straightforward. Useful content. Fast pages. A clean mobile experi
 
 > **Key Takeaways**
 >
+> - The people who use it are nervous about their test and often on a phone, so every page has to load fast on one.
 > - Each test centre's route guide is a WooCommerce product, paid for by card through Stripe.
 > - In PageSpeed Insights it scored 97 for performance on desktop and 91 on mobile, with the main content on screen in 0.7 s and 2.6 s.
 > - I've kept the site running since launch: updates, payment checks, a bonus guide with each purchase and a link to the companion app.

@@ -61,6 +61,11 @@ const projects = await Promise.all(
 				.replace(/&amp;/g, '&')
 		)
 		const { status, stack = [] } = data.facts
+		// the thing itself, one press from its close-up: the live site, or the code where there is one of it
+		const ofKind = (kind: string) => data.links.filter((link) => link.kind === kind)
+		const [live] = ofKind('live'),
+			code = ofKind('code')
+		const out = live ?? (code.length === 1 ? code[0] : undefined)
 		return {
 			id: entry.id,
 			href: entryHref(entry),
@@ -68,7 +73,8 @@ const projects = await Promise.all(
 			line: curlQuotes(data.glance.does ?? data.description),
 			tag: data.glance.tag,
 			glance: [data.glance.did, takeaways[0] ?? (status && `${status}.`)].filter(Boolean),
-			stack
+			stack,
+			out: out && { url: out.url, text: live ? 'live site' : 'code' }
 		}
 	})
 )
@@ -452,6 +458,7 @@ const names = {
 						>
 						<button class='btn line' id='closeLens' type='button'>back to the sky</button>
 						<p class='g-all'>
+							<a id='gOut' data-unit href='/projects/' target='_blank' rel='noopener'></a>
 							<a id='gAll' data-unit data-fly data-astro-prefetch='false' href='/projects/'
 								>all {all.length} projects</a
 							>

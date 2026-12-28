@@ -3,7 +3,7 @@ title: 'Green Bangla Foundation website'
 name: 'Green Bangla Foundation'
 description: 'A new WordPress site for a Bangladeshi development nonprofit, built in the block editor with few plugins, and fast on phones.'
 publishDate: '06 December 2024'
-homePageIdx: 10
+homePageIdx: 11
 updatedDate: '06 December 2024'
 coverImage:
   src: './cover.jpg'
@@ -11,7 +11,6 @@ coverImage:
 tags: ['web-development', 'wordpress', 'page-speed-optimization']
 facts:
   status: 'Delivered to the client'
-  license: 'Not open source (client work)'
   client: 'Green Bangla Foundation'
   stack: ['WordPress', 'Block editor']
 shot:

@@ -3,7 +3,7 @@ title: 'Three tiny generators that do one thing each'
 name: 'Three tiny generators'
 description: 'Three small text generators trained from scratch in PyTorch on one shared architecture: ASCII roguelike maps, cat monologues and pseudo-assembly.'
 publishDate: '08 July 2026'
-homePageIdx: 8
+homePageIdx: 9
 coverImage:
   src: './cover.webp'
   alt: 'Three terminal windows showing ASCII art, cat dialogue, and assembly code'

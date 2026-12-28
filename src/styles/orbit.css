@@ -1584,7 +1584,14 @@ textarea.fc-in {
 	contain: paint; /* the room under the rising buttons is not something to scroll to */
 }
 .g-all {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--s4);
 	margin: 0;
+}
+#gOut[hidden],
+.rw:has(> #gOut[hidden]) {
+	display: none;
 }
 .btn {
 	box-sizing: border-box; /* 44px with its line, on a link as on a button */

@@ -1180,7 +1180,7 @@ import { prefetch } from 'astro:prefetch'
 		[$('gName'), $('gLine')],
 		[...$('gList').children],
 		[$('gMeta')],
-		[$('gCase'), $('closeLens'), $('gAll')]
+		[$('gCase'), $('closeLens'), ...($('gOut').hidden ? [] : [$('gOut')]), $('gAll')]
 	]
 	const glanceParts = () => glanceBlocks().flat()
 
@@ -1223,6 +1223,11 @@ import { prefetch } from 'astro:prefetch'
 		$('gMeta').textContent = stackLine(p.stack)
 		$('gMeta').style.whiteSpace = 'pre-line'
 		$('gCase').href = p.href
+		$('gOut').hidden = !p.out
+		if (p.out) {
+			$('gOut').href = p.out.url
+			$('gOut').textContent = p.out.text
+		}
 		prefetch(p.href)
 		;['gName', 'gLine', 'gMeta'].forEach((id) => {
 			$(id).dataset.split = ''
