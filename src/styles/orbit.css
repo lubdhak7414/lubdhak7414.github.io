@@ -1621,7 +1621,7 @@ a.btn {
 
 /* ===== text rise (from the reference animation) =====
      Each word slides up out of an invisible slot under its line, with a strong ease-out
-     (fast start, long soft landing), a quick fade-in and a blur that sharpens as it settles.
+     (fast start, soft landing), and it fades in for a little longer than it moves.
      The slot is a plain clip, not a gradient mask: hundreds of masked words made the page drop frames. */
 .rw {
 	display: inline-block;
@@ -1650,10 +1650,13 @@ a.btn {
 	will-change: auto;
 }
 .ri.go {
-	animation: rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+	animation:
+		rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both,
+		focus 0.36s ease-out both,
+		clear 0.8s cubic-bezier(0.45, 0, 0.5, 1) both;
 }
 .ri.go.out {
-	animation: sink 300ms cubic-bezier(0.55, 0, 0.8, 0.2) both;
+	animation: sink 230ms cubic-bezier(0.55, 0, 0.8, 0.2) both;
 }
 @keyframes sink {
 	0% {
@@ -1668,18 +1671,29 @@ a.btn {
 	}
 }
 @keyframes rise {
-	0% {
+	from {
 		transform: translateY(105%);
-		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+/* Text stands on whole pixels, so the end of a slow landing is a last hop of one pixel; and the last trace of a blur
+   goes in one frame. So both are over while the words are still faint, and nothing shifts once they can be read. */
+@keyframes focus {
+	from {
 		filter: blur(6px);
 	}
-	45% {
-		opacity: 1;
-	}
-	100% {
-		transform: translateY(0);
-		opacity: 1;
+	to {
 		filter: blur(0);
+	}
+}
+@keyframes clear {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
 	}
 }
 /* list bullets appear with their first word */

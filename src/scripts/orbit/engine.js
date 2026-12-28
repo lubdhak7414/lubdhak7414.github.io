@@ -285,7 +285,7 @@ import { prefetch } from 'astro:prefetch'
 			;[p.x, p.y] = onLine(d.o, d.a + d.amp * Math.sin(driftT * d.w))
 		})
 	}
-	const STAR_R = 5.64 // poster px
+	const STAR_R = 5 // poster px
 	const moon = { x: P2U(30.4 * 0.62), y: P2U(30.4 * 0.785), r: 1.8 } // Sirius B: the tiny dot on the first ring
 	// the whole composition (orbits + title) is centred on screen, not the star
 	const COMP = { cx: P2U(250 - POSTER.sx), cy: P2U(367 - POSTER.sy), w: P2U(470), h: P2U(650) }
@@ -1110,7 +1110,7 @@ import { prefetch } from 'astro:prefetch'
 	}
 	// RISE, line by line. All words on a visual line rise together; each next line starts just
 	// before the previous one has eased in, so lines overlap slightly. Side-by-side items share a line.
-	const LINE_GAP = 210 // ms between lines; the 1.15 s ease-out is ~75% in by then
+	const LINE_GAP = 210 // ms between lines; the 0.5 s ease-out is all but done by then
 	function riseIn(els, startMs) {
 		const t0 = startMs || 0
 		const lines = linesOf(els),
@@ -1152,8 +1152,9 @@ import { prefetch } from 'astro:prefetch'
 		restart(all, ['go'])
 	}
 	// SINK, line by line and quick, as the camera sets off. A line that has not risen yet stays unseen.
-	const OUT_GAP = 15
-	function riseOut(els) {
+	const OUT_GAP = 6,
+		OUT_MS = 230 // as in orbit.css
+	function riseOut(els, gap = OUT_GAP) {
 		const lines = linesOf(els),
 			all = []
 		lines
@@ -1162,7 +1163,7 @@ import { prefetch } from 'astro:prefetch'
 			.forEach(([ri, o]) => ri.style.setProperty('--seen', o))
 		lines.forEach((line, k) =>
 			line.forEach((it) => {
-				const d = (k * OUT_GAP) / 1000 + 's'
+				const d = (k * gap) / 1000 + 's'
 				it.ri.style.animationDelay = d
 				all.push(it.ri)
 				if (it.li) {
@@ -1173,7 +1174,7 @@ import { prefetch } from 'astro:prefetch'
 		)
 		all.forEach((x) => x.classList.add('go'))
 		restart(all, ['out'])
-		return lines.length * OUT_GAP + 300
+		return lines.length * gap + OUT_MS
 	}
 	const glanceBlocks = () => [
 		[$('gName'), $('gLine')],
@@ -1228,7 +1229,7 @@ import { prefetch } from 'astro:prefetch'
 		})
 	}
 
-	const TEXT_AT = 0.62 // the panel text starts at this point of the zoom-in (it settles at 1.0)
+	const TEXT_AT = 0.72 // the panel text starts at this point of the zoom-in (it settles at 1.0)
 	function openLens(p) {
 		if (mode !== 'sky') return
 		focus = p
@@ -1488,7 +1489,7 @@ import { prefetch } from 'astro:prefetch'
 		},
 		about() {
 			aboutEl.inert = true
-			const out = riseOut([...aboutRight(), ...aboutLeft()])
+			const out = riseOut([...aboutRight(), ...aboutLeft()], 2) // all but at once: the edge of the star is on its way
 			setTimeout(() => aboutEl.classList.remove('on'), D(out))
 		},
 		writing() {
@@ -1551,7 +1552,7 @@ import { prefetch } from 'astro:prefetch'
 		direct = from !== 'projects' && to !== 'projects'
 		zoomTo(from, to, ms)
 		// (about has further to grow from the constellation, and its text waits for the star to be there)
-		const at = to === 'projects' ? 0.88 : from === 'writing' ? 0.82 : 0.7
+		const at = to === 'projects' ? 0.88 : from === 'writing' ? 0.86 : 0.76
 		setTimeout(showText[to], D(ms * at))
 		setTimeout(
 			() => {
@@ -1691,7 +1692,7 @@ import { prefetch } from 'astro:prefetch'
 			parK.set(1, ms, easeInOutCubic)
 		}
 		if (to === 'work') fcEnter()
-		else if (!p) setTimeout(showText[to], D(ms * (to === 'about' ? 0.7 : TEXT_AT)))
+		else if (!p) setTimeout(showText[to], D(ms * (to === 'about' ? 0.76 : TEXT_AT)))
 		setTimeout(
 			() => {
 				mode = p ? at : to
@@ -3713,7 +3714,11 @@ import { prefetch } from 'astro:prefetch'
 				ctx.stroke()
 			}
 		}
-		drawStars(bgStars, day * (1 - g))
+		// (leaving the writing, they are gone before they can move behind its words)
+		drawStars(
+			bgStars,
+			day * (gateAt === 'writing' && mode === 'gather' ? 1 - clamp(g * 40) : 1 - g)
+		)
 		drawStars(nightStars, 1 - day)
 
 		// ---- the star, its tiny moon (Sirius B), and the planets (the projects) ----
@@ -3731,7 +3736,7 @@ import { prefetch } from 'astro:prefetch'
 			ce.x,
 			ce.y,
 			lerp(starR + Math.min(2.6 * k, 8), big * 0.26, burst),
-			lerp(26 * k * (1 + 0.45 * starHover.v) + 16 * farK.v, big, burst) * shoot,
+			lerp(4.6 * STAR_R * k * (1 + 0.45 * starHover.v) + 16 * farK.v, big, burst) * shoot,
 			(W < 900 ? 30 : 62) + 6000 * burst,
 			0.85 * lerp(1, 0.12, lens.v) * (1 - g),
 			now

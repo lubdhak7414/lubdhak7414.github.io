@@ -1974,9 +1974,18 @@ html .expressive-code .copy :is(button, div) {
 	display: none;
 }
 /* the sections' own dots are in the air; the line between them draws in once they have landed */
-.lifted :is(.toc a, .bits i, .row-dot, .prose > h2)::before,
+:is(.toc a, .prose > h2)::before {
+	transition:
+		border-color 0.15s ease,
+		opacity 0.18s linear;
+}
+:is(.bits i, .row-dot) {
+	transition: opacity 0.18s linear;
+}
+.lifted :is(.toc a, .prose > h2)::before,
 .lifted :is(.bits i, .row-dot) {
-	visibility: hidden;
+	opacity: 0;
+	transition: none;
 }
 .toc li::after {
 	transform-origin: 50% 0;

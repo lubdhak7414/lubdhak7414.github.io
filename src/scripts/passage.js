@@ -6,20 +6,29 @@
 // dot in the contents and stays there while the page is read; what is left goes up to be the star in the menu.
 // Leaving, the pieces fly home and each one makes the circle larger. A page without sections (the lists) has
 // the whole circle go up to the star and come down again.
+// Nothing is drawn over words that can be read: leaving, the text goes first and the pieces set off after it;
+// arriving, each part of the page appears when the last piece has passed the place where it stands.
 // The home page draws its own half (orbit/engine.js); look: .passage in app.css.
 import { bezier, clamp } from './ease.js'
 import { lensAt } from './lens.js'
 
 const DOT = { x: 0.5, y: 0.42, r: 10 } // as in engine.js
-const OUT_MS = 520,
-	IN_MS = 600
+const OUT_MS = 460,
+	IN_MS = 520,
+	HOLD = 190 // leaving: the head start of the text
 const CAMERA = bezier(0.7, 0, 0.3, 1),
 	RISE = 'cubic-bezier(0.16, 1, 0.3, 1)',
-	SINK = 'cubic-bezier(0.5, 0, 0.9, 0.4)'
+	SINK = [0.4, 0, 0.9, 0.6],
+	SINK_MS = 230,
+	SINK_TO = 0.84,
+	FADE = 'cubic-bezier(0.45, 0, 0.5, 1)',
+	MOVE_MS = 220,
+	RISE_MS = 480,
+	SHIFT = 10 // how far a block moves as it appears, px
 // The pieces leave and land on a bell: a few, then most of them, then the last few. The circle shrinks and
 // grows on the same bell, so every piece is a part of it.
-const SPLIT = { ms: 900, sigma: 70, ease: bezier(0.2, 0.7, 0.2, 1) }, // launched hard, lands softly
-	MERGE = { ms: 430, sigma: 48, ease: bezier(0.55, 0, 0.9, 0.45) }, // faster all the way in
+const SPLIT = { ms: 640, sigma: 50, ease: bezier(0.2, 0.7, 0.2, 1) }, // launched hard, lands softly
+	MERGE = { ms: 380, sigma: 40, ease: bezier(0.55, 0, 0.9, 0.45) }, // faster all the way in
 	Z0 = 2.3, // where the bell starts and ends
 	MOST = 14 // more sections than this only fade in and out
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -65,14 +74,15 @@ function dots(b, leaving) {
 			x: r.left - b.left + 7.5,
 			y: r.top - b.top + top + 7.5,
 			r: 3,
-			tone: getComputedStyle(a).getPropertyValue('--dot')
+			tone: rgb(getComputedStyle(a).getPropertyValue('--dot'))
 		}
 	})
 	if (!all.length) {
 		const marks = seen('.bits i, .row-dot').map((el) => ({
 			...centre(el, b),
 			r: 3,
-			tone: getComputedStyle(el).color
+			tone: rgb(getComputedStyle(el).color),
+			flows: true // it scrolls with the page
 		}))
 		const onScreen = marks.some((m) => m.y > 0 && m.y < innerHeight)
 		// read past the head: the headings themselves let go of their dots
@@ -99,9 +109,17 @@ function dots(b, leaving) {
 }
 
 // ---- the drawing ----
-const ink = '#000'
+// a colour as three numbers, whatever way it is written
+function rgb(colour) {
+	const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+	c.fillStyle = colour.trim()
+	c.fillRect(0, 0, 1, 1)
+	return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+}
+const BLACK = [0, 0, 0]
+const DOTS_IN = 180 // as in app.css
 let raf = 0,
-	run = null // the move that is on screen: { pieces, core, pose(ms), ms, then }
+	run = null // the move that is on screen: { pieces, core(ms), ms, landed, then }
 function paint(now) {
 	if (!run) return
 	const canvas = stage()?.querySelector('canvas')
@@ -120,10 +138,12 @@ function paint(now) {
 	const c = canvas.getContext('2d')
 	c.setTransform(dpr, 0, 0, dpr, 0, 0)
 	c.clearRect(0, 0, w, h)
+	// landed: the page's own dots come in under these, and then these go, so nothing is swapped in one frame
+	if (run.landed && ms >= run.landed) root.classList.remove('lifted')
+	c.globalAlpha = run.landed ? 1 - clamp((ms - run.landed - DOTS_IN) / DOTS_IN) : 1
 	run.pieces.forEach((d) => piece(c, d, ms))
 	const core = run.core(ms)
-	c.fillStyle = ink
-	c.globalAlpha = 1
+	c.fillStyle = '#000'
 	c.beginPath()
 	c.arc(core.x, core.y, Math.max(0, core.r), 0, 7)
 	c.fill()
@@ -132,46 +152,70 @@ function paint(now) {
 	else raf = requestAnimationFrame(paint)
 }
 // one shape that changes as it goes: the faster, the longer, thinner and lighter; at rest exactly a round dot
-function piece(c, d, ms) {
-	const p = d.at(ms)
-	if (p.k <= 0) return
-	const q = d.at(ms - 16.7),
+function shape(d, ms) {
+	const p = d.at(ms),
+		q = d.at(ms - 16.7),
 		vx = p.x - q.x,
 		vy = p.y - q.y,
-		speed = Math.hypot(vx, vy),
-		long = Math.min(150, speed * 1.15, Math.hypot(p.x - d.home.x, p.y - d.home.y) / 2),
-		size = mix(2.4, d.r, p.k),
+		speed = Math.hypot(vx, vy)
+	return {
+		...p,
+		speed,
+		a: Math.atan2(vy, vx),
+		long: Math.min(150, speed * 1.15, Math.hypot(p.x - d.home.x, p.y - d.home.y) / 2)
+	}
+}
+function piece(c, d, ms) {
+	const { x, y, k, speed, a, long } = shape(d, ms)
+	if (k <= 0) return
+	const size = mix(2.4, d.r, k),
 		thick = Math.max(0.7, size / (1 + speed * 0.035)),
-		a = Math.atan2(vy, vx),
-		light = 1 / (1 + speed * 0.045)
+		light = 1 / (1 + speed * 0.045),
+		// it takes on the tone of its place in the list as it lands: black where read, grey where not
+		settle = d.tone ? clamp((k - 0.9) / 0.1) : 0,
+		tone = BLACK.map((v, i) => Math.round(mix(v, d.tone?.[i] ?? 0, settle)))
 	c.beginPath()
 	if (long > 0.3) {
 		const tail = c.createLinearGradient(
-			p.x,
-			p.y,
-			p.x - Math.cos(a) * long * 2,
-			p.y - Math.sin(a) * long * 2
+			x,
+			y,
+			x - Math.cos(a) * long * 2,
+			y - Math.sin(a) * long * 2
 		)
-		tail.addColorStop(0, `rgba(0,0,0,${light})`)
-		tail.addColorStop(1, `rgba(0,0,0,${light * (1 - clamp(speed / 4))})`)
+		tail.addColorStop(0, `rgba(${tone},${light})`)
+		tail.addColorStop(1, `rgba(${tone},${light * (1 - clamp(speed / 4))})`)
 		c.fillStyle = tail
-		c.ellipse(p.x - Math.cos(a) * long, p.y - Math.sin(a) * long, long + thick, thick, a, 0, 7)
+		c.ellipse(x - Math.cos(a) * long, y - Math.sin(a) * long, long + thick, thick, a, 0, 7)
 	} else {
-		c.fillStyle = ink
-		c.arc(p.x, p.y, size, 0, 7)
+		c.fillStyle = `rgb(${tone})`
+		c.arc(x, y, size, 0, 7)
 	}
-	// it takes on the tone of its place in the list as it lands: black where read, grey where not
-	const settle = d.tone ? clamp((p.k - 0.9) / 0.1) : 0
-	c.globalAlpha = 1 - settle
 	c.fill()
-	if (settle) {
-		c.globalAlpha = settle
-		c.fillStyle = d.tone
-		c.beginPath()
-		c.arc(p.x, p.y, size, 0, 7)
-		c.fill()
+}
+/**
+ * When each of these boxes is clear of the move for good, in ms from its start: the last moment something is
+ * drawn over it. A piece that has all but landed is in its own place, and over nothing.
+ */
+function clearFrom(boxes, { pieces, core, ms }) {
+	const last = boxes.map(() => 0),
+		over = (x, y, r, t) =>
+			boxes.forEach((q, i) => {
+				if (x > q.left - r && x < q.right + r && y > q.top - r && y < q.bottom + r) last[i] = t
+			})
+	const end = core(ms)
+	for (let t = 0; t <= ms; t += 8) {
+		const c = core(t)
+		if (Math.hypot(c.x - end.x, c.y - end.y) > 2) over(c.x, c.y, c.r + 2, t)
+		pieces.forEach((d) => {
+			const p = shape(d, t)
+			if (p.k <= 0 || Math.hypot(p.x - d.x, p.y - d.y) < 2) return
+			for (let i = 0; i <= 8; i++) {
+				const back = (p.long * i) / 4
+				over(p.x - Math.cos(p.a) * back, p.y - Math.sin(p.a) * back, 4, t)
+			}
+		})
 	}
-	c.globalAlpha = 1
+	return last
 }
 function play(move) {
 	run?.then?.()
@@ -196,11 +240,12 @@ function wipe() {
 /** The pieces' launches and hits: n moments on the bell, the middle of it c ms from the start. */
 const hits = (n, c, sigma) => Array.from({ length: n }, (_, i) => c + bellAt((i + 0.5) / n) * sigma)
 
-/** The parts of the page that are on screen, in reading order. */
+/** The parts of the page that are on screen, in reading order: the contents line by line, the rest in blocks. */
 function parts() {
 	const all = []
 	document.querySelectorAll('.rail > *, .main > *, .column > .foot').forEach((el) => {
 		if (el.matches('.doc, #posts')) all.push(...el.children)
+		else if (el.matches('.toc')) all.push(...el.querySelectorAll('.toc-head, li'))
 		else all.push(el)
 	})
 	return all.filter((el) => {
@@ -246,26 +291,31 @@ async function gatherNow(to) {
 	const sunk = page.animate(
 		[
 			{ opacity: 1, transform: 'none' },
-			{ opacity: 0, transform: 'scale(0.6)' }
+			{ opacity: 0, transform: `scale(${SINK_TO})` }
 		],
-		{ duration: OUT_MS * 0.8, easing: SINK, fill: 'forwards' }
+		{ duration: SINK_MS, easing: `cubic-bezier(${SINK})`, fill: 'forwards' }
 	)
-	const c = MERGE.ms + Z0 * MERGE.sigma,
+	const hold = before || waiting ? 0 : HOLD, // what is in the air already does not stop
+		c = hold + MERGE.ms + Z0 * MERGE.sigma,
 		hit = hits(from.length, c, MERGE.sigma),
 		start = core ?? (from.length ? { x: b.x, y: b.y, r: 0 } : (star ?? { x: b.x, y: b.y, r: 0 }))
+	// until they leave, the pieces keep their places in the shrinking page
+	const sink = bezier(...SINK),
+		shrunk = (ms) => (before ? 1 : mix(1, SINK_TO, sink(clamp(ms / SINK_MS))))
 	const drawn = play({
-		ms: from.length ? c + Z0 * MERGE.sigma : OUT_MS,
+		ms: from.length ? c + Z0 * MERGE.sigma : hold + OUT_MS,
 		pieces: from.map((d, i) => ({
 			...d,
 			home: b,
-			tone: '',
+			tone: null,
 			at(ms) {
-				const k = 1 - MERGE.ease(clamp((ms - hit[i] + MERGE.ms) / MERGE.ms))
-				return { x: mix(b.x, d.x, k), y: mix(b.y, d.y, k), k }
+				const k = 1 - MERGE.ease(clamp((ms - hit[i] + MERGE.ms) / MERGE.ms)),
+					far = k * shrunk(ms)
+				return { x: mix(b.x, d.x, far), y: mix(b.y, d.y, far), k }
 			}
 		})),
 		core(ms) {
-			const k = CAMERA(clamp(ms / OUT_MS)),
+			const k = CAMERA(clamp((ms - hold) / OUT_MS)),
 				full = from.length ? Math.sqrt(bell((ms - c) / MERGE.sigma)) : k
 			return { x: mix(start.x, b.x, k), y: mix(start.y, b.y, k), r: mix(start.r, DOT.r, full) }
 		}
@@ -299,45 +349,71 @@ export function open() {
 		c = Z0 * SPLIT.sigma,
 		start = hits(n, c, SPLIT.sigma),
 		up = n ? c : 0 // the rest of it leaves for the menu when most of the pieces are out
-	root.classList.toggle('lifted', n > 0)
-	play({
-		ms: Math.max(up + IN_MS, n && start[n - 1] + SPLIT.ms),
-		pieces: to.map((d, i) => ({
-			...d,
-			home: b,
-			at(ms) {
-				const k = SPLIT.ease(clamp((ms - start[i]) / SPLIT.ms))
-				return { x: mix(b.x, d.x, k), y: mix(b.y, d.y, k), k }
+	const scrolled = scrollY,
+		move = {
+			ms: Math.max(up + IN_MS, n && start[n - 1] + SPLIT.ms),
+			pieces: to.map((d, i) => ({
+				...d,
+				home: b,
+				at(ms) {
+					const k = SPLIT.ease(clamp((ms - start[i]) / SPLIT.ms)),
+						y = d.flows ? d.y - scrollY + scrolled : d.y
+					return { x: mix(b.x, d.x, k), y: mix(b.y, y, k), k }
+				}
+			})),
+			core(ms) {
+				const k = CAMERA(clamp((ms - up) / IN_MS)),
+					left = n ? mix(DOT.r, 4, bell((ms - c) / SPLIT.sigma)) : DOT.r
+				return { x: mix(b.x, star.x, k), y: mix(b.y, star.y, k), r: mix(left, star.r, k) }
 			}
-		})),
-		core(ms) {
-			const k = CAMERA(clamp((ms - up) / IN_MS)),
-				left = n ? mix(DOT.r, 4, bell((ms - c) / SPLIT.sigma)) : DOT.r
-			return { x: mix(b.x, star.x, k), y: mix(b.y, star.y, k), r: mix(left, star.r, k) }
 		}
-	}).then(() => {
+	// block by block, out of the circle: down from it below, up from it above. Each waits for its place to be clear
+	const all = parts(),
+		clear = clearFrom(
+			all.map((el) => {
+				const { left, right, top, bottom } = el.getBoundingClientRect()
+				return {
+					left: left - b.left + (el.matches('.toc li') ? 20 : 0), // its dot lands beside the words
+					right: right - b.left,
+					top: top - b.top - SHIFT,
+					bottom: bottom - b.top + SHIFT
+				}
+			}),
+			move
+		)
+	// the word over the contents comes with the first of its lines
+	const first = all.findIndex((el) => el.matches('.toc li'))
+	if (first > 0) clear[first - 1] = Math.max(clear[first - 1], clear[first] - 50)
+	let next = 200,
+		shown = 0 // when the contents are there: their dots are part of them, so they come in after that
+	all.forEach((el, i) => {
+		const line = !!el.closest('.toc'),
+			delay = line ? Math.max(200, clear[i]) : (next = Math.max(next, clear[i]))
+		if (line) shown = Math.max(shown, delay + RISE_MS)
+		else next += 50
+		const from = el.getBoundingClientRect().top > innerHeight * hub.y ? -SHIFT : SHIFT
+		// Text stands on whole pixels, so the end of a slow landing is a last hop of one pixel. The move is over
+		// while the words are still faint, and nothing shifts once they can be read.
+		el.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], {
+			duration: MOVE_MS,
+			delay,
+			easing: RISE,
+			fill: 'backwards'
+		})
+		el.animate([{ opacity: 0 }, { opacity: 1 }], {
+			duration: RISE_MS,
+			delay,
+			easing: FADE,
+			fill: 'backwards'
+		})
+	})
+	root.classList.toggle('lifted', n > 0)
+	const landed = Math.max(move.ms, shown)
+	play({ ...move, landed, ms: landed + 2 * DOTS_IN }).then(() => {
 		if (run || root.classList.contains('passing')) return // it was turned round
 		root.classList.remove('opening', 'lifted')
 		wipe()
 	})
-	// block by block, out of the circle: down from it below, up from it above
-	parts().forEach((el, i) =>
-		el.animate(
-			[
-				{
-					opacity: 0,
-					transform: `translateY(${el.getBoundingClientRect().top > innerHeight * hub.y ? -22 : 22}px)`
-				},
-				{ opacity: 1, transform: 'none' }
-			],
-			{
-				duration: 720,
-				delay: (n ? 280 : 240) + Math.min(i, 6) * 60,
-				easing: RISE,
-				fill: 'backwards'
-			}
-		)
-	)
 }
 
 /** The first opening after a full load, unless another page was asked for already. */
