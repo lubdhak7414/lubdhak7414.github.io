@@ -461,7 +461,10 @@ const names = {
 
 				<div class='sent' id='sent' role='status'>
 					<p>your email app should be open with the note ready to send.</p>
-					<p data-unit>if it isn’t, write to <a id='sentTo' href={`mailto:${email}`}>{email}</a></p>
+					<p data-unit>
+						if it isn’t, <button id='sentCopy' type='button'>copy the note</button> and send it to
+						<a id='sentTo' href={`mailto:${email}`}>{email}</a>
+					</p>
 				</div>
 			</Later>
 		</main>

@@ -10,7 +10,7 @@ coverImage:
 
 For CSE 437 at BRAC University I built a pipeline that predicts La Liga matches as a home win, a draw or an away win. The course wanted that three-way classification, so that's the target throughout.
 
-My notes from the project cover the design in detail but don't record a single result. The code isn't on this machine either. So for this post I rebuilt the pipeline from the notes, ran it on public data and scored it properly. Every result below comes from that rebuild, run on 23 October 2026.
+My notes from the project cover the design in detail but don't record a single result. So for this post I rebuilt the pipeline from the notes, ran it on public data and scored it properly. Every result below comes from that rebuild, run on 23 October 2026.
 
 > **Key Takeaways**
 >

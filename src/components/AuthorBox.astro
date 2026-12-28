@@ -2,6 +2,12 @@
 import { Image } from 'astro:assets'
 import avatar from '@/assets/face.png'
 import { siteConfig } from '@/site-config'
+
+interface Props {
+	/** an article about work for clients: it ends with the way to ask for the same */
+	client?: boolean
+}
+const { client } = Astro.props
 ---
 
 {/* data-nosnippet keeps the boilerplate bio out of Google's SERP snippets. */}
@@ -10,5 +16,13 @@ import { siteConfig } from '@/site-config'
 	<div>
 		<p class='author-name'>written by <a href='/about/' set:text={siteConfig.author} /></p>
 		<p class='author-bio'>{siteConfig.bio}</p>
+		{
+			client && (
+				<p class='author-ask'>
+					Is your own site hacked, broken or due for a move? See{' '}
+					<a href='/what-i-can-help-with/'>what i can help with</a>.
+				</p>
+			)
+		}
 	</div>
 </div>

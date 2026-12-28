@@ -2745,6 +2745,8 @@ import { prefetch } from 'astro:prefetch'
 		fcList.querySelectorAll('.fc-row').forEach((b, i) => {
 			const done = fc.ans[i] != null
 			b.classList.toggle('cur', i === fc.cur && !launching)
+			if (i === fc.cur) b.setAttribute('aria-current', 'step')
+			else b.removeAttribute('aria-current')
 			b.classList.toggle('done', done)
 			b.disabled = !(done || i <= fc.reached) || i === fc.cur
 		})
@@ -3070,6 +3072,7 @@ import { prefetch } from 'astro:prefetch'
 		sentGoing = false
 	function launch() {
 		sentTo.href = mailtoHref()
+		sentCopy.textContent = 'copy the note'
 		mode = 'launch'
 		fcBody.forEach((x) => (x.inert = true))
 		navEl.classList.remove('on')
@@ -3132,16 +3135,30 @@ import { prefetch } from 'astro:prefetch'
 		if (!document.hidden && launching?.sent) finishLaunch()
 		sentStay()
 	})
+	const noteText = () => {
+		const a = fc.ans
+		return [
+			'what for: ' + (a[0] || '-'),
+			'details: ' + (a[1] || '-'),
+			'when: ' + (a[2] || '-'),
+			'note: ' + (a[3] || '-'),
+			'',
+			'from: ' + fc.name + ' (' + fc.email + ')'
+		].join('\n')
+	}
+	// no mail app: the note is still theirs to send
+	const sentCopy = $('sentCopy')
+	sentCopy.addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(noteText())
+			sentCopy.textContent = 'note copied'
+		} catch {
+			sentCopy.textContent = 'copying is blocked here'
+		}
+		sentStay()
+	})
 	function mailtoHref() {
 		const a = fc.ans,
-			lines = [
-				'what for: ' + (a[0] || '-'),
-				'details: ' + (a[1] || '-'),
-				'when: ' + (a[2] || '-'),
-				'note: ' + (a[3] || '-'),
-				'',
-				'from: ' + fc.name + ' (' + fc.email + ')'
-			],
 			// a mail link wants whole line breaks, and half a character would stop it
 			enc = (t) => encodeURIComponent((t.toWellFormed?.() ?? t).replace(/\r?\n/g, '\r\n'))
 		return (
@@ -3150,7 +3167,7 @@ import { prefetch } from 'astro:prefetch'
 			'?subject=' +
 			enc('flight check · ' + (a[0] || 'hello')) +
 			'&body=' +
-			enc(lines.join('\n'))
+			enc(noteText())
 		)
 	}
 	function finishLaunch() {
@@ -3850,5 +3867,5 @@ import { prefetch } from 'astro:prefetch'
 	else if (PLACES[first])
 		arrive(PLACES[first], null, location.hash.startsWith('#writing/') && farFocus)
 	else if (lit) arrive('projects')
-	else setTimeout(anyStart, 6000)
+	else setTimeout(anyStart, RM ? 0 : 6000) // reduced motion: there is nothing to wait for
 })()

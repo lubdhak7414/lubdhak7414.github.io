@@ -354,7 +354,8 @@ button {
 	margin: 2px 0 18px;
 }
 /* the text links of every place here: the underline of every other page */
-:is(.s-all, .fc-mail, .g-all, .sent) a {
+:is(.s-all, .fc-mail, .g-all, .sent) a,
+.sent button {
 	display: inline-block;
 	padding: var(--s1) 0;
 	font-size: var(--t-ui);
@@ -368,7 +369,8 @@ button {
 		color 150ms ease,
 		text-decoration-color 150ms ease;
 }
-:is(.s-all, .fc-mail, .g-all, .sent) a:hover {
+:is(.s-all, .fc-mail, .g-all, .sent) a:hover,
+.sent button:hover {
 	color: var(--text);
 	text-decoration-color: currentColor;
 }
@@ -1439,7 +1441,13 @@ textarea.fc-in {
 .sent.on {
 	opacity: 1;
 }
-.sent.on a {
+.sent button {
+	border: 0;
+	background: none;
+	font-family: inherit;
+	cursor: pointer;
+}
+.sent.on :is(a, button) {
 	pointer-events: auto;
 }
 @media (max-height: 760px) and (min-width: 720px) {

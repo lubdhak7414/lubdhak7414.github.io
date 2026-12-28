@@ -8,7 +8,9 @@ coverImage:
 tags: ['wordpress', 'security', 'php', 'incident-response']
 ---
 
-We spent three hours last Tuesday pulling apart a compromised e-commerce site. The symptom was glaring. The frontend of the store was plastered with Indonesian gambling posts pushing "Demo Slot Tema Asia" and "Slot Deposit 5000".
+_The client isn't named, and what could identify them is covered in the screenshots._
+
+We spent three hours pulling apart a compromised e-commerce site. The symptom was glaring. The frontend of the store was plastered with Indonesian gambling posts pushing "Demo Slot Tema Asia" and "Slot Deposit 5000".
 
 ![The storefront overrun with slot spam posts injected by the attacker](./spam-frontend.jpg)
 

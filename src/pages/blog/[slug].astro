@@ -9,9 +9,20 @@ export const getStaticPaths = (async () => {
 	const posts = sortByPublishDate(await getAllPosts())
 	const items = writingItems(posts)
 	const allSeries = getSeries(posts)
-	// "Read next" is the next older article, wrapping round to the newest. Inside a series it is the
-	// next part instead, and `prev` the part before.
+	// "Read next" is the article closest in subject: the one that shares the most tags, where a tag few articles
+	// have counts for more. With none in common it is the next older one, wrapping round to the newest. Inside a
+	// series it is the next part instead, and `prev` the part before.
 	const single = items.flatMap((item) => (item.kind === 'post' ? [item.entry] : []))
+	const uses = (tag: string) => single.filter((post) => post.data.tags.includes(tag)).length
+	const closest = (entry: (typeof single)[number]) => {
+		const i = single.findIndex((post) => post.id === entry.id)
+		const others = [...single.slice(i + 1), ...single.slice(0, i)]
+		const shared = (post: typeof entry) =>
+			post.data.tags
+				.filter((tag) => entry.data.tags.includes(tag))
+				.reduce((sum, tag) => sum + 1 / uses(tag), 0)
+		return others.reduce((best, post) => (shared(post) > shared(best) ? post : best), others[0])
+	}
 	return posts.map((entry) => {
 		const series = allSeries.find((s) => s.name === entry.data.series)
 		if (series) {
@@ -21,10 +32,9 @@ export const getStaticPaths = (async () => {
 				props: { entry, series, next: series.parts[at + 1], prev: series.parts[at - 1] }
 			}
 		}
-		const i = single.findIndex((post) => post.id === entry.id)
 		return {
 			params: { slug: entry.id },
-			props: { entry, series: undefined, next: single[(i + 1) % single.length], prev: undefined }
+			props: { entry, series: undefined, next: closest(entry), prev: undefined }
 		}
 	})
 }) satisfies GetStaticPaths

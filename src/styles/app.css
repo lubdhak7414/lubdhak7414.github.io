@@ -367,6 +367,8 @@
 			.prose,
 			.proof-links,
 			.author-name,
+			.author-ask,
+			.doc-meta,
 			.series-course,
 			.series-jump,
 			.reach-else,
@@ -1141,6 +1143,12 @@
 	.author-name {
 		font-size: var(--t-base);
 		font-weight: 500;
+	}
+	.author-ask {
+		margin-top: var(--s2);
+		font-size: var(--t-note);
+		line-height: var(--lh-text);
+		color: var(--text);
 	}
 	.author-bio {
 		max-width: var(--measure);

@@ -226,6 +226,7 @@ const blogPostingSchema = {
 			<h1 class='doc-title' set:text={typeset(tidyTitle(title))} />
 			<p class='doc-lede' set:text={typeset(description)} />
 			<p class='doc-meta'>
+				<a href='/about/' rel='author' set:text={siteConfig.author} />
 				<time datetime={isoDate(publishDate)} set:text={when} />
 			</p>
 		</header>
@@ -245,7 +246,7 @@ const blogPostingSchema = {
 		}
 		<TOC headings={headings} variant='drawer' />
 		<div class='prose' set:html={content} />
-		<AuthorBox />
+		<AuthorBox client={post.data.tags.includes('wordpress')} />
 	</article>
 	{
 		series && place ? (

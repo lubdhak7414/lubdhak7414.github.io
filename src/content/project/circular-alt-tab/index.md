@@ -15,7 +15,7 @@ links:
       url: 'https://github.com/lubdhak7414/CircularAltTab-KWin',
       kind: 'code'
     }
-  - { label: 'KDE Store page', url: 'https://www.opendesktop.org/p/2362960/', kind: 'store' }
+  - { label: 'KDE Store page', url: 'https://store.kde.org/p/2362960/', kind: 'store' }
 facts:
   status: 'Published on the KDE Store'
   license: 'GPLv3'
