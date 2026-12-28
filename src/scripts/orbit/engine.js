@@ -2162,6 +2162,13 @@ import { prefetch } from 'astro:prefetch'
 	}
 
 	// ---- launch state ----
+	// in ms from the moment the form goes, which is SEND_MS after the press
+	const SEND_MS = 240,
+		LAUNCH = { count: 920, beat: 530, ignite: 2400, lift: 2700, rise: 2150, end: 4950 }
+	// The mail app opens this long after the press: with the rocket on its way up, and while the press still counts,
+	// or the browser asks first or does nothing. Chrome and Firefox let it count for 5 s. Safari, and every browser
+	// on an iPhone, lets a timer act for a press for 1 s (and userActivation.isActive does not know about that).
+	const MAIL_MS = navigator.vendor.startsWith('Apple') ? 700 : 3800
 	let launching = null,
 		smoke = [],
 		lastSmoke = 0
@@ -2172,11 +2179,12 @@ import { prefetch } from 'astro:prefetch'
 	function launchState(now) {
 		if (!launching) return null
 		const t = now - launching.t0
-		const liftP = clamp((t - 4300) / 2600)
+		const { ignite, lift: go, rise, end } = LAUNCH
+		const liftP = clamp((t - go) / rise)
 		const lift = 30 * easeInCubic(liftP)
-		const vel = (30 * 3 * liftP * liftP) / 2.6 // units per second
-		const ign = clamp((t - 3600) / 260)
-		if (t > 3600 && t < 6100 && now - lastSmoke > 110) {
+		const vel = (30 * 3 * liftP * liftP) / (rise / 1000) // units per second
+		const ign = clamp((t - ignite) / 260)
+		if (t > ignite && t < go + 0.7 * rise && now - lastSmoke > 110) {
 			smoke.push(now)
 			lastSmoke = now
 		}
@@ -2189,8 +2197,11 @@ import { prefetch } from 'astro:prefetch'
 			camLift: 0.5 * lift,
 			pitchAdd: -0.3 * easeInCubic(liftP),
 			zoomMul: 1 - 0.12 * liftP,
-			shake: t > 3600 && t < 6600 ? (0.5 + 1.4 * clamp((t - 3600) / 600)) * (1 - 0.6 * liftP) : 0,
-			fade: 1 - clamp((t - 6200) / 800)
+			shake:
+				t > ignite && t < go + 0.9 * rise
+					? (0.5 + 1.4 * clamp((t - ignite) / 600)) * (1 - 0.6 * liftP)
+					: 0,
+			fade: 1 - clamp((t - end + 700) / 700)
 		}
 	}
 
@@ -2964,14 +2975,14 @@ import { prefetch } from 'astro:prefetch'
 			if (mode !== 'work') return // left for another place in the meantime
 			startScan(i)
 			updateRows()
-			const out = riseOut(stageParts())
 			if (i === 4) {
-				launch(out)
+				launch()
 				return
 			}
+			const out = riseOut(stageParts())
 			const ni = fc.ans.findIndex((x, j) => j > i && x == null)
 			moveToStep(ni < 0 ? 4 : ni, out)
-		}, D(240))
+		}, D(SEND_MS))
 	}
 	function moveToStep(ni, out) {
 		fc.cur = ni
@@ -3047,43 +3058,72 @@ import { prefetch } from 'astro:prefetch'
 		ay: hub.y
 	})
 	// ---- launch ----
-	function launch(out) {
+	const sentEl = $('sent'),
+		sentTo = $('sentTo'),
+		sentParts = [...sentEl.children] // as they are now: rising wraps them, and the wrapper is not a text to split
+	let countdown = [],
+		sentTimer
+	function launch() {
 		mode = 'launch'
 		navEl.classList.remove('on')
 		navEl.classList.add('away') // from the first paint too, where it stands without .on
 		island.close()
+		sentOff()
+		sentTo.href = mailtoHref()
+		setTimeout(
+			() => {
+				if (launching) launching.sent = true
+				sentTo.click()
+			},
+			D(MAIL_MS - SEND_MS)
+		)
 		if (RM) {
+			riseOut(stageParts())
 			finishLaunch()
 			return
 		}
-		const now = performance.now()
-		setTimeout(() => {
-			riseOut(rowParts())
-			fcSky.classList.add('gone')
-			maskK.set(0, 1200, easeInOutCubic)
-			const p = Object.assign(
-				{ fx: 0, fy: 1.9, fz: 0, yaw: rkc.yaw.v + 0.6, pitch: -0.16, roll: 0, zoom: 0.9 },
-				anchorFor(true)
-			)
-			rkSet(p, 1800)
-		}, out)
-		launching = { t0: now + out }
+		// everything goes at once, and the camera sets off with it
+		riseOut([...stageParts(), ...rowParts()])
+		fcSky.classList.add('gone')
+		maskK.set(0, 950, easeInOutCubic)
+		rkSet(
+			{
+				fx: 0,
+				fy: 1.9,
+				fz: 0,
+				yaw: rkc.yaw.v + 0.6,
+				pitch: -0.16,
+				roll: 0,
+				zoom: 0.9,
+				...anchorFor(true)
+			},
+			1300
+		)
+		launching = { t0: performance.now(), sent: false }
 		smoke = []
-		const num = $('fcNum')
+		const num = $('fcNum'),
+			{ count, beat } = LAUNCH
+		num.textContent = ''
 		fcCount.classList.add('on')
-		const say = (txt, at, sinkAt) => {
-			setTimeout(() => {
-				num.textContent = txt
-				delete num.dataset.split
-				riseIn([num], 0)
-			}, out + at)
-			setTimeout(() => riseOut([num]), out + sinkAt)
-		}
-		say('3', 1700, 2280)
-		say('2', 2400, 2980)
-		say('1', 3100, 3620)
-		say('lift-off', 3700, 4900)
+		const say = (txt, at, stay) =>
+			countdown.push(
+				setTimeout(() => {
+					num.textContent = txt
+					delete num.dataset.split
+					riseIn([num], 0)
+				}, at),
+				setTimeout(() => riseOut([num]), at + stay)
+			)
+		say('3', count, beat - 100)
+		say('2', count + beat, beat - 100)
+		say('1', count + 2 * beat, beat - 60)
+		say('lift-off', count + 3 * beat, 640)
 	}
+	// Back from the mail app before the rocket was gone (a phone stops the page meanwhile): straight to the start
+	document.addEventListener('visibilitychange', () => {
+		if (!document.hidden && launching?.sent) finishLaunch()
+		sentStay()
+	})
 	function mailtoHref() {
 		const a = fc.ans,
 			lines = [
@@ -3104,8 +3144,9 @@ import { prefetch } from 'astro:prefetch'
 		)
 	}
 	function finishLaunch() {
-		const href = mailtoHref()
 		launching = null
+		countdown.forEach(clearTimeout)
+		countdown = []
 		smoke = []
 		scan = null
 		rkIdle()
@@ -3124,22 +3165,23 @@ import { prefetch } from 'astro:prefetch'
 		// a mail app may not open, so the address stays on screen too
 		setTimeout(() => {
 			if (place !== 'projects' || focus) return // already gone elsewhere
-			const s = $('sent')
-			$('sentTo').href = href
-			s.classList.add('on')
-			riseIn([...s.children], 0)
-			setTimeout(() => {
-				riseOut([...s.children])
-				setTimeout(() => s.classList.remove('on'), 500)
-			}, 25000)
+			sentEl.classList.add('on')
+			riseIn(sentParts, 0)
+			sentStay()
 		}, D(4800))
-		setTimeout(() => {
-			const l = document.createElement('a')
-			l.href = href
-			document.body.appendChild(l)
-			l.click()
-			l.remove()
-		}, D(4200))
+	}
+	// the note's time runs only while somebody is looking
+	function sentStay() {
+		clearTimeout(sentTimer)
+		if (document.hidden || !sentEl.classList.contains('on')) return
+		sentTimer = setTimeout(() => {
+			riseOut(sentParts)
+			sentTimer = setTimeout(sentOff, 500)
+		}, 25000)
+	}
+	function sentOff() {
+		clearTimeout(sentTimer)
+		sentEl.classList.remove('on')
 	}
 
 	// ---- about: dive into Sirius until its edge is a gentle curve across the screen ----
@@ -3444,7 +3486,7 @@ import { prefetch } from 'astro:prefetch'
 		titleTick()
 		// on the flight check there is no sky: wipe it once and draw only the rocket
 		if (mode === 'work' || mode === 'launch') {
-			if (launching && now - launching.t0 > 7000) finishLaunch()
+			if (launching && now - launching.t0 > LAUNCH.end) finishLaunch()
 			if (mode === 'work' || mode === 'launch') {
 				if (!frozen) {
 					// wiped first: with reduced motion the last frame is still the place you left
