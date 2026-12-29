@@ -1699,7 +1699,10 @@ textarea.fc-in {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 var(--s4);
-	margin: var(--s2) 0 0;
+	/* the room under the rising links is not something to scroll to; what it cuts off leaves space for the focus ring */
+	contain: paint;
+	padding: var(--s1);
+	margin: var(--s1) -4px -4px;
 }
 /* a tablet reads it from further away */
 @media (min-width: 700px) and (min-height: 760px) and (orientation: portrait) {
