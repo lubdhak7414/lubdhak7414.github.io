@@ -109,7 +109,7 @@ The [3Blue1Brown video on backpropagation](https://www.3blue1brown.com/lessons/b
 
 The output is $\widehat{y}=0.8$, the target is $y=0$, and the neuron is a sigmoid. What is $\delta$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$e=0.8-0=0.8$$
 
@@ -123,7 +123,7 @@ It is positive, so weights on positive incoming signals go down.
 
 Why does the bias update have no $a_j$ factor?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The bias multiplies a constant signal of 1, so $\partial z/\partial b=1$ and the update is $-\eta\,\delta$.
 
@@ -131,7 +131,7 @@ The bias multiplies a constant signal of 1, so $\partial z/\partial b=1$ and the
 
 In the example, what would the update to $w_1$ be if the target were $y=0.55476$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Then $e=0$, so $\delta=0$ and $w_1$ stays at 0.6.
 

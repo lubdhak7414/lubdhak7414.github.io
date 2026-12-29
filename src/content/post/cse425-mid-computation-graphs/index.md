@@ -124,7 +124,7 @@ The node $y$ feeds $t_2$ and both inputs of $t_7$, giving $0.84147\cdot1=0.84147
 
 Take $L=(y-\widehat{y})^2$ with $\widehat{y}=wx$, $w=3$, $x=2$ and $y=5$. What is $\partial L/\partial w$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $\widehat{y}=6$ and $L=1$. There is no $\tfrac12$ here, so the slope of $L$ with respect to $\widehat{y}$ is $2(\widehat{y}-y)=2$.
 
@@ -134,7 +134,7 @@ $$\frac{\partial L}{\partial w}=2\cdot x=2\cdot2=4$$
 
 In the nine-node graph, $x$ feeds $t_1$, $t_2$, $t_3$ and $t_5$. What do you do with the four gradients that arrive at $x$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Add them. The total at $x=1$, $y=2$ is $-2.2853$.
 
@@ -142,7 +142,7 @@ Add them. The total at $x=1$, $y=2$ is $-2.2853$.
 
 A ReLU neuron has $z=-0.2$ for one example. What is $\partial L/\partial w$ for that example, and when would the neuron count as a dead ReLU?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 It is 0, because the ReLU blocks the gradient when $z\le0$. The neuron is dead only if $z\le0$ for every training example, so it never gets a gradient again; one blocked example is normal.
 

@@ -166,7 +166,7 @@ Following a worked example and doing one are different skills. Redo each one on 
 
 Compute $\mathbf w\cdot\mathbf x+b$ for $\mathbf w=(1,-2,0.5)$, $\mathbf x=(4,1,2)$ and $b=-1$.
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$4-2+1-1=2$$
 
@@ -174,7 +174,7 @@ $$4-2+1-1=2$$
 
 A sigmoid neuron outputs $a=0.8$ for a target of $y=1$, with $L=\tfrac12(\widehat{y}-y)^2$. What is $\partial L/\partial z$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The error is $e=0.8-1=-0.2$ and the sigmoid slope is $0.8(1-0.8)=0.16$.
 
@@ -186,7 +186,7 @@ $$=-0.2\times0.16=-0.032$$
 
 In the descent example, $w=1.464$ after step 3. What are the gradient and the new $w$ at step 4?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$2(1.464-3)=-3.072$$
 

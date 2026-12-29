@@ -87,7 +87,7 @@ Generation only works because of the prior: the loss ([VAE loss by hand: ELBO an
 
 $\mu=0.5$, $s=-1.2$, $\varepsilon=1$. What is $z$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$\sigma=e^{-0.6}=0.5488$$
 
@@ -97,7 +97,7 @@ $$z=0.5+0.5488\cdot1=1.0488$$
 
 Why can't backprop pass through "draw $z$ from $N(\mu,\sigma^2)$" directly?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 A random draw is not a differentiable function of $\mu$ and $\sigma$, so there is no $\partial z/\partial\mu$ to pass back. Writing $z=\mu+\sigma\varepsilon$ moves the randomness into $\varepsilon$, which needs no gradient.
 
@@ -105,7 +105,7 @@ A random draw is not a differentiable function of $\mu$ and $\sigma$, so there i
 
 A latent space has $K=16$ dimensions. How many numbers does the encoder's last stage output per input?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 32, which is 16 means and 16 log-variances.
 

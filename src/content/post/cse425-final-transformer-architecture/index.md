@@ -185,7 +185,7 @@ A good answer lists each block's sublayers in order, writes $\mathrm{LN}(x+\math
 
 Why must every sublayer output have the same width as its input?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The residual adds the input to the output, which needs matching shapes. It also lets identical blocks stack.
 
@@ -193,7 +193,7 @@ The residual adds the input to the output, which needs matching shapes. It also 
 
 In the decoder's cross-attention, which sequence supplies $Q$ and which supplies $K$ and $V$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $Q$ comes from the decoder, $K$ and $V$ from the encoder output $X_{enc}$.
 
@@ -201,7 +201,7 @@ $Q$ comes from the decoder, $K$ and $V$ from the encoder output $X_{enc}$.
 
 With $d_{model}=512$, how many parameters does multi-head attention have with biases, and does it change from 1 head to 8?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $4(512^2+512)=1{,}050{,}624$. It does not change, because heads split the width rather than add to it.
 
@@ -209,7 +209,7 @@ $4(512^2+512)=1{,}050{,}624$. It does not change, because heads split the width 
 
 Using the decoder step above, the query changes to $q=[3,1]$. Which source vector gets the bigger weight?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The scores are $q\cdot[1.0,0.5]=3.5$ and $q\cdot[0.3,1.2]=2.1$, so the first source vector wins (weights $[0.7291,\ 0.2709]$ after scaling and softmax, by the same arithmetic as before with the two scores swapped).
 

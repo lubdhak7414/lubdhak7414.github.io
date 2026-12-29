@@ -49,7 +49,7 @@ long page (beside the column where there is room); `head` takes JSON-LD. */
 			{way && <SkyWay sky={back} />}
 			<slot />
 		</div>
-		<Footer sky={back} />
+		<Footer sky={way ? back : undefined} />
 	</div>
 	<slot name='after' />
 </PageLayout>

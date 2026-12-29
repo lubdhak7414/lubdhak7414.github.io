@@ -168,7 +168,7 @@ Write the update rule with the minus sign and say what each symbol is. If the qu
 
 Gradient descent on $L=(w-3)^2$ from $w_0=0$ sends $w$ back and forth between 0 and 6 forever. What is $\eta$, and why?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $\eta=1$. Each step maps $w$ to $w-2(w-3)=6-w$, so $0\to6\to0$. Anything above 1 diverges.
 
@@ -176,7 +176,7 @@ $\eta=1$. Each step maps $w$ to $w-2(w-3)=6-w$, so $0\to6\to0$. Anything above 1
 
 Why does L1 produce exact zeros but L2 does not?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 L1 pulls with constant size $\lambda$ regardless of how small the weight is. L2 pulls with size $\lambda|w|$, which shrinks to nothing as $w\to0$.
 
@@ -184,7 +184,7 @@ L1 pulls with constant size $\lambda$ regardless of how small the weight is. L2 
 
 You use dropout with $p=0.8$ on $h=[1,2,3,4,5]$ and the mask keeps units 2 and 5. What is $\tilde h$, and what do you do at test time?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Divide survivors by 0.2.
 
@@ -196,7 +196,7 @@ At test time use the full layer with no mask and no rescaling.
 
 Adam is at its third step and the stored first average is $m_3=-1.568$. What is $\bar m_3$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The divisor is $1-0.9^3=0.271$, so
 

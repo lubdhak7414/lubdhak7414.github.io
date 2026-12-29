@@ -96,7 +96,7 @@ The [GRU chapter of Dive into Deep Learning](https://d2l.ai/chapter_recurrent-mo
 
 With $H=1$, $z=0.5$, $h_{t-1}=2$ and $\tilde h=0$, what is $h_t$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$h_t=0.5\cdot0+0.5\cdot2=1$$
 
@@ -104,7 +104,7 @@ $$h_t=0.5\cdot0+0.5\cdot2=1$$
 
 Which LSTM gates does the update gate combine, and which GRU gate has no direct twin?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 It combines forget and input. The reset gate has no direct twin.
 
@@ -112,7 +112,7 @@ It combines forget and input. The reset gate has no direct twin.
 
 In this note's convention, what does $z_t$ close to 0 do to $h_t$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $h_t\approx h_{t-1}$, so the cell copies its old state and the gradient passes through almost unchanged.
 

@@ -4,8 +4,8 @@ import { siteConfig } from '@/site-config'
 import { skyLabel } from '@/utils/skyLabel'
 
 interface Props {
-	/** This page's counterpart on the home page. */
-	sky: string
+	/** This page's counterpart on the home page; none where the page itself has a button home. */
+	sky?: string | undefined
 }
 
 const { sky } = Astro.props
@@ -24,5 +24,11 @@ const external = { target: '_blank', rel: 'noopener noreferrer' }
 		>
 	</p>
 	<p class='foot-name'>{siteConfig.author}, {siteConfig.role.toLowerCase()} in Dhaka</p>
-	<p class='foot-sky'><a href={sky} set:text={skyLabel(sky)} /></p>
+	{
+		sky && (
+			<p class='foot-sky'>
+				<a href={sky} set:text={skyLabel(sky)} />
+			</p>
+		)
+	}
 </footer>

@@ -165,6 +165,9 @@ const pageSchema = {
 				</div>
 			</li>
 		</ul>
+	</section>
+	<section aria-labelledby='skills-h'>
+		<div class='sec'><h2 id='skills-h'>skills</h2></div>
 		<dl class='skills'>
 			{
 				skills.map(({ category, items }) => (
@@ -175,6 +178,7 @@ const pageSchema = {
 				))
 			}
 		</dl>
+		<p class='page-note'><a href='/tools/'>the tools i use day to day</a></p>
 	</section>
 	<section aria-labelledby='os-h'>
 		<div class='sec'><h2 id='os-h'>open source</h2></div>
@@ -188,13 +192,4 @@ const pageSchema = {
 			</p>
 		</div>
 	</section>
-	<p class='page-note about-tools'>
-		<a href='/tools/'>the tools i use day to day</a>
-	</p>
 </ShellLayout>
-
-<style>
-	.about-tools {
-		margin-top: var(--s8);
-	}
-</style>

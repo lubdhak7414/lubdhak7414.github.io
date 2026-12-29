@@ -131,7 +131,7 @@ Global average pooling averages each channel to one number, $v_c=(\sum_{i,j}A_{i
 
 A $64\times64\times3$ image goes through a conv with 16 filters of $3\times3$, stride 1, $p=1$, then a $2\times2$ max pool. What are the output shape and the conv parameter count?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The conv keeps $64\times64$ and gives $64\times64\times16$. The pool gives $32\times32\times16$.
 
@@ -141,7 +141,7 @@ $$16(9\cdot3+1)=448$$
 
 In a $2\times2$ max pool the window values are 4, 9, 2, 7 and the incoming gradient is 0.8. What gradient does each cell get? What if it were average pooling?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Max: the cell holding 9 gets 0.8 and the other three get 0. Average: each cell gets $0.8/4=0.2$.
 
@@ -149,7 +149,7 @@ Max: the cell holding 9 gets 0.8 and the other three get 0. Average: each cell g
 
 Three stride-1 convs with $5\times5$ kernels are stacked. What is the receptive field of one output cell?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Each layer adds $5-1=4$, so $1+4+4+4=13$.
 

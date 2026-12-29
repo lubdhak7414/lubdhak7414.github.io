@@ -117,7 +117,7 @@ That shows the step went downhill, but not that the gradients were right. For th
 
 A hidden neuron feeds two outputs whose deltas are $-0.2$ and $0.1$, through weights $0.5$ and $0.4$. Its own output is $a=0.5$. What is its delta?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The sum is $(-0.2)(0.5)+(0.1)(0.4)=-0.06$. The slope is $0.5(1-0.5)=0.25$.
 
@@ -127,7 +127,7 @@ $$\delta=0.25\times(-0.06)=-0.015$$
 
 In the worked example, why do $w_{12}$ and $w_{22}$ stay put?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Their incoming signal is $x_2=0$, and the change is $-\eta\,\delta\,x_2=0$.
 
@@ -135,7 +135,7 @@ Their incoming signal is $x_2=0$, and the change is $-\eta\,\delta\,x_2=0$.
 
 Why is the order of computing deltas fixed, and why update only after all deltas are ready?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $\delta_j$ needs the deltas of the next layer, so you go from the output back. Updating early would change a $w_{kj}$ that a later delta still needs.
 

@@ -117,7 +117,7 @@ Raise $\beta$ far enough and the cheapest move is to make the KL zero, which hap
 
 $\boldsymbol\mu=(3,\,-1)$, $\boldsymbol\sigma=(1,\,1)$. What is the KL to $N(0,I)$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 With $\sigma=1$ the shortcut gives
 
@@ -127,7 +127,7 @@ $$\tfrac12(9+1)=5$$
 
 What does the encoder learn if the KL weight is 0, and if it is very large?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 At 0 you get a plain autoencoder: tight, separated clouds and poor samples from the prior. A very large weight gives posterior collapse: $q$ matches the prior for every $\mathbf x$, so the decoder ignores $z$ and outputs a blurry generic image.
 
@@ -135,7 +135,7 @@ At 0 you get a plain autoencoder: tight, separated clouds and poor samples from 
 
 A single pixel has $x=1$. Compare the reconstruction loss for $\widehat{x}=0.9$ and $\widehat{x}=0.1$.
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $-\ln0.9=0.1054$ and $-\ln0.1=2.3026$. A confident wrong pixel costs about 22 times more.
 

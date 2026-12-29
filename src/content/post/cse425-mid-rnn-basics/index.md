@@ -159,7 +159,7 @@ For a design question, write down the input and output vectors with their sizes 
 
 With $D=10$, $H=20$, $V=5$ and $T=100$, how many parameters?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$20\cdot10+400+20+5\cdot20+5=725$$
 
@@ -169,7 +169,7 @@ $T$ does not appear.
 
 Why is $W_{hh}$ square?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 It maps the $H$-entry hidden state to a new $H$-entry hidden state, so it is $H\times H$. That is also what lets one step's hidden state become the next step's input.
 
@@ -177,7 +177,7 @@ It maps the $H$-entry hidden state to a new $H$-entry hidden state, so it is $H\
 
 The one-hot input $(0,1,0)$ is multiplied by $W_{xh}$. What do you get?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Column 2 of $W_{xh}$.
 
@@ -185,7 +185,7 @@ Column 2 of $W_{xh}$.
 
 Why does teacher forcing leave the model unprepared at test time?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 In training it always sees the true previous output, but at test time it sees its own, which may be wrong in ways it never practised on.
 

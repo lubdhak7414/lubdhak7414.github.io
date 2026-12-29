@@ -129,7 +129,7 @@ The [Distill introduction to graph neural networks](https://distill.pub/2021/gnn
 
 Why does a GNN layer use a sum, mean or max instead of a concatenation of neighbours?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Neighbours have no order and their number varies. Concatenation depends on order and size, while sum, mean and max give the same result for any ordering.
 
@@ -137,7 +137,7 @@ Neighbours have no order and their number varies. Concatenation depends on order
 
 A node has 50 neighbours with value 3 and another has 5 with value 3. What does a plain sum give for each, and what does a mean give?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Sum: 150 and 15. Mean: 3 and 3. That gap is why normalisation is used.
 
@@ -145,7 +145,7 @@ Sum: 150 and 15. Mean: 3 and 3. That gap is why normalisation is used.
 
 For the path graph above, what is $\tilde d$ for the middle node, and why is it 3?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 It has two neighbours plus its own self-loop, so $\tilde d=3$. Without self-loops it would be 2.
 

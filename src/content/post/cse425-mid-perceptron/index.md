@@ -117,7 +117,7 @@ For a design question, write the truth table first, choose weights and the bias,
 
 With $\mathbf w=(2,-1)$ and $b=-1$, what does the perceptron output for the input $(1,3)$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$z=2-3-1=-2$$
 
@@ -127,7 +127,7 @@ The sum is negative, so the output is 0 (or $-1$ in a $\pm1$ convention).
 
 A perceptron has $\mathbf w=(1,1)$ and $b=-1$, a target of 1 and the input $(1,0)$, with $\eta=1$. What are the new weights and bias?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $z=1+0-1=0$, so the output is 0 and $e=0-1=-1$.
 
@@ -139,7 +139,7 @@ $$b=-1+1=0$$
 
 A function has $f(010)=f(101)=1$ and $f(011)=f(100)=0$. Why is it not linearly separable?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Both pairs add up to $w_1+w_2+w_3+2b$. The two 1-rows need that total to be positive and the two 0-rows need it to be at most 0.
 
@@ -147,7 +147,7 @@ Both pairs add up to $w_1+w_2+w_3+2b$. The two 1-rows need that total to be posi
 
 Training never reaches zero errors. Give two reasons.
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The data is not linearly separable, as in XOR, or the labels contain noise or a mistake. A sign error in the update does it too.
 

@@ -1,6 +1,7 @@
 ---
 import ShellLayout from '@/layouts/ShellLayout.astro'
 import WorkRow from '@/components/project/WorkRow.astro'
+import { siteConfig } from '@/site-config'
 import { entryHref, getAllProjects, jsonLdScript, listSchema } from '@/utils'
 
 const meta = {
@@ -11,6 +12,7 @@ const meta = {
 
 // Already in homepage order (homePageIdx, then newest); don't re-sort.
 const projects = await getAllProjects()
+const clients = projects.filter((project) => project.data.facts.client).length
 const schema = listSchema(
 	'/projects/',
 	meta.title,
@@ -26,6 +28,14 @@ const schema = listSchema(
 	<script slot='head' type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 	<header class='page-head'>
 		<h1>{`all ${projects.length} projects`}</h1>
+		<p class='page-note parts'>
+			<span>{projects.length - clients} of my own, {clients} for clients</span>
+			<span
+				><a href={siteConfig.socials.github} target='_blank' rel='noopener noreferrer'
+					>code on GitHub</a
+				></span
+			>
+		</p>
 	</header>
 	<ul class='prows'>
 		{projects.map((project) => <WorkRow project={project} />)}

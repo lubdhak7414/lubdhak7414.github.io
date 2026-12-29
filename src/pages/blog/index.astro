@@ -51,12 +51,10 @@ const schema = listSchema(
 	<script slot='head' type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 	<header class='page-head'>
 		<h1>all writing</h1>
-		<p class='page-note'>
-			{count} · <a href='/tags/'>by topic</a> · <a
-				href='/rss.xml'
-				data-astro-reload
-				data-astro-prefetch='false'>RSS feed</a
-			>
+		<p class='page-note parts'>
+			<span>{count}</span>
+			<span><a href='/tags/'>by topic</a></span>
+			<span><a href='/rss.xml' data-astro-reload data-astro-prefetch='false'>RSS feed</a></span>
 		</p>
 	</header>
 	<div id='posts'>

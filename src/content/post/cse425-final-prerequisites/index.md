@@ -153,7 +153,7 @@ The symbol $\odot$ is different. It multiplies matching cells, so both sides mus
 
 A latent code has $\mu=0.5$ and $\sigma^2=0.8$. What is its KL to $N(0,1)$ in nats?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$KL=\tfrac12(0.25+0.8-1-\ln0.8)$$
 
@@ -163,7 +163,7 @@ $$=\tfrac12(0.05+0.2231)=0.1366$$
 
 A $28\times28$ image goes through a $5\times5$ kernel with stride 1 and no padding. What is the output size?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$\lfloor(28-5)/1\rfloor+1=24$$
 
@@ -173,7 +173,7 @@ The output is $24\times24$.
 
 Softmax of $[2,\,0]$ gives what, and what is the loss if the true class is the second one?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The probabilities are $(0.8808,\ 0.1192)$. The loss is $-\ln0.1192=2.127$, which is large because the network backed the wrong class.
 

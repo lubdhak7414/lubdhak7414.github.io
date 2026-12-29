@@ -133,7 +133,7 @@ The [original paper by Ioffe and Szegedy](https://arxiv.org/abs/1502.03167) has 
 
 If every $\partial L/\partial o_i$ equals $c$ in a batch of $m$, what are $\partial L/\partial\beta$ and $\partial L/\partial\gamma$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $\partial L/\partial\beta=mc$, since it is $c$ added $m$ times.
 
@@ -145,7 +145,7 @@ The normalised values always sum to zero.
 
 A feature has values $[1,3,5,7]$ and $\epsilon=0$. What is $\bar x$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The mean is 4 and the variance is $(9+1+1+9)/4=5$, so
 
@@ -157,7 +157,7 @@ $$=[-1.342,\ -0.447,\ 0.447,\ 1.342]$$
 
 A single test image arrives. Which mean and variance does the layer use, and why?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The running averages saved during training. One sample has no usable batch variance, and the output should not depend on other samples.
 

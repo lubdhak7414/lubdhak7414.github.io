@@ -140,7 +140,7 @@ One hidden layer with enough neurons and a non-polynomial activation can approxi
 
 How many parameters does a $5\to4\to2$ network have?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The shapes are $W^{(1)}$ of $4\times5$ and $W^{(2)}$ of $2\times4$.
 
@@ -150,7 +150,7 @@ $$4(5+1)+2(4+1)=24+10=34$$
 
 Why can a ten-layer network with no activation function not learn XOR?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Ten matrices multiply into one matrix, so the network is a single linear map plus a bias. It draws one line, and one line cannot separate XOR.
 
@@ -158,7 +158,7 @@ Ten matrices multiply into one matrix, so the network is a single linear map plu
 
 Give the best-case size of the gradient signal after 5 sigmoid layers and say what changes with ReLU.
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 At most $0.25^5\approx9.8\times10^{-4}$. With ReLU the slope is 1 where the input is positive, so the product does not shrink from the activations alone.
 

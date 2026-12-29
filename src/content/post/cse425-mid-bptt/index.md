@@ -154,7 +154,7 @@ When I work a numeric BPTT problem, I show the forward values, the slopes and ea
 
 Why is the gradient for $W_{hh}$ a sum over time, but the signal from step $t$ back to step $i$ a product?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The same weight is used at every step, so each use contributes its own term and they add. The signal from $t$ back to $i$ passes through $t-i$ steps in a chain, and chained derivatives multiply.
 
@@ -162,7 +162,7 @@ The same weight is used at every step, so each use contributes its own term and 
 
 A gradient is $\mathbf g=(12,5)$ and the clip limit is $c=6.5$. What is the clipped gradient?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The norm is $\sqrt{144+25}=13$, which is above 6.5, so scale by $6.5/13=0.5$.
 
@@ -174,7 +174,7 @@ The direction is the same and the new norm is 6.5.
 
 With $\tau=1$ on this three-step sequence, which terms are dropped? Why can't truncation help a network learn that the word at step 1 decides the answer at step 10?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Terms with $t-i>1$ are dropped. For the loss at step 3 that is the step-1 terms. A dependency spanning 9 steps is longer than any $\tau$ below 9, and error that never travels that far never produces a gradient for it.
 

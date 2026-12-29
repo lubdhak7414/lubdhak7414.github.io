@@ -148,7 +148,7 @@ On a rectangular grid, Manhattan distance 1 gives at most 4 neighbours, and a he
 
 Using the same map and $\eta=0.5$, which node is the BMU for $\mathbf{x}=(0.9,\ 0.6)$? If you take (3, 3), what is its new weight?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Node (3, 3) has weight (0.9, 0.7), so its squared distance is $0+0.01=0.01$. Node (3, 1) has weight (0.8, 0.6), which gives $0.01+0=0.01$. It is a tie, and either is fine. All the other nodes are further away.
 
@@ -162,7 +162,7 @@ $$=(0.9,\ 0.65)$$
 
 A node is at grid distance 2 from the BMU and $\sigma=2$. What is $h$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$h=\exp\!\Big(-\frac{2^2}{2\cdot2^2}\Big)=e^{-0.5}\approx0.607$$
 
@@ -170,7 +170,7 @@ $$h=\exp\!\Big(-\frac{2^2}{2\cdot2^2}\Big)=e^{-0.5}\approx0.607$$
 
 Why does the radius shrink during training instead of staying large?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 A large radius drags every node in the region towards each input, which orders the map roughly but blurs it. Shrinking it lets individual nodes fine-tune on their own part of the data.
 

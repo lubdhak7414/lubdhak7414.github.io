@@ -181,7 +181,7 @@ A full answer gives the equations for all three gates and the candidate using $[
 
 With $f=1$, $i=0$ and $c_{t-1}=3$, what is $c_t$, and what is the memory doing?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$c_t=1\cdot3+0\cdot\tilde c_t=3$$
 
@@ -191,7 +191,7 @@ The memory is frozen.
 
 An LSTM has $D=10$ and $H=20$. How many parameters, and how many for a GRU of the same size?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 LSTM: $4\cdot20\cdot31=2480$. GRU: $3\cdot20\cdot31=1860$, which is 75% of the LSTM.
 
@@ -199,7 +199,7 @@ LSTM: $4\cdot20\cdot31=2480$. GRU: $3\cdot20\cdot31=1860$, which is 75% of the L
 
 Why does a task that copies a token 45 steps later favour an LSTM?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The direct cell path multiplies only forget gates, for example $0.99^{45}=0.636$. A plain RNN with a factor of 0.5 per step gives $0.5^{45}\approx2.8\times10^{-14}$.
 

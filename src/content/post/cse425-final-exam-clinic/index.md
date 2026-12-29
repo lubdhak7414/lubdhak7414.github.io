@@ -191,7 +191,7 @@ Short answers worth knowing: reparameterise so gradients can pass through the sa
 
 A $64\times64$ image goes through $5\times5$ filters at stride 1 with no padding, each followed by a $2\times2$ stride-2 pool. How many stages work?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The maps run 60 then 30, 26 then 13, 9 then 4, and then the fourth conv would need a window of 5 on a map of 4, which fails. Three stages work. Say so explicitly.
 
@@ -199,7 +199,7 @@ The maps run 60 then 30, 26 then 13, 9 then 4, and then the fourth conv would ne
 
 The input size is 16 and the hidden size is 32. How many parameters does a GRU layer have, with one bias per block?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Each block has $32(16+32)+32=1568$. Three blocks give $4704$.
 
@@ -207,7 +207,7 @@ Each block has $32(16+32)+32=1568$. Three blocks give $4704$.
 
 Reparameterise with $\mu=0.5$, $s=0$, $\varepsilon=2$.
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$\sigma=e^0=1$$
 

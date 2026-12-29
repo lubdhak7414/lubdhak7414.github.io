@@ -135,7 +135,7 @@ Check what your instructor expects for conventions such as the kernel flip and t
 
 A $32\times32$ input goes through a $5\times5$ conv with $p=2$, $s=1$. What is the output size, and what if $p=0$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$\lfloor(32+4-5)/1\rfloor+1=32$$
 
@@ -145,7 +145,7 @@ With $p=0$ it is $\lfloor(32-5)/1\rfloor+1=28$.
 
 How many parameters does a conv layer have if it maps 3 channels to 16 with $5\times5$ kernels and a bias per filter? Why does the image size not matter?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$16\,(25\cdot3+1)=1216$$
 
@@ -155,7 +155,7 @@ The same kernels are reused at every position, so only $k$, $C_{in}$ and $C_{out
 
 A map with $n=7$ goes through a $3\times3$ conv with $p=1$, $s=2$. What is the output size?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$\lfloor(7+2-3)/2\rfloor+1=4$$
 
@@ -163,7 +163,7 @@ $$\lfloor(7+2-3)/2\rfloor+1=4$$
 
 A $4\times4$ input has rows $(1,3,4,2)$, $(2,5,6,3)$, $(4,5,6,3)$ and $(5,2,5,3)$. It gets one ring of zero padding and a $3\times3$ kernel whose every row is $(1,0,0)$, with stride 1. What is the output?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The size is $\lfloor(4+2-3)/1\rfloor+1=4$. Only the left column of the kernel is nonzero, so each output cell is the sum of the three cells in the column just to its left (above, level and below), with zeros outside the input. The first column of the output sees only padding.
 

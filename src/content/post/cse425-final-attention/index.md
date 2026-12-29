@@ -182,7 +182,7 @@ A full answer writes the formula with $\sqrt{d_k}$, shows the scores before and 
 
 Let $Q=K=V=I_2$ (the $2\times2$ identity matrix) and $d_k=2$. What is the attention weight matrix?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The scores are $I_2$, scaled by $1/\sqrt2$. Row 1 is $[e^{0.7071},e^0]$ normalised, so the weights are
 
@@ -194,7 +194,7 @@ The output equals the weights because $V=I$.
 
 Why does a causal mask put the first token's weights at $[1,0,0]$ regardless of the scores?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Positions 2 and 3 are set to $-\infty$, which softmax maps to 0. The only finite entry takes all the weight, whatever its score.
 
@@ -202,7 +202,7 @@ Positions 2 and 3 are set to $-\infty$, which softmax maps to 0. The only finite
 
 $d_{model}=512$ and $n_h=8$. What are the shapes of one head's $Q$ and its score matrix for $T=16$ tokens?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $d_k=512/8=64$. $Q$ is $16\times64$ and the score matrix is $16\times16$.
 

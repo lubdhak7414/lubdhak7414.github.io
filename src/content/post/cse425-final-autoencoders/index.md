@@ -137,7 +137,7 @@ The forget gate helps too. If a one-off spike enters the cell state and the forg
 
 A dense layer has 64 inputs and 10 outputs. How many parameters?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$64\cdot10+10=650$$
 
@@ -145,7 +145,7 @@ $$64\cdot10+10=650$$
 
 An LSTM has input size 3 and hidden size 4. How many parameters?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$4(3\cdot4+4^2+4)=4\cdot32=128$$
 
@@ -153,7 +153,7 @@ $$4(3\cdot4+4^2+4)=4\cdot32=128$$
 
 After training an autoencoder on unlabelled images, you want features for a classifier. Which half do you keep, and why?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 The encoder. It maps an image to a compact code that works as the feature vector. The decoder only rebuilds pixels, so it adds nothing for classification.
 

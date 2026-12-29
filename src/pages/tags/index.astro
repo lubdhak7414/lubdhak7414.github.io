@@ -24,8 +24,9 @@ const meta = {
 <ShellLayout meta={meta} place='writing'>
 	<header class='page-head'>
 		<h1>topics</h1>
-		<p class='page-note'>
-			{allTags.length} topics across articles and projects · <a href='/blog/'>all writing</a>
+		<p class='page-note parts'>
+			<span>{allTags.length} topics across articles and projects</span>
+			<span><a href='/blog/'>all writing</a></span>
 		</p>
 	</header>
 	{allTags.length === 0 && <p class='empty'>nothing here yet</p>}

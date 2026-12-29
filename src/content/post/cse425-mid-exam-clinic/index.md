@@ -198,7 +198,7 @@ Before handing in, I'd check four things: the truth table is written out, the st
 
 A perceptron has weights 1, 1 and bias $-0.5$, and fires at $z \ge 0$. What does it output at $(1, 0)$ and at $(0, 0)$?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 At $(1, 0)$, $z = 0.5$, so the output is 1. At $(0, 0)$, $z = -0.5$, so the output is 0. It is OR.
 
@@ -206,7 +206,7 @@ At $(1, 0)$, $z = 0.5$, so the output is 1. At $(0, 0)$, $z = -0.5$, so the outp
 
 Momentum with $\beta = 0.9$ and $\eta = 0.1$ keeps a velocity $u_{t+1} = \beta u_t + g_t$ and moves the weight by $-\eta\,u_{t+1}$. Start at $u = 0$ with gradients 2 and then 1. What is $u$ after step 2, and how far does the weight move in step 2?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 $$u_1 = 2$$
 
@@ -218,7 +218,7 @@ The weight moves down by $0.1 \times 2.8 = 0.28$ in step 2.
 
 How many parameters are in an LSTM layer with input size 5 and hidden size 8, one bias per block?
 
-<details><summary>Answer</summary>
+<details><summary>answer</summary>
 
 Each block has $8(5 + 8) + 8 = 112$. Four blocks give 448.
 
