@@ -281,6 +281,9 @@ button {
 		opacity 400ms ease,
 		visibility 0s 400ms;
 }
+.side[style*='max-height'] {
+	overflow: hidden auto;
+}
 .side.on {
 	opacity: 1;
 	pointer-events: auto;
@@ -1328,9 +1331,10 @@ textarea.fc-in {
 }
 
 /* ---- writing: the list beside the constellation ---- */
+.name:focus-visible,
 .writing:focus-visible,
 .about:focus-visible {
-	outline: none; /* a scrolling block may take the keyboard; its links show where you are */
+	outline: none; /* a whole block may take the keyboard; its links show where you are */
 }
 .writing {
 	position: fixed;
@@ -1790,6 +1794,12 @@ textarea.fc-in {
 .g-actions .g-all {
 	margin: 0 -4px;
 }
+/* zoomed in so far that the buttons would cover all of the text: they scroll with it */
+@media (max-height: 299px) {
+	.g-actions {
+		position: static;
+	}
+}
 /* a phone whose browser takes much of the height: the text is set closer, so that all of it fits */
 @media (max-width: 699px) and (max-height: 719px) {
 	.g-line {
@@ -2027,17 +2037,35 @@ html:not(.js) :is(.name, .side, .about, .writing, .ab-col, .corner) {
 html:not(.js) .day {
 	display: block;
 }
+/* its menu lies open, as in island.css (where the scripts are on but did not come, that rule does not count) */
+html:not(.js) .nav.raw {
+	--p0: 1;
+	--p1: 1;
+	--p2: 1;
+	--p3: 1;
+	position: absolute;
+	height: auto;
+	opacity: 1;
+	visibility: visible;
+}
+html:not(.js) .nav.raw .nav-caret {
+	display: none;
+}
+html:not(.js) .nav.raw .nav-links {
+	width: auto;
+	visibility: visible;
+}
 html:not(.js) .unseen {
 	margin: 0 0 var(--s4);
 	font-size: var(--t-title);
 	font-weight: 300;
 	letter-spacing: var(--ls-title);
 }
-noscript p {
+:is(noscript, .noscript) p {
 	margin: 0;
 	line-height: var(--lh-text);
 }
-noscript a {
+:is(noscript, .noscript) a {
 	color: inherit;
 	text-underline-offset: 3px;
 }

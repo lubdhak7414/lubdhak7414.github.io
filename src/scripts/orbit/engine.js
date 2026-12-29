@@ -441,6 +441,7 @@ import { prefetch } from 'astro:prefetch'
 		)
 		const orbitsLeft = P2U(22 - POSTER.sx),
 			orbitsTop = P2U(17 - POSTER.sy)
+		sideEl.style.maxHeight = ''
 		for (let pass = 0; pass < 3; pass++) {
 			homeX = W / 2 - COMP.cx * U
 			homeY = H / 2 - COMP.cy * U
@@ -482,6 +483,8 @@ import { prefetch } from 'astro:prefetch'
 				}
 				break
 			}
+			// zoomed in so far that it cannot fit: the list scrolls
+			if (pass === 2) sideEl.style.maxHeight = Math.max(44, H - top - 8) + 'px'
 			U = Math.max(U * 0.6, U - over / (TITLE.barY - orbitsTop))
 		}
 		HOME_CAM.sx = homeX / W
@@ -531,7 +534,7 @@ import { prefetch } from 'astro:prefetch'
 				width = Math.min(560, W - 2 * edge)
 			glanceAt((W - width) / 2, layout.ly + layout.R + (H < 700 ? 16 : H < 760 ? 24 : 60), width)
 		}
-		if (focus) cam.set(lensCam(focus), 1)
+		if (focus && mode !== 'toSky') cam.set(lensCam(focus), 1)
 	}
 
 	// ---- planet names: below the planet, or above, right or left when that spot would cover another planet,
@@ -597,6 +600,9 @@ import { prefetch } from 'astro:prefetch'
 			? 10
 			: homeX + P2U(22 - POSTER.sx) * U - (short ? 40 - 6 : 72 - 16) // names keep off the list beside the orbits
 		const barTop = homeY + TITLE.barY * U // on the smallest screens the last planet comes close to it
+		const over = (b, boxes) =>
+			boxes.filter((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h)
+				.length
 		// how bad a spot is: off screen or on the title, then each name it runs into (text on text cannot be read), then each planet or star it covers
 		const hits = (b, boxes, p) =>
 			(b.x < listEdge || b.x + b.w > W - (short ? 2 : 10) ? 100 : 0) +
@@ -612,14 +618,12 @@ import { prefetch } from 'astro:prefetch'
 						: sum,
 				0
 			) +
-			60 *
-				boxes.filter(
-					(o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h
-				).length
+			60 * over(b, boxes)
 		// each name takes the first clear spot (or the least bad one), in turn; a few orders are tried and the best layout kept
 		const place = (order) => {
 			const boxes = [],
-				sides = new Map()
+				sides = new Map(),
+				crowded = new Set() // no room at all: a name on a name, neither can be read
 			let total = 0
 			order.forEach((p) => {
 				const lw = labelWidth(p),
@@ -640,10 +644,11 @@ import { prefetch } from 'astro:prefetch'
 				})
 				const pick = opts.reduce((m, o) => (o.bad < m.bad ? o : m))
 				sides.set(p, pick.side)
-				boxes.push(pick.b)
+				if (pick.bad >= 60 && over(pick.b, boxes)) crowded.add(p)
+				else boxes.push(pick.b)
 				total += pick.bad
 			})
-			return { sides, total }
+			return { sides, crowded, total }
 		}
 		const far = (p) => Math.hypot(p.x, p.y)
 		let best = [
@@ -663,6 +668,7 @@ import { prefetch } from 'astro:prefetch'
 				.reduce((m, o) => (o.total < m.total ? o : m), best)
 		PLANETS.forEach((p) => {
 			p.side = best.sides.get(p)
+			p.unnamed = best.crowded.has(p)
 			coverName(p)
 		})
 		try {
@@ -1365,6 +1371,7 @@ import { prefetch } from 'astro:prefetch'
 			island.dismiss()
 			return
 		}
+		if (mode === 'sky') sentGo()
 		if (navMoving()) {
 			queued = flyNext = null
 			escLater = true
@@ -1592,6 +1599,27 @@ import { prefetch } from 'astro:prefetch'
 		still(details, 1)
 		still(pic, 0)
 	}
+	// What was pressed may be gone with the place it was in, and the keyboard with it: then it goes on from the new
+	// place, and a screen reader says where that is. (Not after a full load, where the page is read from its start.)
+	let arriving = false
+	function land(at) {
+		if (arriving) {
+			arriving = false
+			return
+		}
+		const on = document.activeElement
+		if (on && on !== document.body && !on.closest('[inert]')) return
+		const el =
+			at === 'lens'
+				? $('gCase')
+				: at === 'work'
+					? fcStage.querySelector('.fc-q')
+					: at === 'projects'
+						? nameEl
+						: $(at)
+		if (at !== 'lens') el.tabIndex = -1
+		el.focus({ preventScroll: true })
+	}
 	function travel(to) {
 		const from = place
 		if (from === 'work' || to === 'work') {
@@ -1612,6 +1640,7 @@ import { prefetch } from 'astro:prefetch'
 				mode = to
 				setScene(to)
 				if (to === 'projects') homeAgain()
+				land(to)
 			},
 			D(ms + 30)
 		)
@@ -1754,6 +1783,7 @@ import { prefetch } from 'astro:prefetch'
 				if (p) details.set(1, 420, easeOutCubic)
 				else if (to !== 'work') setScene(to)
 				if (at === 'projects') homeAgain()
+				land(at)
 			},
 			D(ms + 30)
 		)
@@ -1854,6 +1884,7 @@ import { prefetch } from 'astro:prefetch'
 		// the text splits into lines when it rises, so its fonts come first (but they do not hold the page up for long)
 		Promise.race([document.fonts?.ready, new Promise((done) => setTimeout(done, 500))]).then(() => {
 			resize()
+			arriving = true
 			open(to, p, star)
 		})
 	}
@@ -2961,7 +2992,8 @@ import { prefetch } from 'astro:prefetch'
 			const field = $('fcLine') || $('fcNote')
 			if (field.id === 'fcNote')
 				field.addEventListener('input', () => {
-					next.textContent = field.value.trim() ? 'next' : 'skip'
+					const word = field.value.trim() ? 'next' : 'skip'
+					if (next.textContent !== word) next.textContent = word // (a screen reader says every change)
 					fc.note = field.value // kept as it is typed, for whoever steps away first
 					if (fc.ans[3] != null) fc.ans[3] = field.value.trim()
 				})
@@ -3071,7 +3103,8 @@ import { prefetch } from 'astro:prefetch'
 		fc.reached = Math.max(fc.reached, ni)
 		setTimeout(
 			() => {
-				rkSet(poseFor(ni), RK_MS)
+				// on the way out it is shrinking into the circle
+				if (place === 'work' && mode !== 'gather') rkSet(poseFor(ni), RK_MS)
 			},
 			D(Math.max(out, 420))
 		)
@@ -3276,14 +3309,19 @@ import { prefetch } from 'astro:prefetch'
 			sentStay()
 		}, D(4800))
 	}
-	// the note's time runs only while somebody is looking
+	// The note stays for as long as somebody may need it. After a while the first press anywhere else puts it away.
+	let sentRead = false
 	function sentStay() {
 		if (sentGoing) return
 		clearTimeout(sentTimer)
+		sentRead = false
 		if (document.hidden || !sentEl.classList.contains('on')) return
-		sentTimer = setTimeout(sentGo, 25000)
+		sentTimer = setTimeout(() => (sentRead = true), 25000)
 	}
-	// it sinks: its time is over, or the sky is left for another place
+	document.addEventListener('pointerdown', (e) => {
+		if (sentRead && !sentEl.contains(e.target)) sentGo()
+	})
+	// it sinks: it has been read, or the sky is left for another place
 	function sentGo() {
 		if (sentGoing || !sentEl.classList.contains('on')) return
 		clearTimeout(sentTimer)
@@ -3892,7 +3930,7 @@ import { prefetch } from 'astro:prefetch'
 			dot(sp.x, sp.y, p.size * zs * (0.3 + 0.7 * e), e * near)
 			// on hover: a thin ring; the project's name is always there
 			if (p.hover > 0.01) ring(sp.x, sp.y, (p.size + 6 + 3 * p.hover) * zs, 0.6 * p.hover, 0.8)
-			if (la > 0.01) {
+			if (la > 0.01 && !p.unnamed) {
 				labelFont()
 				ctx.textAlign = 'center'
 				ctx.fillStyle = 'rgba(232,232,228,' + la.toFixed(3) + ')'
@@ -3985,4 +4023,5 @@ import { prefetch } from 'astro:prefetch'
 		arrive(PLACES[first], null, location.hash.startsWith('#writing/') && farFocus)
 	else if (lit) arrive('projects')
 	else setTimeout(anyStart, RM ? 0 : 6000) // reduced motion: there is nothing to wait for
+	window.skyUp?.()
 })()

@@ -156,14 +156,59 @@ const names = {
 		<script type='application/ld+json' set:html={jsonLdScript(personSchema)} is:inline />
 		<script type='application/ld+json' set:html={jsonLdScript(schema)} is:inline />
 		<script is:inline>
-			document.documentElement.classList.add('js')
+			// The engine shows everything there is, so without it the page would stay black. If it cannot load or start
+			// (this page may be older than the site), the page is loaded anew, once; if that is no help, it comes
+			// without scripts.
+			;(() => {
+				const root = document.documentElement
+				let tries = 0
+				try {
+					tries = +sessionStorage.getItem('sky-tries') || 0
+				} catch {
+					/* storage is off: no second try */
+				}
+				const up = () => {
+					removeEventListener('error', down, true)
+					try {
+						sessionStorage.removeItem('sky-tries')
+					} catch {
+						/* nothing was kept */
+					}
+				}
+				const down = (e) => {
+					if (!(e.target.src ?? e.filename ?? '').includes('/_astro/')) return
+					removeEventListener('error', down, true)
+					try {
+						sessionStorage.setItem('sky-tries', tries + 1)
+						if (navigator.onLine) return location.reload()
+					} catch {
+						/* storage is off */
+					}
+					root.classList.remove('js', 'lit')
+					plain()
+				}
+				// what is written for a browser without scripts is for this one too
+				const plain = () =>
+					document.querySelectorAll('noscript').forEach((n) => {
+						n.outerHTML = `<div class="noscript">${n.textContent}</div>`
+					})
+				if (tries > 1) {
+					up() // the next load is a fresh start
+					window.skyPlain = plain
+					return
+				}
+				root.classList.add('js')
+				window.skyUp = up
+				addEventListener('error', down, true)
+			})()
 			// from another page of the site, seen before in this visit, or straight at one place: no black opening
 			try {
 				if (
-					location.pathname !== '/' ||
-					location.hash.length > 1 ||
-					document.referrer.startsWith(location.origin + '/') ||
-					sessionStorage.getItem('orbit')
+					!window.skyPlain &&
+					(location.pathname !== '/' ||
+						location.hash.length > 1 ||
+						document.referrer.startsWith(location.origin + '/') ||
+						sessionStorage.getItem('orbit'))
 				)
 					document.documentElement.classList.add('lit')
 				// the circle the last page ended on, and where it stands (scripts/passage.js)
@@ -479,7 +524,8 @@ const names = {
 		</main>
 		<script is:inline>
 			// what a page with one place's address kept back (Later.astro)
-			document.querySelectorAll('[data-later]').forEach((t) => t.replaceWith(t.content))
+			if (window.skyPlain) window.skyPlain()
+			else document.querySelectorAll('[data-later]').forEach((t) => t.replaceWith(t.content))
 		</script>
 
 		<div class='corner'>
