@@ -22,3 +22,13 @@
 /favicon/*
   ! Cache-Control
   Cache-Control: public, max-age=604800
+
+# The test site and Cloudflare's own addresses show the same pages: only saf1.me belongs in search results.
+https://dev.saf1.me/*
+  X-Robots-Tag: noindex
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

@@ -37,7 +37,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   indexnow:
-    needs: build
+    needs: deploy
     runs-on: ubuntu-latest
     steps:
       - name: Ping IndexNow

@@ -1,7 +1,7 @@
 ---
 import SkyLayout from '@/layouts/SkyLayout.astro'
 import { siteConfig } from '@/site-config'
-import { personSchema } from '@/utils'
+import { authorRef } from '@/utils'
 
 /* The rocket, at an address of its own. */
 const description = `Work with ${siteConfig.author}, full stack developer in Dhaka: five short questions write the email for you, or write to ${siteConfig.socials.email}.`
@@ -9,7 +9,7 @@ const schema = {
 	'@context': 'https://schema.org',
 	'@type': 'ContactPage',
 	url: `${siteConfig.url}/contact/`,
-	mainEntity: { '@id': personSchema['@id'] }
+	mainEntity: authorRef
 }
 ---
 

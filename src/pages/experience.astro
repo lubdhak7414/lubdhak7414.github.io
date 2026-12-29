@@ -1,6 +1,13 @@
 ---
 import ShellLayout from '@/layouts/ShellLayout.astro'
-import { getAllPosts, getAllProjects, getSeries, jsonLdScript, personSchema } from '@/utils'
+import {
+	authorRef,
+	getAllPosts,
+	getAllProjects,
+	getSeries,
+	jsonLdScript,
+	personSchema
+} from '@/utils'
 import { entryLink, type Entry } from '@/utils/post'
 import { typeset } from '@/utils/typeset'
 import { siteConfig } from '@/site-config'
@@ -65,7 +72,7 @@ const pageSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'ProfilePage',
 	url: `${siteConfig.url}/experience/`,
-	mainEntity: { '@id': personSchema['@id'] }
+	mainEntity: authorRef
 }
 ---
 
