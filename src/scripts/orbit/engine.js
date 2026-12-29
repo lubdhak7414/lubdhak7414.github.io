@@ -1481,6 +1481,9 @@ import { prefetch } from 'astro:prefetch'
 	}
 	// home's own links and buttons can be reached only at home
 	const homeOnly = [sideEl, $('pbtns'), replayBtn]
+	// the words of home, and when each was last there, for the stars behind them
+	const homeWords = [sideEl, nameEl, replayBtn],
+		seenAt = new Map()
 	let homeLive = null
 	function liveTick() {
 		const on = mode === 'sky'
@@ -3746,8 +3749,19 @@ import { prefetch } from 'astro:prefetch'
 				r: Math.exp(lerp(Math.log(Math.hypot(W, H)), Math.log(layout.R), lens.v))
 			}
 		}
+		// a star stays away from the words of home until the last of them has sunk
+		const quiet = homeWords
+			.filter((el) => {
+				if (el.classList.contains('on') && !el.classList.contains('dim')) seenAt.set(el, now)
+				return now - (seenAt.get(el) ?? -1e4) < 320
+			})
+			.map((el) => {
+				const q = el.getBoundingClientRect()
+				return { x: q.left - 8, y: q.top - 4, w: q.width + 16, h: q.height + 8 }
+			})
+		const starHoles = holes.concat(quiet)
 		const behindText = (p, planet) =>
-			holes.some(
+			(planet ? holes : starHoles).some(
 				(h) =>
 					h.w &&
 					!(planet && h.own) &&
