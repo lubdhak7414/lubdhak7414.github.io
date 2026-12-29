@@ -1023,30 +1023,19 @@ import { prefetch } from 'astro:prefetch'
 		flip.set(1, 1000, easeInOutCubic)
 		noteSeen()
 		fromDotShown = true
-		if (nameEl.classList.contains('on')) {
-			riseOut(nameParts()) // out of the way of the rays; it comes back to the same place
-			nameEl.classList.add('dim')
-		}
-		beginReveal(true)
-	}
-	// who this is stands on the black opening from the start, where it stands at home
-	function introName(delay) {
-		if (RM) return
-		nameEl.classList.remove('dim')
-		nameEl.classList.add('on')
-		riseIn(nameParts(), delay)
+		beginReveal()
 	}
 	// the star system builds itself: from the black opening, and again after a launch (already white)
 	let revealAt = 0,
 		fromDotShown = false // the star is already on screen: the dot of the black opening
 	// coming from another page of the site, or straight to one place: the page is white from its first paint (index.astro)
 	const lit = document.documentElement.classList.contains('lit')
-	function beginReveal(fromOpening) {
+	function beginReveal() {
 		mode = 'reveal'
 		revealAt = performance.now()
 		t0 = revealAt - (RM ? 9000 : 0)
 		setScene('projects')
-		const gone = fromOpening ? [sideEl] : [nameEl, sideEl]
+		const gone = [nameEl, sideEl]
 		;[...gone, replayBtn].forEach((el) =>
 			el.querySelectorAll('.ri').forEach((r) => r.classList.remove('go', 'out'))
 		)
@@ -1061,7 +1050,6 @@ import { prefetch } from 'astro:prefetch'
 		pbtns.forEach((b) => b.classList.remove('on'))
 		island.placeNow('projects')
 		setTimeout(() => {
-			nameEl.classList.remove('dim')
 			nameEl.classList.add('on')
 			riseIn(nameParts(), 0)
 			showSide(180)
@@ -1091,7 +1079,6 @@ import { prefetch } from 'astro:prefetch'
 		startBtn.inert = false
 		hit.classList.remove('gone')
 		riseIn([startBtn], 150)
-		introName(500)
 		startBtn.focus()
 	}
 
@@ -3974,8 +3961,5 @@ import { prefetch } from 'astro:prefetch'
 	else if (PLACES[first])
 		arrive(PLACES[first], null, location.hash.startsWith('#writing/') && farFocus)
 	else if (lit) arrive('projects')
-	else {
-		introName(250)
-		setTimeout(anyStart, RM ? 0 : 3200) // reduced motion: there is nothing to wait for
-	}
+	else setTimeout(anyStart, RM ? 0 : 6000) // reduced motion: there is nothing to wait for
 })()
