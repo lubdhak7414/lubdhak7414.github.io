@@ -1008,6 +1008,16 @@ textarea.fc-in {
 		display: none;
 	}
 }
+/* a short phone: lower cards, so the rocket keeps its room */
+@media (max-width: 479px) and (max-height: 639px) {
+	.fc-card {
+		height: 104px;
+		padding-block: 10px var(--s3);
+	}
+	.fc-card svg {
+		height: 44px;
+	}
+}
 @media (max-width: 899px) and (max-height: 699px) {
 	.fc-sky,
 	.fc-mail {

@@ -73,19 +73,19 @@ const schema = [
 		<p class='label'><a href='/blog/'>all writing</a> · course notes</p>
 		<h1 set:text={tidyTitle(series.title)} />
 		<p class='doc-lede' set:text={typeset(series.about)} />
-		<p class='series-count'>
-			<span set:text={`${isoDate(first.data.publishDate)} · ${series.parts.length} notes`} />
+		<p class='series-count parts'>
+			<span set:text={isoDate(first.data.publishDate)} />
+			<span set:text={`${series.parts.length} notes`} />
 			{
-				series.sections.length > 1 && (
-					<span class='series-jump'>
-						{series.sections.map((section) => (
+				series.sections.length > 1 &&
+					series.sections.map((section) => (
+						<span class='series-jump'>
 							<a
 								href={`#${anchor(section.label)}`}
 								set:text={`${section.label} (${section.parts.length})`}
 							/>
-						))}
-					</span>
-				)
+						</span>
+					))
 			}
 		</p>
 	</header>

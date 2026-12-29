@@ -225,9 +225,9 @@ const blogPostingSchema = {
 			</div>
 			<h1 class='doc-title' set:text={typeset(tidyTitle(title))} />
 			<p class='doc-lede' set:text={typeset(description)} />
-			<p class='doc-meta'>
-				<a href='/about/' rel='author' set:text={siteConfig.author} />
-				<time datetime={isoDate(publishDate)} set:text={when} />
+			<p class='doc-meta parts'>
+				<span><a href='/about/' rel='author' set:text={siteConfig.author} /></span>
+				<span><time datetime={isoDate(publishDate)} set:text={when} /></span>
 			</p>
 		</header>
 		{series && <SeriesBlock series={series} current={post.id} />}

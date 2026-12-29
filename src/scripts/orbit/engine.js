@@ -2299,7 +2299,7 @@ import { prefetch } from 'astro:prefetch'
 		const L = launchState(now)
 		// hardly any room above the question (the keyboard is up): no rocket, rather than a slice of one
 		const fade =
-			(L ? L.fade : 1) * (rkNarrow() ? lerp(1, clamp((rkRoom() - 110) / 50), rkc.seat.v) : 1)
+			(L ? L.fade : 1) * (rkNarrow() ? lerp(1, clamp((rkRoom() - 60) / 30), rkc.seat.v) : 1)
 		const base = rkBase()
 		const c = {
 			fx: rkc.fx.v,

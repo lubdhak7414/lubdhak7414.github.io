@@ -960,7 +960,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: var(--s1) 1.25rem;
+		row-gap: var(--s1);
 		margin-top: var(--s4);
 		font: 400 var(--t-small) / var(--lh-small) var(--sans);
 		font-variant-numeric: tabular-nums;
@@ -1512,14 +1512,11 @@
 	.series-count {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--s1) 1.25rem;
+		row-gap: var(--s1);
 		margin-top: var(--s4);
 		font: 400 var(--t-small) / var(--lh-small) var(--sans);
+		font-variant-numeric: tabular-nums;
 		color: var(--faint);
-	}
-	.series-jump {
-		display: flex;
-		gap: var(--s4);
 	}
 	.series-rows {
 		list-style: none;
