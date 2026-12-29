@@ -1521,6 +1521,13 @@ textarea.fc-in {
 		font-size: var(--t-small);
 	}
 }
+/* a tablet with the room for it: rows a finger can tell apart */
+@media (min-width: 900px) and (min-height: 800px) and (pointer: coarse) {
+	.w-link,
+	.w-k {
+		padding: 7px 0;
+	}
+}
 /* the lowest laptop windows: a line that does not fit fades out, it is not cut through */
 @media (min-width: 900px) and (max-height: 700px) {
 	.writing {
@@ -2183,6 +2190,22 @@ html:not(.js) :is(.ab-link, .ab-now) {
 	.fc-more {
 		top: auto;
 		bottom: var(--s4);
+	}
+}
+/* the smallest phone on its side: words before pictures, so that nothing ends under a button or the edge */
+@media (max-height: 339px) and (min-width: 480px) and (max-width: 619px) and (orientation: landscape) {
+	.g-list {
+		display: none;
+	}
+	.g-actions .btn {
+		padding-inline: 0.6rem;
+	}
+	.fc-card {
+		height: 56px;
+		justify-content: center;
+	}
+	.fc-card svg {
+		display: none;
 	}
 }
 /* the shortest phones: the orbits need the room more (the about page says the one, the link on the dots the other) */

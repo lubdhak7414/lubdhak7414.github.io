@@ -452,7 +452,9 @@ import { prefetch } from 'astro:prefetch'
 			if (short) {
 				const left = homeX + orbitsLeft * U - sideGap - sideW,
 					right = homeX + (COMP.cx + COMP.w / 2) * U
-				shift = Math.max(24 + safe - left, (W - left - right) / 2)
+				shift = 24 + safe - left
+				// (on a small one it stands at the left edge: the names need what is left on the other side)
+				if (W >= 700) shift = Math.max(shift, (W - left - right) / 2)
 			}
 			homeX += shift
 			const barY = homeY + TITLE.barY * U
@@ -517,7 +519,7 @@ import { prefetch } from 'astro:prefetch'
 			row = short || H < 660 ? glanceEl.querySelector('.g-actions') : glanceEl
 		if (ways.parentNode !== row) row.append(ways)
 		if (layout.beside) {
-			const left = layout.lx + layout.R + (short ? 44 : 64)
+			const left = layout.lx + layout.R + (short ? (W < 620 ? 32 : 44) : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it
 			glanceAt(
 				left,
@@ -588,27 +590,29 @@ import { prefetch } from 'astro:prefetch'
 		const k = U / POSTER.unit,
 			at = (q) => ({ x: homeX + q.x * U, y: homeY + q.y * U })
 		const dots = PLANETS.map((q) => ({ ...at(q), r: q.size + 5, q })).concat([
-			{ x: homeX, y: homeY, r: 27 * k },
+			{ x: homeX, y: homeY, r: 27 * k, star: true }, // the way to the about page: never under a name
 			{ ...at(moon), r: moon.r * k + 4 }
 		])
 		const listEdge = sideEl.classList.contains('stacked')
 			? 10
-			: homeX + P2U(22 - POSTER.sx) * U - 72 + 16 // names keep off the list beside the orbits
+			: homeX + P2U(22 - POSTER.sx) * U - (short ? 40 - 6 : 72 - 16) // names keep off the list beside the orbits
 		const barTop = homeY + TITLE.barY * U // on the smallest screens the last planet comes close to it
 		// how bad a spot is: off screen or on the title, then each name it runs into (text on text cannot be read), then each planet or star it covers
 		const hits = (b, boxes, p) =>
-			(b.x < listEdge || b.x + b.w > W - 10 ? 100 : 0) +
-			(b.y + b.h > barTop - 6 ? 25 : 0) +
-			10 *
-				dots.filter(
-					(d) =>
-						d.q !== p &&
-						d.x > b.x - d.r &&
-						d.x < b.x + b.w + d.r &&
-						d.y > b.y - d.r &&
-						d.y < b.y + b.h + d.r
-				).length +
-			20 *
+			(b.x < listEdge || b.x + b.w > W - (short ? 2 : 10) ? 100 : 0) +
+			(b.y + b.h > barTop - 6 ? 50 : 0) +
+			dots.reduce(
+				(sum, d) =>
+					d.q !== p &&
+					d.x > b.x - d.r &&
+					d.x < b.x + b.w + d.r &&
+					d.y > b.y - d.r &&
+					d.y < b.y + b.h + d.r
+						? sum + (d.star ? 30 : 10)
+						: sum,
+				0
+			) +
+			60 *
 				boxes.filter(
 					(o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h
 				).length
@@ -1887,8 +1891,10 @@ import { prefetch } from 'astro:prefetch'
 	const RK_TOP = 112
 	let rkFloor = 0
 	const rkRoom = () => Math.max(0, (rkFloor || 0.5 * rkH) - RK_TOP)
+	// a small phone on its side: the pill to the help page stands under the rocket (orbit.css)
+	const rkLow = () => short && rkW <= 660
 	const rkBase = () => {
-		if (short) return Math.min(rkH - 96, 0.42 * rkW) / 4.9
+		if (short) return Math.min(rkH - (rkLow() ? 140 : 96), 0.42 * rkW) / 4.9
 		if (!rkNarrow()) return Math.min(0.68 * rkH, 0.42 * rkW) / 4.9 // px per rocket unit
 		const free = Math.min(0.4 * rkH, 0.8 * rkW)
 		return lerp(free, Math.min(rkRoom(), 0.8 * rkW, 0.5 * rkH), rkc.seat.v) / 4.9
@@ -2046,7 +2052,11 @@ import { prefetch } from 'astro:prefetch'
 	function anchorFor(launch) {
 		return rkNarrow()
 			? { ax: 0.5, ay: launch ? 0.56 : (RK_TOP + rkRoom() / 2) / rkH, seat: launch ? 0 : 1 }
-			: { ax: launch ? 0.5 : 0.71, ay: launch ? 0.56 : short ? 0.5 + 42 / rkH : 0.5, seat: 0 }
+			: {
+					ax: launch ? 0.5 : 0.71,
+					ay: launch ? 0.56 : short ? 0.5 + (rkLow() ? 14 : 42) / rkH : 0.5,
+					seat: 0
+				}
 	}
 	// where the room is small the whole nose stays in it: how close each check goes there
 	const RK_CLOSER = { 0: 0.86, 4: 0.6 }
