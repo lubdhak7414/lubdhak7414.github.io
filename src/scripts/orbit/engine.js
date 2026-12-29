@@ -519,7 +519,7 @@ import { prefetch } from 'astro:prefetch'
 			row = short || H < 660 ? glanceEl.querySelector('.g-actions') : glanceEl
 		if (ways.parentNode !== row) row.append(ways)
 		if (layout.beside) {
-			const left = layout.lx + layout.R + (short ? (W < 620 ? 32 : 44) : 64)
+			const left = layout.lx + layout.R + (short ? (W < 620 || H < 340 ? 32 : 44) : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it
 			glanceAt(
 				left,

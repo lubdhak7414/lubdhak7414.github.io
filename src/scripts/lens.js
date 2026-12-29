@@ -4,7 +4,7 @@
 export function lensAt(W, H, safe = 0) {
 	const short = H < 480 && W > H && W >= 480 // a phone on its side: the text stays beside the circle
 	if (W >= 860 || short) {
-		const tiny = short && W < 620, // the smallest phones: the text needs the width more
+		const tiny = short && (W < 620 || H < 340), // the smallest phones: the text needs the width more
 			R = Math.min(W * 0.2, H * (short ? (tiny ? 0.24 : H < 380 ? 0.28 : 0.32) : 0.34))
 		return {
 			R,
