@@ -1258,7 +1258,7 @@ import { prefetch } from 'astro:prefetch'
 	const planetLeft = () => 1 - easeOutCubic(clamp(pic.v / 0.35))
 
 	// one unit per name, the dot kept with the name before it, so no line starts with a dot
-	const stackLine = (s) => s.map((t) => t.replace(/ /g, '\u00a0')).join('\u00a0· ')
+	const stackLine = (s) => s.map((t) => t.replace(/ /g, '\u00a0')).join(' ') // the dots: .g-meta in orbit.css
 	function writeGlance(p) {
 		glanceEl.scrollTop = 0
 		$('gName').textContent = p.name

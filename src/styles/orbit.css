@@ -1682,6 +1682,20 @@ textarea.fc-in {
 	color: var(--faint);
 	min-height: 1.6em;
 }
+/* a dot between two tools; where the line wraps it is left of the edge, and cut off */
+.g-meta {
+	margin-left: -1em;
+	clip-path: inset(-4px -4px -4px 1em);
+}
+.g-meta .ri {
+	position: relative;
+	padding-left: 1em;
+}
+.g-meta .ri::before {
+	content: '·' / '';
+	position: absolute;
+	left: 0.25em;
+}
 .g-actions {
 	/* always in reach, however long the text is */
 	position: sticky;

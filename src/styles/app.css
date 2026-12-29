@@ -905,6 +905,15 @@
 		.proof-links a {
 			padding-block: var(--s2);
 		}
+		/* a line of a list that is one link */
+		.prose li > a:only-child {
+			position: relative;
+		}
+		.prose li > a:only-child::after {
+			content: '';
+			position: absolute;
+			inset: -6px 0;
+		}
 		.rail .toc ol {
 			--pad: 7px;
 		}
@@ -1930,6 +1939,12 @@
 		padding: var(--s2) var(--s4) var(--s2) 0;
 		border-bottom: 1px solid var(--line);
 	}
+	/* columns of numbers, as each table asks for them */
+	.prose :is(th, td)[align='right'] {
+		padding-left: var(--s3);
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
 	/* Headers share one baseline: top-aligned, a header with a raised prime (tanh′) sat lower than
 	   its neighbours, its line box being taller. */
 	.prose th {
@@ -2058,8 +2073,10 @@ html .expressive-code .frame {
 	@media screen {
 		html .expressive-code .frame pre {
 			mask-image: linear-gradient(to left, transparent, #000 var(--more));
+			/* by way of a variable: the build folds a plain value into the line above, which no browser takes */
+			--by: scroll(self inline);
 			animation: more linear both;
-			animation-timeline: scroll(self inline);
+			animation-timeline: var(--by);
 		}
 	}
 	@keyframes more {
