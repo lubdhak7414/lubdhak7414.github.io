@@ -266,6 +266,10 @@
 		body:has(.nav.open) .skyway-a {
 			transform: translateX(-14px);
 		}
+		/* "back to the close-up" is longer still */
+		body:has(.nav.open):has(.doc--case) .skyway-a {
+			transform: translateX(-26px);
+		}
 		.foot-sky {
 			display: none; /* the pill is still in sight there */
 		}
@@ -440,17 +444,17 @@
 	.parts {
 		display: flex;
 		flex-wrap: wrap;
-		margin-left: -1.1em;
-		clip-path: inset(-12px -6px -12px 1.1em);
+		margin-left: -0.78em;
+		clip-path: inset(-12px -6px -12px 0.78em);
 	}
 	.parts > span {
 		position: relative;
-		padding-left: 1.1em;
+		padding-left: 0.78em; /* as wide as a dot typed between two spaces, which small lines have */
 	}
 	.parts > span::before {
 		content: '·' / '';
 		position: absolute;
-		left: 0.42em;
+		left: 0.27em;
 	}
 
 	/* Index rows: date (or year) | title, summary, small meta */
@@ -1578,7 +1582,7 @@
 		margin-left: 0.05em;
 	}
 	/* Double prime (Y''): KaTeX groups the two primes in an mrow, so draw the group the same way. */
-	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo) {
+	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo):not(:has(> :not(mo))) {
 		math-depth: 0;
 		font-size: inherit;
 		position: relative;
@@ -1592,7 +1596,7 @@
 		margin-inline: -0.15em;
 	}
 	/* ...but not between the two primes of Y'', which must not overlap. */
-	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo) > mo {
+	.katex :is(msup, msubsup) > mrow:last-child:has(> mo + mo):not(:has(> :not(mo))) > mo {
 		margin-inline: 0 !important;
 	}
 	/* A script inside a script (q_phi under E): one script size, not a smaller second one. */

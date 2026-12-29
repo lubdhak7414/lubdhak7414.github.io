@@ -4,7 +4,7 @@
 export function lensAt(W, H, safe = 0) {
 	const short = H < 480 && W > H && W >= 480 // a phone on its side: the text stays beside the circle
 	if (W >= 860 || short) {
-		const R = Math.min(W * 0.2, H * (short ? 0.32 : 0.34))
+		const R = Math.min(W * 0.2, H * (short ? (H < 380 ? 0.28 : 0.32) : 0.34))
 		return {
 			R,
 			lx: short ? R + 44 + safe : Math.max(R + 60, W * 0.5 - 220),
@@ -12,6 +12,6 @@ export function lensAt(W, H, safe = 0) {
 			beside: true
 		}
 	}
-	const R = Math.min(W * 0.32, H * (H < 760 ? 0.13 : 0.2))
+	const R = Math.min(W * 0.32, H * (H < 660 ? 0.105 : H < 700 ? 0.12 : H < 760 ? 0.13 : 0.2))
 	return { R, lx: W / 2, ly: R + 86, beside: false }
 }

@@ -79,8 +79,8 @@ The fifth rule mattered most. `.users-php .users tr[id="user-1087"]` removes a s
 
 ![The hidden AmranVai administrator account revealed after bypassing the CSS-hidden UI](./amranvai-revealed.jpg)
 
-## Tradeoffs of the DOM-level rootkit
+## Trade-offs of the DOM-level rootkit
 
-Every technical choice has tradeoffs, even for attackers. This method is cheap to implement. It requires no complex PHP logic and quietly bypasses basic security audits performed by non-technical store owners who only look at dashboards. But it breaks easily. Because the payload lives strictly in the active theme's `functions.php` file, a simple theme update or a switch to a default theme instantly strips the persistence mechanism and exposes the rogue user. It also shows up in any diff against the official theme.
+Every technical choice has trade-offs, even for attackers. This method is cheap to implement. It requires no complex PHP logic and quietly bypasses basic security audits performed by non-technical store owners who only look at dashboards. But it breaks easily. Because the payload lives strictly in the active theme's `functions.php` file, a simple theme update or a switch to a default theme instantly strips the persistence mechanism and exposes the rogue user. It also shows up in any diff against the official theme.
 
 You cannot trust the application UI when auditing a compromised system. If the environment is breached, the DOM is just another vector for obfuscation. Audit the raw database tables.

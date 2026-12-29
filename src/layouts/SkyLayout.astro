@@ -70,6 +70,7 @@ const projects = await Promise.all(
 			id: entry.id,
 			href: entryHref(entry),
 			name: data.name ?? data.title,
+			menu: data.menu ?? data.name ?? data.title,
 			line: curlQuotes(data.glance.does ?? data.description),
 			tag: data.glance.tag,
 			glance: [data.glance.did, takeaways[0] ?? (status && `${status}.`)].filter(Boolean),
@@ -138,7 +139,7 @@ const names = {
 	writing: 'writing',
 	contact: 'work with me',
 	about: 'about',
-	...Object.fromEntries(projects.map(({ id, name }) => [id, name]))
+	...Object.fromEntries(projects.map(({ id, menu }) => [id, menu]))
 }
 ---
 

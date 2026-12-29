@@ -76,13 +76,13 @@ export function typeset(text: string): string {
 /**
  * Inline code (rendered HTML) that never breaks mid-identifier: short code stays on one line,
  * and longer code may break only at a space or after a slash (never at a hyphen or a dot
- * inside a name like sleep.target). Code inside
+ * inside a name like sleep.target, nor after the slash a path begins with). Code inside
  * `<pre>` carries markup, so the plain `<code>text</code>` match leaves it alone. A piece too
  * long for a phone line (over 28 characters) keeps the column's break-anywhere fallback.
  */
 export function keepCode(html: string): string {
 	return html.replace(/<code>([^<]+)<\/code>/g, (whole, text: string) => {
-		const pieces = text.split(/(?<=[/ ])(?=[^/ ])/)
+		const pieces = text.split(/(?<= |[^\s~/]\/)(?=[^/ ])/)
 		const glue = (piece: string) =>
 			piece.replace(/&[a-z#0-9]+;/gi, 'x').length > 28 ? piece : `<span class="nb">${piece}</span>`
 		if (pieces.length === 1) {

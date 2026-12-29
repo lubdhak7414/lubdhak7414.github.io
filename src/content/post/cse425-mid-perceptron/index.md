@@ -64,10 +64,10 @@ Three corrections that pass. The same rule applies on the later passes, and the 
 
 | Pass | End weights | End bias | Corrections |
 | ---- | ----------- | -------- | ----------- |
-| 3    | $(2,1)$     | $-1$     | 3           |
-| 4    | $(2,2)$     | $-1$     | 2           |
-| 5    | $(2,1)$     | $-2$     | 1           |
-| 6    | $(2,1)$     | $-2$     | 0           |
+| 3    | $(2,1)$     | −1       | 3           |
+| 4    | $(2,2)$     | −1       | 2           |
+| 5    | $(2,1)$     | −2       | 1           |
+| 6    | $(2,1)$     | −2       | 0           |
 
 Redoing pass 3 from the end of pass 2 is a good test of whether you have the rule. Pass 6 changes nothing, so training stops with $\mathbf w=(2,1)$ and $b=-2$. Check all four inputs: $z(11)=2+1-2=1>0$ fires, $z(10)=0$, $z(01)=-1$ and $z(00)=-2$ do not. Only $11$ fires, which is AND.
 

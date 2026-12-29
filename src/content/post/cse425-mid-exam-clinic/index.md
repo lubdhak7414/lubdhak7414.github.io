@@ -152,9 +152,9 @@ Taught in [MLP forward pass by hand: XOR and activation functions](/blog/cse425-
 | Function         | $f(-1.5)$ | $f(2)$ | $f'(-1.5)$ | $f'(2)$ |
 | ---------------- | --------- | ------ | ---------- | ------- |
 | Sigmoid          | 0.1824    | 0.8808 | 0.1491     | 0.1050  |
-| Tanh             | $-0.9051$ | 0.9640 | 0.1807     | 0.0707  |
+| Tanh             | −0.9051   | 0.9640 | 0.1807     | 0.0707  |
 | ReLU             | 0         | 2      | 0          | 1       |
-| Leaky ReLU (0.1) | $-0.15$   | 2      | 0.1        | 1       |
+| Leaky ReLU (0.1) | −0.15     | 2      | 0.1        | 1       |
 
 ## Last-night checklist
 

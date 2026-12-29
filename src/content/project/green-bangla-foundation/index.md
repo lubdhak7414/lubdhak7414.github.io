@@ -1,6 +1,7 @@
 ---
 title: 'Green Bangla Foundation website'
 name: 'Green Bangla Foundation'
+menu: 'Green Bangla'
 description: 'A new WordPress site for a Bangladeshi development nonprofit, built in the block editor with few plugins, and fast on phones.'
 publishDate: '06 December 2024'
 homePageIdx: 11

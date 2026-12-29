@@ -58,6 +58,8 @@ const project = defineCollection({
 	schema: (context) =>
 		entrySchema(context).extend({
 			name: z.string().max(32).optional(),
+			// a shorter one for the menu, where the full name is too wide beside the way back
+			menu: z.string().max(22).optional(),
 			// The order of the projects everywhere (lowest first).
 			homePageIdx: z.number().optional(),
 			// A real screenshot of the thing: the case-study cover and the picture in "next project",

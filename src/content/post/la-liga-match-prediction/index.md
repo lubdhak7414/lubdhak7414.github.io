@@ -2,7 +2,7 @@
 title: 'Predicting La Liga results with Elo and form features'
 description: 'A rebuild of my CSE 437 La Liga win/draw/loss model: Elo, form features and walk-forward tests on 3,800 matches, scored against the bookmakers.'
 publishDate: '23 October 2026'
-tags: ['machine-learning', 'python', 'data-science', 'football']
+tags: ['machine-learning', 'python', 'data-science', 'football', 'university']
 coverImage:
   src: ./cover.webp
   alt: 'Log loss on 3,800 La Liga matches, lower is better: bookmaker odds 0.967, random forest with odds 0.980, random forest without odds 0.990, LightGBM without odds 0.998, base rate 1.067'

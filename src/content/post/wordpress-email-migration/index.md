@@ -35,7 +35,7 @@ example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
 
 That `172800` is two days in seconds, and you can't change it: the registry sets it. On top of that, [Cloudflare's setup guide](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) says to "wait up to 24 hours" for the registrar to apply the nameserver change at all.
 
-So for a while, some senders deliver to the new mail host and some still deliver to the old one. Nothing bounces. Mail just lands in a mailbox nobody is watching anymore.
+So for a while, some senders deliver to the new mail host and some still deliver to the old one. Nothing bounces. Mail just lands in a mailbox nobody is watching any more.
 
 ![Diagram: a sending server looks up the MX record. A resolver with a cached old answer sends mail to the old host, so that mailbox has to keep running. A resolver with the new answer sends it to the new mail host. A second IMAP copy moves the stragglers from the old host to the new one.](./overlap.webp)
 

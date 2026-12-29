@@ -111,7 +111,7 @@ const breadcrumbSchema = {
 		title
 	}}
 	place='projects'
-	word={short(project)}
+	word={project.data.menu ?? short(project)}
 	sky={`#${project.id}`}
 >
 	<Fragment slot='head'>

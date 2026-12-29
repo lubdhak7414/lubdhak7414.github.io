@@ -41,7 +41,10 @@ of its half sit in a closed list under it. Plain details, no script. */
 				<span aria-hidden='true'>·</span>
 				<span set:text={noteLabel(place)} />
 			</span>
-			<span class='series-toggle'><span class='series-hide'>all notes</span></span>
+			<span class='series-toggle'
+				><span class='series-hide'>{section.label ? `${section.label} notes` : 'all notes'}</span
+				></span
+			>
 		</summary>
 		<ol>
 			{

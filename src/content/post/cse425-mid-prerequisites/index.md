@@ -92,13 +92,13 @@ $$\sigma'(z)=\sigma(z)\,\big(1-\sigma(z)\big)$$
 
 The slope is at most 0.25, reached at $z=0$, and it flattens out in both tails:
 
-| $z$  | $\sigma(z)$ | $\sigma'(z)$ |
-| ---- | ----------- | ------------ |
-| $-4$ | 0.0180      | 0.0177       |
-| $-2$ | 0.1192      | 0.1050       |
-| $0$  | 0.5000      | 0.2500       |
-| $2$  | 0.8808      | 0.1050       |
-| $4$  | 0.9820      | 0.0177       |
+| $z$ | $\sigma(z)$ | $\sigma'(z)$ |
+| --- | ----------- | ------------ |
+| −4  | 0.0180      | 0.0177       |
+| −2  | 0.1192      | 0.1050       |
+| 0   | 0.5000      | 0.2500       |
+| 2   | 0.8808      | 0.1050       |
+| 4   | 0.9820      | 0.0177       |
 
 That 0.25 ceiling returns in the RNN notes, where many small slopes multiplied together shrink a gradient to almost nothing.
 
@@ -138,9 +138,9 @@ A second case shows the step rule on its own. Minimise $L=(w-3)^2$ from $w=0$ wi
 
 | Step | Gradient | New $w$ |
 | ---- | -------- | ------- |
-| 1    | $-6$     | 0.6     |
-| 2    | $-4.8$   | 1.08    |
-| 3    | $-3.84$  | 1.464   |
+| 1    | −6       | 0.6     |
+| 2    | −4.8     | 1.08    |
+| 3    | −3.84    | 1.464   |
 
 Each step closes 20% of the remaining gap to 3. Nobody shrinks the step size here; it shrinks because the slope gets flatter near the minimum.
 

@@ -514,20 +514,20 @@ import { prefetch } from 'astro:prefetch'
 		Object.assign(layout, lensAt(W, H, safe))
 		// where the text has to scroll, the links stay in reach with the buttons
 		const ways = glanceEl.querySelector('.g-all'),
-			row = short || H < 640 ? glanceEl.querySelector('.g-actions') : glanceEl
+			row = short || H < 660 ? glanceEl.querySelector('.g-actions') : glanceEl
 		if (ways.parentNode !== row) row.append(ways)
 		if (layout.beside) {
 			const left = layout.lx + layout.R + (short ? 44 : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it
 			glanceAt(
 				left,
-				Math.max(76, H / 2 - 190),
-				Math.min(short ? 460 : 400, W - left - (short ? 20 + safe : 32))
+				Math.max(H < 380 ? 72 : 76, H / 2 - 190),
+				Math.min(short ? 500 : 400, W - left - (short ? 20 + safe : 32))
 			)
 		} else {
 			const edge = Math.min(40, Math.max(20, W * 0.04)), // --pad-x in orbit.css
 				width = Math.min(560, W - 2 * edge)
-			glanceAt((W - width) / 2, layout.ly + layout.R + (H < 760 ? 24 : 60), width)
+			glanceAt((W - width) / 2, layout.ly + layout.R + (H < 700 ? 16 : H < 760 ? 24 : 60), width)
 		}
 		if (focus) cam.set(lensCam(focus), 1)
 	}
@@ -907,7 +907,7 @@ import { prefetch } from 'astro:prefetch'
 		else if (h !== went) history.replaceState(null, '', addressOf(h)) // never seen: no step of its own
 		place = to
 		setCur()
-		island.setPlace(p ? p.name : island.words[to])
+		island.setPlace(p ? p.menu : island.words[to])
 		open(to, p, location.hash.startsWith('#writing/') && farFocus)
 		return true
 	}
@@ -1300,7 +1300,7 @@ import { prefetch } from 'astro:prefetch'
 		setHash(p.id)
 		dimHome()
 		corner(false)
-		island.setPlace(p.name)
+		island.setPlace(p.menu)
 		pbtns.forEach((b) => b.classList.remove('on'))
 		// Anchor the camera on the star itself. Now zooming scales the sky around the star,
 		// and moving just glides the star to the lens. Both run on the same curve, so they stay in sync.
@@ -1773,7 +1773,7 @@ import { prefetch } from 'astro:prefetch'
 		gather(() => divert(mine) || open(to, p))
 		focus = p || null
 		headFor(to)
-		if (p) island.setPlace(p.name)
+		if (p) island.setPlace(p.menu)
 		focus = old // still on screen while it gathers
 	}
 	// the rim of the telescope, and round it a second ring with ticks
@@ -1859,7 +1859,7 @@ import { prefetch } from 'astro:prefetch'
 		focus = p || null
 		place = to
 		setCur()
-		island.placeNow(p ? p.name : island.words[to])
+		island.placeNow(p ? p.menu : island.words[to])
 		// the text splits into lines when it rises, so its fonts come first (but they do not hold the page up for long)
 		Promise.race([document.fonts?.ready, new Promise((done) => setTimeout(done, 500))]).then(() => {
 			resize()

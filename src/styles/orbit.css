@@ -590,6 +590,7 @@ html.js .s-list {
 }
 .fc-help .btn.line:hover,
 .fc-help .btn.line:active {
+	border-color: var(--text);
 	background: #1c1c1c;
 }
 .fc-help i {
@@ -1717,17 +1718,17 @@ textarea.fc-in {
 }
 /* a dot between two tools; where the line wraps it is left of the edge, and cut off */
 .g-meta {
-	margin-left: -1em;
-	clip-path: inset(-4px -4px -4px 1em);
+	margin-left: -0.78em;
+	clip-path: inset(-4px -4px -4px 0.78em);
 }
 .g-meta .ri {
 	position: relative;
-	padding-left: 1em;
+	padding-left: 0.78em;
 }
 .g-meta .ri::before {
 	content: '·' / '';
 	position: absolute;
-	left: 0.25em;
+	left: 0.27em;
 }
 .g-actions {
 	/* always in reach, however long the text is */
@@ -1771,7 +1772,23 @@ textarea.fc-in {
 		margin-bottom: var(--s2);
 	}
 	.g-meta {
-		margin-bottom: var(--s2);
+		margin-bottom: var(--s3);
+	}
+	.g-actions {
+		padding-top: 8px;
+		margin-top: -8px;
+		background: linear-gradient(transparent, #000 8px);
+	}
+}
+/* smaller still: what is said fits, rather than ends under the buttons; the rest is on the case study */
+@media (max-width: 479px) and (max-height: 659px) {
+	.g-meta {
+		display: none;
+	}
+}
+@media (max-width: 479px) and (max-height: 599px) {
+	.g-list li + li {
+		display: none;
 	}
 }
 #gOut[hidden],
@@ -2037,11 +2054,20 @@ html:not(.js) :is(.ab-link, .ab-now) {
 		gap: var(--s2);
 	}
 	.g-actions .btn {
-		padding-inline: 0.875rem;
+		padding-inline: 0.75rem;
 	}
 	.g-line,
 	.g-list {
 		margin-bottom: var(--s3);
+	}
+	/* what is said fits, rather than ends under the buttons: the tools are on the case study */
+	.g-meta {
+		display: none;
+	}
+	.g-actions {
+		padding-top: 8px;
+		margin-top: -8px;
+		background: linear-gradient(transparent, #000 8px);
 	}
 	/* the flight check: the question on the left, the rocket on the right */
 	.fc-kick {
@@ -2104,6 +2130,13 @@ html:not(.js) :is(.ab-link, .ab-now) {
 }
 /* and where the browser's bars leave even less of it, the last check still fits, with what is missing said */
 @media (max-height: 379px) and (min-width: 480px) and (orientation: landscape) {
+	.g-list li + li {
+		display: none;
+	}
+	.g-line,
+	.g-list {
+		margin-bottom: var(--s2);
+	}
 	.fc-step {
 		margin-bottom: var(--s1);
 	}
