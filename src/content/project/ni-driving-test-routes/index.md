@@ -3,7 +3,7 @@ title: 'NI Driving Test Routes website'
 name: 'NI Driving Test Routes'
 description: 'A WooCommerce shop selling driving test route guides for Northern Ireland, built on WordPress and Elementor, which I have kept running since launch.'
 publishDate: '03 November 2024'
-homePageIdx: 8
+homePageIdx: 11
 updatedDate: '03 November 2024'
 coverImage:
   src: './cover.jpg'
