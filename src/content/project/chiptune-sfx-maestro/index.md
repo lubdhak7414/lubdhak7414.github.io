@@ -27,7 +27,7 @@ I built a tool for retro game developers that turns text like "retro coin pickup
 
 > **Key Takeaways**
 >
-> - A model with about 11 million parameters, trained from scratch, converts prompts into sfxr parameter strings.
+> - A model with about 11 million parameters, trained from scratch, turns prompts into sfxr settings.
 > - A built-in jsfxr-compatible synthesiser renders those params to 16-bit WAV audio at 44100 Hz.
 > - The whole pipeline runs locally in Python with zero third-party audio dependencies.
 

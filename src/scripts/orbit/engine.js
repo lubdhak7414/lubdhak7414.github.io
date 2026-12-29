@@ -1321,7 +1321,7 @@ import { prefetch } from 'astro:prefetch'
 		}
 		mode = 'toSky'
 		setHash('')
-		pic.set(0, 260, easeOutCubic)
+		pic.set(0, EMBLEM_MS * 0.45, (p) => p) // back in the way it came out, before the circle has opened far
 		const outMs = riseOut(glanceParts())
 		glanceEl.inert = true
 		setTimeout(() => glanceEl.classList.remove('on'), D(outMs))

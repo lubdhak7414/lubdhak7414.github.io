@@ -169,6 +169,13 @@ const pacioli = {
 		at(4, arm * cs, top + arm * sn, 0.1, 0)
 		to()
 		c.stroke()
+		// the ring it turns on: the lines end at it, and do not run through it
+		at(0, 0, top, 0, 0)
+		c.fillStyle = '#000'
+		c.beginPath()
+		c.arc(px, py, 0.032 * R * came, 0, TAU)
+		c.fill()
+		ring(0.032, PLAIN)
 		for (let side = 0; side < 2; side++) {
 			const dir = side ? 1 : -1,
 				hx = dir * arm * cs,
@@ -214,8 +221,8 @@ const pacioli = {
 		}
 		// each pair cancels out on the stem, and what is left is the next entry
 		for (let e = 0; e < 5; e++) {
-			if (meet(e) < 1) continue
 			const r = rise(e)
+			if (meet(e) < 1 || (e && r >= 1)) continue // up there they are one
 			at(60 + e, 0, lerp(foot - 0.05 - e * gap, top - 0.2, r), 0)
 			dot(L * lerp(ENTRIES[e], 1, r), STRONG)
 		}
@@ -227,17 +234,21 @@ const pacioli = {
 			at(66, 0, lerp(top - 0.2, top - 0.03, down), 0)
 			dot(L * ENTRIES[e] * born * (1 - gone * 0.3), STRONG)
 		}
-		at(0, 0, top, 0, 0)
-		ring(0.032, PLAIN)
 	}
 }
 
 // ======================= Circular Alt+Tab: windows round one point =======================
-// The strip every desktop has bends round until no window is further than the next. Tab, tab, tab, let go: the one
-// you stopped at opens in the middle. The pointer picks a slice.
+// The strip every desktop has bends round until no window is further than the next. Tab, tab, tab, let go: the wheel
+// closes behind the window you stopped at, and that one is open. Then it is held again, and the wheel comes back out
+// from behind it. The pointer picks a slice, and the wheel stays open for it.
 const SLICES = 8,
 	TABS = [3, 2, 3], // steps of each go; together once round
-	GO = 3.9
+	TAB = 0.5, // seconds for each
+	OPENS = 1.05, // and for the wheel to close behind the window, or to come back
+	GO = 5.2,
+	GAP = 0.014, // half of the space between two slices
+	WHEEL = 0.565, // where the windows stand round the middle
+	spot = [0, 0]
 // what is in each window: lines [x0, y0, x1, y1] in a box of -1..1
 const PANES = [
 	[
@@ -289,25 +300,24 @@ const altTab = {
 		s.at = 0 // the slice picked
 		s.angle = 0
 		s.since = -9
+		s.fold = 0 // 0 the wheel, 1 only the window that was picked
 		s.open = PANES.map(() => 0)
 		s.lift = PANES.map((_, i) => (i ? 0 : 1))
-		s.last = null
 	},
 	draw(s) {
-		const bend = calm ? 1 : seg(T, 1.0, 2.2),
-			ringR = 0.565,
+		const bend = calm ? 1 : seg(T, 1.15, 2.45),
 			inner = 0.37,
 			outer = 0.76
 		// tab, tab, tab, then let go
 		let pick = 0,
 			held = true
 		if (!calm) {
-			const now = Math.max(0, T - 2.5) % (GO * TABS.length),
-				go = Math.floor(now / GO),
+			const now = Math.max(0, T - 2.6) % (GO * TABS.length),
+				go = Math.min(TABS.length - 1, Math.floor(now / GO)), // (rounding may say one too many)
 				q = now - go * GO
 			for (let i = 0; i < go; i++) pick += TABS[i]
-			pick += Math.min(TABS[go], Math.floor(Math.max(0, q - 0.2) / 0.36) + (q > 0.2 ? 1 : 0))
-			held = T < 2.6 || q < 0.2 + 0.36 * TABS[go] || q > GO - 0.35
+			pick += Math.min(TABS[go], Math.floor(Math.max(0, q - TAB) / TAB) + (q > TAB ? 1 : 0))
+			held = T < 2.7 || q < TAB * (TABS[go] + 1) || q > GO - OPENS
 			pick %= SLICES
 			const reach = Math.hypot(hand.x, hand.y)
 			if (hand.on && reach > 0.16) {
@@ -326,39 +336,56 @@ const altTab = {
 		let want = ((pick + 0.5) / SLICES) * TAU
 		want += Math.round((s.angle - want) / TAU) * TAU
 		s.angle = calm ? want : lerp(s.angle, want, near(0.075, dt))
+		const step = dt / (hand.on ? 0.6 : OPENS) // the pointer is answered sooner
+		s.fold = calm ? 0 : clamp(s.fold + (held || hand.on ? -step : step))
 		for (let i = 0; i < SLICES; i++) {
 			const go = i === pick
 			s.lift[i] = calm ? +go : lerp(s.lift[i], go ? 1 : 0, near(0.09, dt))
-			s.open[i] = calm
-				? +go
-				: lerp(s.open[i], go && !held ? 1 : 0, near(go && !held ? 0.16 : 0.1, dt))
+			s.open[i] = calm ? +go : clamp(s.open[i] + (go && !held ? step : -step))
 		}
-		// the slices
-		if (bend > 0.4) {
-			const a = clamp((bend - 0.4) / 0.6)
+		const closed = EASE(s.fold),
+			f = 1 - closed // how large the wheel is
+		// the slices: the boxes of the strip, bent with it
+		if (f > 0.02)
 			for (let i = 0; i < SLICES; i++) {
-				const mid = ((i + 0.5) / SLICES) * TAU - Math.PI / 2,
-					half = TAU / SLICES / 2,
-					up = s.lift[i] * 0.035,
-					e = out(0.2),
-					cx = X + Math.cos(mid) * up * R * e,
-					cy = Y + Math.sin(mid) * up * R * e,
-					r0 = inner * R * e,
-					r1 = outer * R * e,
-					g0 = 0.014 / inner,
-					g1 = 0.014 / outer
-				pen((FAINT + (STRONG - FAINT) * s.lift[i]) * a)
-				c.arc(cx, cy, r1, mid - half + g1, mid + half - g1)
-				c.arc(cx, cy, r0, mid + half - g0, mid - half + g0, true)
+				const which = (i + SLICES / 2) % SLICES,
+					mid = ((which + 0.5) / SLICES) * TAU - Math.PI / 2,
+					up = s.lift[which] * 0.035 * bend * f
+				pen(FAINT + (STRONG - FAINT) * s.lift[which])
+				if (bend < 1) {
+					const half = lerp(0.085, (outer - inner) / 2, bend)
+					for (let k = 0; k < 18; k++) {
+						// out along the far side, back along the near one
+						const far = k < 9,
+							v = far ? k / 8 : (17 - k) / 8
+						altTab.strip((i + v) / SLICES - 0.5, far ? half : -half, bend, (0.5 - v) * 2 * GAP)
+						at(
+							60 + i,
+							spot[0] + Math.cos(mid) * up,
+							spot[1] + Math.sin(mid) * up,
+							Math.abs(i - 3.5) / 5,
+							0
+						)
+						to(!k)
+					}
+				} else {
+					const half = TAU / SLICES / 2,
+						e = out(0.2),
+						cx = X + Math.cos(mid) * up * R * e,
+						cy = Y + Math.sin(mid) * up * R * e,
+						g0 = GAP / inner,
+						g1 = GAP / outer
+					c.arc(cx, cy, outer * f * R * e, mid - half + g1, mid + half - g1)
+					c.arc(cx, cy, inner * f * R * e, mid + half - g0, mid - half + g0, true)
+				}
 				c.closePath()
 				c.stroke()
 			}
-		}
-		// the ring in the middle, and the dot that says where you are
-		const mark = clamp((bend - 0.5) * 2)
-		if (mark > 0) {
-			const e = out(0.1)
-			at(0, 0, 0, 0)
+		// the dot that says where you are. An open window says it better, and would cross it on its way to the middle
+		let mark = clamp((bend - 0.5) * 2)
+		for (let i = 0; i < SLICES; i++) mark = Math.min(mark, clamp(1 - 4 * s.open[i]))
+		if (mark > 0 && f > 0.02) {
+			const e = out(0.1) * f
 			came = 1
 			px = X + Math.sin(s.angle) * 0.325 * R * e
 			py = Y - Math.cos(s.angle) * 0.325 * R * e
@@ -367,34 +394,42 @@ const altTab = {
 		// the windows: the one that is open is drawn last, on top
 		for (let pass = 0; pass < 2; pass++)
 			for (let i = 0; i < SLICES; i++) {
-				const u = (i + 0.5) / SLICES - 0.5, // along the strip, the middle of it on top
-					len = lerp(1.6, TAU * ringR, bend)
-				let x = u * len,
-					y = 0
-				if (bend > 0.001) {
-					const rho = len / (TAU * bend),
-						phi = u * TAU * bend
-					x = rho * Math.sin(phi)
-					y = rho - rho * Math.cos(phi) - ringR * bend
-				}
 				// slice 0 is just right of the top
 				const which = (i + SLICES / 2) % SLICES,
 					up = s.lift[which] * 0.035 * bend,
 					o = EASE(s.open[which])
-				if (+(s.open[which] > 0.02) !== pass) continue
-				x += Math.sin(((which + 0.5) / SLICES) * TAU) * up
-				y -= Math.cos(((which + 0.5) / SLICES) * TAU) * up
-				if (o > 0.01) altTab.pane(which, x, y, 1, FAINT * o, i, false)
+				if (+(s.open[which] > 0) !== pass || (!pass && f < 0.05)) continue
+				altTab.strip((i + 0.5) / SLICES - 0.5, 0, bend, 0)
+				const x = (spot[0] + Math.sin(((which + 0.5) / SLICES) * TAU) * up) * f,
+					y = (spot[1] - Math.cos(((which + 0.5) / SLICES) * TAU) * up) * f
+				if (o > 0.01 && f > 0.05) altTab.pane(which, x, y, f, FAINT * o, i, false)
 				altTab.pane(
 					which,
 					x * (1 - o),
 					y * (1 - o),
-					lerp(lerp(0.62, 0.86, bend) + 0.14 * s.lift[which], 1.95, o),
+					lerp(
+						(lerp(0.62, 0.86, bend) + 0.14 * s.lift[which] * bend) * f,
+						lerp(1.95, 3.9, closed),
+						o
+					),
 					lerp(PLAIN, STRONG, Math.max(o, s.lift[which] * bend)),
 					i,
 					true
 				)
 			}
+	},
+	// a point of the strip, bent as far as it is now: u along it (-0.5..0.5), `off` out of it
+	strip(u, off, bend, gap) {
+		const len = lerp(1.6, TAU * WHEEL, bend * bend)
+		if (bend < 0.001) {
+			spot[0] = u * len + gap
+			spot[1] = -off
+			return
+		}
+		const rho = len / (TAU * bend),
+			phi = u * TAU * bend + gap / (rho + off)
+		spot[0] = (rho + off) * Math.sin(phi)
+		spot[1] = rho - (rho + off) * Math.cos(phi) - WHEEL * bend
 	},
 	pane(which, x, y, size, a, i, full) {
 		at(1 + i, x, y, Math.abs(i - 3.5) / 5, full ? 0.03 : 0)
@@ -426,10 +461,12 @@ const altTab = {
 }
 
 // ======================= KDoit: a list, done one by one =======================
-// The gaps between the words close, and the task is one struck line. It sinks to the done ones, and a new one
-// arrives as a dot. The pointer picks what is done next.
+// The gaps between the words close, and the task is one struck line. It closes to a dot, the dot goes down to the
+// done ones and opens there; the oldest of those closes too, and its dot goes up to be the next thing to do.
+// The pointer picks what is done next.
 const ROWS = 6,
-	TASK = 3.3
+	TASK = 4.6,
+	MOVE = 1.5 // both are dots, and set off
 const taskOf = (id) => {
 	const words = []
 	let x = 0
@@ -444,92 +481,94 @@ const kdoit = {
 	reset(s) {
 		s.rows = [5, 1, 3, 9, 4, 6].map((id, i) => ({ ...taskOf(id), slot: i, from: i }))
 		s.next = 10
-		s.t = 0.9
+		s.t = 2.4
 		s.goes = 0
 		s.pick = 1
-		s.old = null
 	},
 	draw(s) {
 		if (!calm) {
 			s.t += dt
 			const row = Math.round(hand.y / 0.19 + 2.5),
 				asked = hand.on && row >= 0 && row < 4 && Math.abs(hand.x) < 0.7
-			if (s.t > TASK || (asked && s.t > 2.75)) {
+			if (s.t > TASK || (asked && s.t > 3.4)) {
 				s.t = asked ? 0 : s.t % TASK
 				s.goes++
 				s.pick = asked ? row : [1, 0, 2, 1, 3, 0][s.goes % 6]
 				s.moved = false
 				s.rows.forEach((r) => {
 					r.from = r.slot
-					r.fresh = false
+					r.fresh = r.went = false
 				})
 			}
-			if (s.t > 0.8 && s.moved === false) {
+			if (s.t > MOVE && s.moved === false) {
 				// the ticked one goes to the head of the done ones; the last of those leaves; a new one comes in on top
 				s.moved = true
 				s.rows.forEach((r) => {
 					r.from = r.slot
 					if (r.slot < s.pick) r.slot++
-					else if (r.slot === s.pick) r.slot = 4
-					else if (r.slot >= 4) r.slot++
+					else if (r.slot === s.pick) {
+						r.slot = 4
+						r.went = true
+					} else if (r.slot >= 4) r.slot++
 				})
-				s.old = s.rows.find((r) => r.slot >= ROWS)
-				s.rows = s.rows.filter((r) => r !== s.old)
+				s.rows = s.rows.filter((r) => r.slot < ROWS)
 				s.rows.push({ ...taskOf(s.next++), slot: 0, from: 0, fresh: true })
 			}
 		}
-		const moving = calm ? 1 : seg(s.t, 0.8, 1.6)
-		const one = (r) => {
-			const ticked = r.slot >= 4 || (s.moved === false && r.slot === s.pick),
-				justNow = s.goes > 0 && ((s.moved && r.slot === 4) || (!s.moved && r.slot === s.pick)),
-				q = justNow && !calm ? s.t : 9,
-				tick = ticked ? seg(q, 0, 0.35) : 0,
-				strike = ticked ? seg(q, 0.15, 0.8) : 0,
-				fresh = r.fresh && !calm && s.t < TASK && r.slot === 0 && s.moved,
-				grow = fresh ? seg(s.t, 1.95, 2.75) : 1,
-				born = fresh ? seg(s.t, 1.85, 2.15) : 1,
-				go = r.from !== r.slot ? moving : 1,
-				y = lerp(r.from, r.slot, go),
-				far = Math.abs(r.slot - r.from) > 1 ? Math.sin(Math.PI * go) * 0.05 : 0
-			kdoit.row(r, y, far, tick, strike, grow, born, 1 - 0.55 * clamp(ticked ? y - 3 : 0), 1)
-		}
-		// the one on its way down passes over the others
-		s.rows.forEach((r) => Math.abs(r.slot - r.from) < 2 && one(r))
-		s.rows.forEach((r) => Math.abs(r.slot - r.from) > 1 && one(r))
-		if (s.old && !calm && s.moved) {
-			// the oldest closes to its dot, and the dot goes up to be the next thing to do
-			const q = seg(s.t, 0.8, 1.25),
-				up = seg(s.t, 1.1, 1.95)
-			if (up <= 0) kdoit.row(s.old, 5, 0, 1, 1, 1 - q, 1, lerp(0.45, 1, q))
-			else if (up < 1) {
-				at(8 * 24, -0.5 - 0.17 * Math.sin(Math.PI * up), (lerp(5, 0, up) - 2.5) * 0.19, 0.5, 0.02)
-				dot(M * 1.15, STRONG)
-			} else s.old = null
-		}
+		const moving = calm ? 1 : seg(s.t, 1.6, 2.2)
+		s.rows.forEach((r) => {
+			const now = s.moved === false && r.slot === s.pick, // the one being ticked
+				last = s.moved === false && r.slot === ROWS - 1
+			let grow = 1, // 0 is only the dot
+				hoop = 1,
+				y = lerp(r.from, r.slot, moving)
+			if (now || last) {
+				grow = 1 - seg(s.t, 1.0, MOVE)
+				hoop = 1 - seg(s.t, 1.2, MOVE)
+			} else if (r.went) {
+				if (kdoit.trip(200, (s.t - MOVE) / 0.7, r.from, 4, 0.19)) return
+				y = 4
+				grow = seg(s.t, 2.2, 2.75)
+				hoop = seg(s.t, 2.2, 2.5)
+			} else if (r.fresh) {
+				if (kdoit.trip(201, (s.t - MOVE) / 1.05, ROWS - 1, 0, 0.27)) return
+				grow = seg(s.t, 2.55, 3.3)
+				hoop = seg(s.t, 2.55, 2.85)
+			}
+			const ticked = now || r.slot >= 4,
+				tick = now ? seg(s.t, 0, 0.35) : +ticked,
+				strike = now ? seg(s.t, 0.15, 0.8) : +ticked
+			kdoit.row(r, y, tick, strike, grow, hoop, 1 - 0.55 * clamp(ticked ? y - 3 : 0) * grow)
+		})
 	},
-	row(r, slot, slide, tick, strike, grow, born, a) {
+	// a dot on its way from one place in the list to another, round the outside; false when it is there
+	trip(i, p, from, to, wide) {
+		if (p >= 1) return false
+		const y = lerp(from, to, seg(p, 0.1, 0.9))
+		at(i, -0.5 - wide * seg(p, 0, 0.36) * (1 - seg(p, 0.64, 1)), (y - 2.5) * 0.19, 0.5, 0.02)
+		dot(M * 1.15, STRONG)
+		return true
+	},
+	row(r, slot, tick, strike, grow, hoop, a) {
 		const y = (slot - 2.5) * 0.19,
-			x = -0.5 + slide,
+			x = -0.5,
 			i = (r.id % 24) * 8,
-			d = clamp(slot / 6)
-		if (born <= 0) return
+			d = clamp(slot / 6),
+			near = clamp(grow * 5) // the words draw in all the way to the dot
 		at(i, x, y, d, 0.02)
-		if (slide > 0) {
-			c.fillStyle = '#000'
-			c.fillRect(px - 0.13 * R, py - 0.075 * R, (0.29 + r.end) * R, 0.15 * R)
-		}
-		ring(0.042 * born, a * STRONG)
+		ring(0.042 * hoop, a * STRONG)
 		dot(M * 1.15 * Math.max(tick, 1 - grow), a * STRONG)
-		if (r.urgent && grow > 0) {
+		if (grow <= 0) return
+		if (r.urgent) {
 			// what cannot wait carries a stripe
-			pen(a * PLAIN * grow, 1.6)
-			at(i + 1, x - 0.105, y - 0.042, d, 0.02)
+			pen(a * PLAIN, 1.6)
+			at(i + 1, x - 0.105, y - 0.042 * grow, d, 0.02)
 			to(1)
-			at(i + 2, x - 0.105, y + 0.042, d, 0.02)
+			at(i + 2, x - 0.105, y + 0.042 * grow, d, 0.02)
 			to()
 			c.stroke()
 		}
-		const x0 = x + 0.115,
+		const x0 = x + 0.115 * near,
 			end = grow * r.end
 		pen(a * STRONG * (1 - 0.55 * strike), 2.2)
 		r.words.forEach((w, k) => {
@@ -545,7 +584,7 @@ const kdoit = {
 		if (strike > 0) {
 			pen(a * STRONG, 1)
 			at(i, x, y, d, 0.02)
-			px += 0.075 * R * came
+			px += 0.075 * near * R * came
 			to(1)
 			r.words.forEach((w, k) => {
 				if (w[0] > strike * end) return
@@ -598,8 +637,9 @@ const WAVE = (() => {
 	return w
 })()
 const BITS = Array.from({ length: 15 }, (_, i) => {
-	const a = Math.PI * (1.34 + (0.5 * (i + 0.5)) / 15),
-		r = 0.26 + 0.2 * hash(i + 40)
+	// high enough to stay clear of the wave that grows under them
+	const a = Math.PI * (1.3 + (0.48 * (i + 0.5)) / 15),
+		r = 0.36 + 0.16 * hash(i + 40)
 	return [Math.cos(a) * r, Math.sin(a) * r, 0.55 + 0.75 * hash(i + 80)]
 })
 const chiptune = {
@@ -648,7 +688,8 @@ const chiptune = {
 			lift = 1 - Math.pow(1 - got, 3),
 			put = seg(now, back + 1.0, back + 1.9), // it is put back for the next run
 			coinY = lerp(GROUND - 0.085, -0.29, lift * (1 - put)),
-			spin = Math.cos(calm ? 0.6 : T * 1.7 + 9 * lift)
+			// two whole turns up and two down, so it stands the same way when the next run begins
+			spin = Math.cos(calm ? 0.6 : T * 1.7 + 2 * TAU * lift * (1 - put))
 		at(1, COIN_X + 0.16 * lift * (1 - put), coinY + (calm ? 0 : 0.008 * Math.sin(T * 2)), 0.2)
 		if (came > 0) {
 			ink(STRONG * came)
@@ -689,7 +730,9 @@ const chiptune = {
 					bx = lerp(BURST_X + 0.05 + b[0] * boom, -0.76, home),
 					by = lerp(GROUND - 0.05 + b[1] * boom + fall, GROUND - 0.035, home)
 				at(20 + i, bx, by - Math.sin(Math.PI * home) * 0.1 * b[2], 0.25 + i * 0.02)
-				dot(lerp(M * b[2], home > 0.98 ? L : M * b[2], home), STRONG)
+				// the first one home takes the others in, and is the dot again
+				if (!i) dot(lerp(M * b[2], L, seg(now, back + 1.4, back + 2.2)), STRONG)
+				else if (home < 1) dot(M * b[2], STRONG)
 			})
 		}
 	}
@@ -994,14 +1037,14 @@ const bizbee = {
 // ======================= Green Bangla Foundation: its own sign, alive =======================
 // A sun over ploughed fields between two sprays of leaves. The sun goes over, the leaves open to it and fold for the
 // night. The pointer is the time of day.
-const DAY = 17,
+const DAY = 15,
 	LEAVES = 8
 const green = {
 	reset(s) {
 		s.hour = 0.3
 	},
 	draw(s) {
-		let hour = calm ? 0.42 : (0.3 + T / DAY) % 1.2 // past 1 it is night
+		let hour = calm ? 0.42 : (0.3 + T / DAY) % 1.12 // past 1 it is night
 		if (!calm && hand.v > 0.01) {
 			const asked = clamp((hand.x + 0.62) / 1.24)
 			hour = lerp(hour, asked, hand.v)
@@ -1023,13 +1066,12 @@ const green = {
 				came = 1
 				px = X + Math.cos(a) * r * R * e
 				py = Y + Math.sin(a) * r * R * e
-				dot(S * (0.6 + 0.5 * hash(i)), 0.8 * (1 - seg(high, 0, 0.35)) * joined)
+				dot(S * (0.6 + 0.5 * hash(i)) * (1 - seg(high, 0.05, 0.3)), 0.8 * joined)
 			}
-			// the sun
-			const sa = Math.PI * (1.04 + 0.92 * clamp(hour)),
-				below = hour > 1 ? 1 : 0,
+			// the sun: it comes up from behind the fields and is all the way behind them at night
+			const sa = Math.PI * (0.92 + 1.16 * clamp(hour)),
 				sx = X + Math.cos(sa) * 0.36 * R * e,
-				sy = Y + (0.12 + Math.sin(sa) * 0.42 + below * 0.3) * R * e,
+				sy = Y + (0.12 + Math.sin(sa) * 0.42) * R * e,
 				sr = lerp(0.03, 0.088, e) * R // the one dot is the sun
 			ink(STRONG)
 			c.beginPath()
@@ -1145,6 +1187,8 @@ const curve = (p, n) => {
 	return o
 }
 const chain = (...parts) => parts.reduce((a, b) => a.concat(a.length ? b.slice(1) : b), [])
+const CENTRE = [-0.655, 0.21],
+	toCentre = (p) => Math.hypot(p[0] - CENTRE[0], p[1] - CENTRE[1])
 const HUB = [0.25, -0.27],
 	HUB_R = 0.155,
 	LANE = 0.03,
@@ -1220,8 +1264,10 @@ const ROUTE = (() => {
 		const f = (d - sum[k - 1]) / (sum[k] - sum[k - 1])
 		p.push([lerp(all[k - 1][0], all[k][0], f), lerp(all[k - 1][1], all[k][1], f)])
 	}
-	const START = 22, // the test centre stands here, on the road up
-		pts = p.slice(START).concat(p.slice(0, START)),
+	// where the test centre stands, beside the road up
+	let START = 0
+	for (let i = 1; i < n; i++) if (toCentre(p[i]) < toCentre(p[START])) START = i
+	const pts = p.slice(START).concat(p.slice(0, START)),
 		g = (i) => pts[((i % n) + n) % n],
 		turn = pts.map((_, i) => {
 			const a = dir(g(i - 5), g(i)),
@@ -1263,6 +1309,7 @@ const driving = {
 				s.gave = true
 				s.wait = 0.55
 			}
+			go *= clamp((n - s.s) / 16 + 0.06) // and it draws up at the test centre
 			if (hand.v > 0.3) {
 				// someone is on the road
 				for (let k = 2; k < 26; k += 2) {
@@ -1277,16 +1324,16 @@ const driving = {
 			if (s.home > 0) {
 				// back at the test centre: the line is taken in, and it sets off again
 				s.home -= dt
-				s.tail = n * EASE(clamp(1 - (s.home - 0.3) / 1.5))
+				s.tail = n * EASE(clamp(1 - (s.home - 0.3) / 2.2))
 				if (s.home <= 0) {
 					s.s = s.tail = s.v = 0
 					s.gave = false
 				}
 			} else {
 				s.s += (s.v * 0.36 * dt * n) / len
-				if (s.s >= n - 0.5) {
+				if (s.s >= n - 0.05) {
 					s.s = n - 0.01
-					s.home = 2.6
+					s.home = 3.3
 					s.v = 0
 				}
 			}
@@ -1361,12 +1408,12 @@ const driving = {
 		c.stroke()
 		c.lineJoin = 'miter'
 		// the test centre: a ring beside the road, one more each time a drive is over
-		at(199, -0.655, 0.21, 0.2, 0.02)
+		at(199, CENTRE[0], CENTRE[1], 0.2, 0.02)
 		dot(M, STRONG)
 		ring(0.045, PLAIN)
 		if (s.home > 0) {
-			const q = 1 - clamp((s.home - 1.2) / 1.4)
-			ring(0.045 + 0.06 * q, PLAIN * (1 - q))
+			const q = 1 - clamp((s.home - 1.9) / 1.4)
+			ring(0.045 + 0.06 * q, PLAIN * (1 - q) * clamp(q * 8))
 		}
 		// the car, and its indicator
 		spot(s.s)
@@ -1581,20 +1628,30 @@ const php = {
 				// a page turns
 				const f = calm ? 0.3 : clamp((now - 2.4) / 1.9),
 					a = Math.PI * EASE(f),
-					e = out(0),
-					x = Math.cos(a) * 0.58,
+					e = out(0) * R,
+					w = Math.cos(a) * e,
 					up = Math.sin(a) * 0.2
 				if (f > 0 && f < 1) {
-					pen(PLAIN * there)
-					c.moveTo(X, Y - 0.26 * R * e)
-					c.quadraticCurveTo(
-						X + x * 0.45 * R * e,
-						Y - (0.36 + up) * R * e,
-						X + x * R * e,
-						Y - (0.3 + up) * R * e
+					// it lifts off the right page and lies down on the left one, line on line
+					pen(PLAIN * there * clamp(f * 12) * clamp((1 - f) * 12))
+					c.moveTo(X, Y - 0.26 * e)
+					c.bezierCurveTo(
+						X + 0.16 * w,
+						Y - (0.4 + up * 0.26) * e,
+						X + 0.42 * w,
+						Y - (0.4 + up * 0.68) * e,
+						X + 0.62 * w,
+						Y - (0.32 + up) * e
 					)
-					c.lineTo(X + x * R * e, Y + (0.32 - up) * R * e)
-					c.quadraticCurveTo(X + x * 0.45 * R * e, Y + (0.26 - up) * R * e, X, Y + 0.38 * R * e)
+					c.lineTo(X + 0.62 * w, Y + (0.32 - up) * e)
+					c.bezierCurveTo(
+						X + 0.42 * w,
+						Y + (0.24 - up * 0.68) * e,
+						X + 0.16 * w,
+						Y + (0.24 - up * 0.26) * e,
+						X,
+						Y + 0.38 * e
+					)
 					c.stroke()
 				}
 			}
