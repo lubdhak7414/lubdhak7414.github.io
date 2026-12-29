@@ -187,7 +187,8 @@ const {
 
 			// Every page change is one move: this page gathers into the black circle while the next one loads,
 			// and that opens out of it. The home page is a full load, and takes the circle over from here.
-			let stay: ReturnType<typeof setTimeout> | undefined
+			let stay: ReturnType<typeof setTimeout> | undefined,
+				moves = 0
 			const reopen = () => {
 				clearTimeout(stay)
 				stay = undefined
@@ -209,7 +210,15 @@ const {
 				const load = e.loader
 				clearTimeout(stay)
 				stay = undefined
-				const gone = gather(e.to)
+				const gone = gather(e.to),
+					mine = ++moves
+				// The way back may be a step within this page (Back after a line of the contents): the router drops the
+				// move and swaps nothing in, so the page has to come back by itself.
+				e.signal.addEventListener('abort', () =>
+					setTimeout(() => {
+						if (mine === moves && document.documentElement.classList.contains('passing')) reopen()
+					})
+				)
 				e.loader = async () => {
 					await Promise.all([load(), gone])
 					if (!e.defaultPrevented || e.signal.aborted) return

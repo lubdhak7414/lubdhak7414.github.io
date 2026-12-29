@@ -109,6 +109,8 @@ function dots(b, leaving) {
 }
 
 // ---- the drawing ----
+/** Pages change without a move where nothing can be drawn, or where less motion is asked for. */
+const plain = () => still.matches || !stage()?.querySelector('canvas')?.getContext('2d')
 // a colour as three numbers, whatever way it is written
 function rgb(colour) {
 	const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
@@ -119,7 +121,7 @@ function rgb(colour) {
 const BLACK = [0, 0, 0]
 const DOTS_IN = 180 // as in app.css
 let raf = 0,
-	run = null // the move that is on screen: { pieces, core(ms), ms, landed, then }
+	run = null // the move that is on screen: { pieces, core(ms), ms, flown, landed, then }
 function paint(now) {
 	if (!run) return
 	const canvas = stage()?.querySelector('canvas')
@@ -131,7 +133,21 @@ function paint(now) {
 		dpr = Math.min(devicePixelRatio || 1, 2),
 		w = canvas.clientWidth,
 		h = canvas.clientHeight
-	if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+	const resized = canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr),
+		core = run.core(ms),
+		was = run.drawn
+	// all of it has landed and the words are still on their way: the picture stays as it is
+	if (
+		!resized &&
+		was?.ms >= run.flown &&
+		ms < run.landed &&
+		Math.hypot(core.x - was.x, core.y - was.y, core.r - was.r) < 0.05
+	) {
+		run.now = ms
+		raf = requestAnimationFrame(paint)
+		return
+	}
+	if (resized) {
 		canvas.width = Math.round(w * dpr)
 		canvas.height = Math.round(h * dpr)
 	}
@@ -142,12 +158,12 @@ function paint(now) {
 	if (run.landed && ms >= run.landed) root.classList.remove('lifted')
 	c.globalAlpha = run.landed ? 1 - clamp((ms - run.landed - DOTS_IN) / DOTS_IN) : 1
 	run.pieces.forEach((d) => piece(c, d, ms))
-	const core = run.core(ms)
 	c.fillStyle = '#000'
 	c.beginPath()
 	c.arc(core.x, core.y, Math.max(0, core.r), 0, 7)
 	c.fill()
 	run.now = ms
+	run.drawn = { ...core, ms }
 	if (ms >= run.ms) finish()
 	else raf = requestAnimationFrame(paint)
 }
@@ -262,7 +278,7 @@ export function gather(to) {
 }
 async function gatherNow(to) {
 	const page = document.querySelector('.column')
-	if (still.matches || !page || !stage()) return
+	if (!page || plain()) return
 	// a case study goes back into its own close-up, right where the telescope is
 	const closeup = document.querySelector('.doc--case') && document.querySelector('.skyway-a')?.hash
 	const before = run,
@@ -337,7 +353,7 @@ export function open() {
 	if (page) page.style.transformOrigin = ''
 	if (!root.classList.contains('passing')) return
 	root.classList.remove('passing')
-	if (still.matches || !stage()) {
+	if (plain()) {
 		root.classList.remove('lifted')
 		return
 	}
@@ -364,9 +380,9 @@ export function open() {
 					return { x: mix(b.x, d.x, k), y: mix(b.y, y, k), k }
 				}
 			})),
-			core(ms) {
+			core(ms, mark) {
 				// the menu may still be growing to its new word: its star is looked up on the way
-				const star = (ms > up && menuStar(b)) || { x: b.x, y: b.y, r: 0 },
+				const star = mark ?? ((ms > up && menuStar(b)) || { x: b.x, y: b.y, r: 0 }),
 					k = CAMERA(clamp((ms - up) / IN_MS)),
 					left = n ? mix(DOT.r, 4, bell((ms - c) / SPLIT.sigma)) : DOT.r
 				return { x: mix(b.x, star.x, k), y: mix(b.y, star.y, k), r: mix(left, star.r, k) }
@@ -374,6 +390,7 @@ export function open() {
 		}
 	// block by block, out of the circle: down from it below, up from it above. Each waits for its place to be clear
 	const all = parts(),
+		mark = menuStar(b) ?? { x: b.x, y: b.y, r: 0 }, // one look is enough to plan with
 		clear = clearFrom(
 			all.map((el) => {
 				const { left, right, top, bottom } = el.getBoundingClientRect()
@@ -384,7 +401,7 @@ export function open() {
 					bottom: bottom - b.top + SHIFT
 				}
 			}),
-			move
+			{ ...move, core: (ms) => move.core(ms, mark) }
 		)
 	// the word over the contents comes with the first of its lines
 	const first = all.findIndex((el) => el.matches('.toc li'))
@@ -413,8 +430,9 @@ export function open() {
 		})
 	})
 	root.classList.toggle('lifted', n > 0)
-	const landed = Math.max(move.ms, shown)
-	play({ ...move, landed, ms: landed + 2 * DOTS_IN }).then(() => {
+	const landed = Math.max(move.ms, shown),
+		flown = to.some((d) => d.flows) ? Infinity : move.ms // dots in the text scroll with it, so they are redrawn
+	play({ ...move, flown, landed, ms: landed + 2 * DOTS_IN }).then(() => {
 		if (run || root.classList.contains('passing')) return // it was turned round
 		root.classList.remove('opening', 'lifted')
 		wipe()
