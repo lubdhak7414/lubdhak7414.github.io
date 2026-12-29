@@ -8,7 +8,7 @@ export const siteConfig: SiteConfig = {
 	description: 'Full stack developer in Dhaka: projects, writing and contact',
 	role: 'Full stack developer',
 	location: 'Bangladesh',
-	bio: 'Works on web apps at Metaora, builds and fixes WordPress sites for small businesses, and writes open-source Linux desktop tools.',
+	bio: 'Works on web apps at Metaora, builds and fixes them for small businesses, and writes open-source Linux desktop tools.',
 	socials: {
 		github: 'https://github.com/lubdhak7414',
 		linkedin: 'https://www.linkedin.com/in/lubdhak7414/',
