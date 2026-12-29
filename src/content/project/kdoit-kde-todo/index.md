@@ -9,8 +9,8 @@ coverImage:
 tags: ['qml', 'kde', 'linux', 'open-source', 'productivity', 'project']
 homePageIdx: 6
 links:
-  - { label: 'source on GitHub', url: 'https://github.com/lubdhak7414/KDoit', kind: 'code' }
-  - { label: 'KDE Store page', url: 'https://store.kde.org/p/2364121/', kind: 'store' }
+  - { label: 'code', url: 'https://github.com/lubdhak7414/KDoit', kind: 'code' }
+  - { label: 'KDE Store', url: 'https://store.kde.org/p/2364121/', kind: 'store' }
 facts:
   status: 'Published on the KDE Store'
   license: 'GPLv3 or later'

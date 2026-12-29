@@ -10,7 +10,7 @@ coverImage:
   alt: 'NI Driving Test Routes website'
 links:
   - { label: 'live site', url: 'https://testroutesni.co.uk/', kind: 'live' }
-tags: ['wordpress', 'seo']
+tags: ['web-development', 'wordpress', 'woocommerce', 'elementor', 'seo']
 facts:
   status: 'Live'
   client: 'Test Routes NI'

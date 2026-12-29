@@ -13,7 +13,9 @@ const short = name ?? title
 // print under the kind by short names (three repos, say: "code BrewQuery ↗ ..."): the link's
 // `short`, else its label without the trailing "source" the kind already says.
 const named = (link: { label: string; short?: string | undefined }) =>
-	link.short ?? link.label.replace(/\s+source$/i, '')
+	link.short ?? link.label.replace(/\s+code$/i, '')
+// the same words as in the close-up and on the case study
+const WORDS = { code: 'code', live: 'live site', store: 'KDE Store' }
 const groups = (['code', 'live', 'store'] as const)
 	.map((kind) => ({ kind, links: links.filter((link) => link.kind === kind) }))
 	.filter((group) => group.links.length > 0)
@@ -28,18 +30,18 @@ const groups = (['code', 'live', 'store'] as const)
 						href={group[0]!.url}
 						target='_blank'
 						rel='noopener noreferrer'
-						aria-label={`${kind}: ${short}, ${group[0]!.label} (opens in a new tab)`}
-						set:text={`${kind} ↗`}
+						aria-label={`${WORDS[kind]}: ${short} (opens in a new tab)`}
+						set:text={`${WORDS[kind]} ↗`}
 					/>
 				) : (
 					<span class='plinks-group'>
-						<span class='plinks-kind' set:text={kind} />
+						<span class='plinks-kind' set:text={WORDS[kind]} />
 						{group.map((link) => (
 							<a
 								href={link.url}
 								target='_blank'
 								rel='noopener noreferrer'
-								aria-label={`${kind}: ${named(link)}, ${short}, ${link.label} (opens in a new tab)`}
+								aria-label={`${WORDS[kind]}: ${named(link)}, ${short} (opens in a new tab)`}
 								set:text={`${named(link)} ↗`}
 							/>
 						))}

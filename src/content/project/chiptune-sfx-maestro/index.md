@@ -9,11 +9,7 @@ coverImage:
   alt: 'Chiptune SFX Maestro retro arcade interface with neon colours and CRT scanline effect'
 tags: ['python', 'pytorch', 'machine-learning', 'game-dev', 'audio', 'project']
 links:
-  - {
-      label: 'source on GitHub',
-      url: 'https://github.com/lubdhak7414/chiptune-sfx-maestro',
-      kind: 'code'
-    }
+  - { label: 'code', url: 'https://github.com/lubdhak7414/chiptune-sfx-maestro', kind: 'code' }
 facts:
   status: 'Source on GitHub'
   license: 'No licence file yet'

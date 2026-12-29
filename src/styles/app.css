@@ -1915,6 +1915,11 @@
 			display: none;
 		}
 	}
+	@media (scripting: none) and (max-width: 799px) {
+		.column {
+			padding-top: 9rem; /* the menu is open there */
+		}
+	}
 	@media (scripting: none) {
 		#roll-excuse {
 			display: none;
@@ -2199,7 +2204,11 @@ html .expressive-code .copy :is(button, div) {
 	@page {
 		margin: 18mm 16mm;
 	}
+	html {
+		scrollbar-gutter: auto; /* paper has no scrollbar to keep room for */
+	}
 	.nav,
+	.skyway,
 	.passage,
 	.skip-link,
 	.rail,

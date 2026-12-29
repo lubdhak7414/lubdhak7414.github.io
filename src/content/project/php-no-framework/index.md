@@ -7,12 +7,12 @@ updatedDate: '4 March 2026'
 coverImage:
   src: './cover.webp'
   alt: 'RepBase gym class schedule showing live seats-left badges'
-tags: ['php', 'mysql', 'backend', 'databases', 'project']
+tags: ['php', 'mysql', 'backend', 'databases', 'open-source', 'project']
 homePageIdx: 12
 links:
-  - { label: 'BrewQuery source', url: 'https://github.com/lubdhak7414/BrewQuery', kind: 'code' }
-  - { label: 'ShelfAware source', url: 'https://github.com/lubdhak7414/ShelfAware', kind: 'code' }
-  - { label: 'RepBase source', url: 'https://github.com/lubdhak7414/RepBase', kind: 'code' }
+  - { label: 'BrewQuery code', url: 'https://github.com/lubdhak7414/BrewQuery', kind: 'code' }
+  - { label: 'ShelfAware code', url: 'https://github.com/lubdhak7414/ShelfAware', kind: 'code' }
+  - { label: 'RepBase code', url: 'https://github.com/lubdhak7414/RepBase', kind: 'code' }
 facts:
   status: 'Open source on GitHub'
   license: 'MIT'

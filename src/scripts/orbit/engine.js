@@ -512,6 +512,10 @@ import { prefetch } from 'astro:prefetch'
 				maxHeight: H - top - 16 + 'px'
 			})
 		Object.assign(layout, lensAt(W, H, safe))
+		// where the text has to scroll, the links stay in reach with the buttons
+		const ways = glanceEl.querySelector('.g-all'),
+			row = short || H < 640 ? glanceEl.querySelector('.g-actions') : glanceEl
+		if (ways.parentNode !== row) row.append(ways)
 		if (layout.beside) {
 			const left = layout.lx + layout.R + (short ? 44 : 64)
 			// on its side, a phone has the room for all three ways out in one row, and needs it

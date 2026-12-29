@@ -7,15 +7,16 @@ updatedDate: '13 June 2026'
 coverImage:
   src: './cover.webp'
   alt: 'Pacioli proposal-review dashboard'
-tags: ['python', 'fastapi', 'llm', 'system-design', 'project']
+tags: ['python', 'fastapi', 'llm', 'system-design', 'open-source', 'project']
 homePageIdx: 1
 links:
-  - { label: 'source on GitHub', url: 'https://github.com/lubdhak7414/pacioli', kind: 'code' }
+  - { label: 'code', url: 'https://github.com/lubdhak7414/pacioli', kind: 'code' }
 facts:
   status: 'Open source on GitHub'
   license: 'MIT'
   stack:
     [
+      'Python',
       'FastAPI',
       'Uvicorn',
       'SQLite (WAL)',

@@ -10,12 +10,8 @@ coverImage:
 tags: ['qml', 'kde', 'linux', 'open-source', 'project']
 homePageIdx: 2
 links:
-  - {
-      label: 'source on GitHub',
-      url: 'https://github.com/lubdhak7414/CircularAltTab-KWin',
-      kind: 'code'
-    }
-  - { label: 'KDE Store page', url: 'https://store.kde.org/p/2362960/', kind: 'store' }
+  - { label: 'code', url: 'https://github.com/lubdhak7414/CircularAltTab-KWin', kind: 'code' }
+  - { label: 'KDE Store', url: 'https://store.kde.org/p/2362960/', kind: 'store' }
 facts:
   status: 'Published on the KDE Store, over 5,000 downloads'
   license: 'GPLv3'

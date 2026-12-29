@@ -349,7 +349,6 @@ export function open() {
 	const b = box(),
 		to = dots(b),
 		n = to.length,
-		star = menuStar(b) ?? { x: b.x, y: b.y, r: 0 },
 		c = Z0 * SPLIT.sigma,
 		start = hits(n, c, SPLIT.sigma),
 		up = n ? c : 0 // the rest of it leaves for the menu when most of the pieces are out
@@ -366,7 +365,9 @@ export function open() {
 				}
 			})),
 			core(ms) {
-				const k = CAMERA(clamp((ms - up) / IN_MS)),
+				// the menu may still be growing to its new word: its star is looked up on the way
+				const star = (ms > up && menuStar(b)) || { x: b.x, y: b.y, r: 0 },
+					k = CAMERA(clamp((ms - up) / IN_MS)),
 					left = n ? mix(DOT.r, 4, bell((ms - c) / SPLIT.sigma)) : DOT.r
 				return { x: mix(b.x, star.x, k), y: mix(b.y, star.y, k), r: mix(left, star.r, k) }
 			}

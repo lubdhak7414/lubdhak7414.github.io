@@ -7,20 +7,20 @@ homePageIdx: 9
 coverImage:
   src: './cover.webp'
   alt: 'Three terminal windows showing ASCII art, cat dialogue, and assembly code'
-tags: ['python', 'pytorch', 'machine-learning', 'nlp', 'project']
+tags: ['python', 'pytorch', 'machine-learning', 'nlp', 'open-source', 'project']
 links:
   - {
-      label: 'ASCII Cartographer source',
+      label: 'ASCII Cartographer code',
       url: 'https://github.com/lubdhak7414/ascii-cartographer',
       kind: 'code'
     }
   - {
-      label: 'Feline Monologue source',
+      label: 'Feline Monologue code',
       url: 'https://github.com/lubdhak7414/feline-monologue',
       kind: 'code'
     }
   - {
-      label: 'Hardware Whisperer source',
+      label: 'Hardware Whisperer code',
       url: 'https://github.com/lubdhak7414/hardware-whisperer',
       kind: 'code'
     }
