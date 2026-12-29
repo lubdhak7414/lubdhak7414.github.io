@@ -2192,6 +2192,25 @@ html:not(.js) :is(.ab-link, .ab-now) {
 		bottom: var(--s4);
 	}
 }
+/* lower still: the two cards give way, so the fourth choice is all on screen */
+@media (max-height: 349px) and (min-width: 480px) and (orientation: landscape) {
+	.fc-card {
+		height: 72px;
+		padding-block: 8px;
+	}
+	.fc-card svg {
+		height: 28px;
+	}
+}
+@media (max-height: 319px) and (min-width: 620px) and (orientation: landscape) {
+	.fc-card {
+		height: 46px;
+		justify-content: center;
+	}
+	.fc-card svg {
+		display: none;
+	}
+}
 /* the smallest phone on its side: words before pictures, so that nothing ends under a button or the edge */
 @media (max-height: 339px) and (min-width: 480px) and (max-width: 619px) and (orientation: landscape) {
 	.g-list {
