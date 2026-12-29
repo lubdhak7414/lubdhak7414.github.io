@@ -3288,8 +3288,11 @@ import { prefetch } from 'astro:prefetch'
 	}
 
 	// ---- about: dive into Sirius until its edge is a gentle curve across the screen ----
-	function layoutAbout() {
-		const narrow = W < 900 || (W < 1200 && H > W) // an upright screen has no room beside the curve
+	// `up`: how much higher than usual its text starts, where the window is low
+	function layoutAbout(
+		narrow = W < 900 || short || (W < 1200 && H > W), // an upright screen has no room beside the curve
+		up = 0
+	) {
 		aboutEl.classList.toggle('narrow', narrow)
 		let a, b, R
 		if (narrow) {
@@ -3325,8 +3328,11 @@ import { prefetch } from 'astro:prefetch'
 			})
 			// the text starts below the edge, and what scrolls up ends at it
 			const pad = parseFloat(getComputedStyle($('abLeft')).paddingLeft) || 20,
-				edge = b - Math.sqrt(R * R - (a - pad) * (a - pad))
-			$('abRight').style.cssText = `--top:${Math.round(edge + (short ? 32 : 36))}px`
+				edgeAt = (x) => b - Math.sqrt(R * R - (a - x) * (a - x)),
+				who = parseFloat(getComputedStyle(aboutEl.querySelector('.ab-top')).left) || pad
+			// on its side who it is stands further left, where the edge is lower
+			$('abRight').style.cssText =
+				`--top:${Math.round(edgeAt(pad) + (short ? 32 : 36))}px;--who:${Math.round(edgeAt(who) + 12)}px`
 			$('abLeft').style.cssText = ''
 			aboutEl.style.clipPath = `circle(${(R - 2).toFixed(1)}px at ${a.toFixed(1)}px ${b.toFixed(1)}px)`
 			return
@@ -3334,7 +3340,7 @@ import { prefetch } from 'astro:prefetch'
 		aboutEl.style.clipPath = ''
 		const curveX = (y) => a - Math.sqrt(Math.max(0, R * R - (y - b) * (y - b)))
 		const PAD = 64,
-			ptR = 0.22 * H,
+			ptR = 0.22 * H - up,
 			ptL = 0.36 * H,
 			mid = curveX(H * 0.45)
 		const pr = Math.max(24, W - mid - 640),
@@ -3372,6 +3378,13 @@ import { prefetch } from 'astro:prefetch'
 			'px 0)'
 		$('abRight').style.cssText = 'padding:' + ptR + 'px ' + pr + 'px 0 0'
 		$('abLeft').style.cssText = 'padding:' + ptL + 'px 0 0 ' + pl + 'px'
+		// Nothing scrolls here, so the last line has to be on screen: first the text starts higher, and where that is
+		// not enough the page is the one that scrolls.
+		const links = aboutEl.querySelector('.ab-links'),
+			over = links.offsetTop + links.offsetHeight - H + 4
+		if (over <= 0) return
+		if (!up && ptR - over >= 88) layoutAbout(false, over)
+		else layoutAbout(true)
 	}
 	function aboutCam() {
 		const { a, b, R } = aboutCircle

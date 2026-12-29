@@ -871,6 +871,12 @@ textarea.fc-in {
 	}
 }
 /* a phone, either way up: the five checks are their dots alone, in a row across from "check 2 of 5" */
+/* a low window: the question comes up to this line, which only says what the form is */
+@media (min-width: 900px) and (max-height: 660px) {
+	.fc-sub {
+		display: none;
+	}
+}
 @media (max-width: 899px),
 	(max-width: 1199px) and (orientation: portrait),
 	(max-height: 479px) and (min-width: 480px) and (orientation: landscape) {
@@ -1182,7 +1188,7 @@ textarea.fc-in {
 	transform: none;
 }
 /* all on one line, whatever the curve takes from it, where the screen has the room */
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
 	.about:not(.narrow) .ab-links {
 		margin-right: calc(-2 * var(--s8));
 	}
@@ -1209,6 +1215,21 @@ textarea.fc-in {
 }
 .ab-link.ri {
 	display: inline-flex;
+}
+/* a narrow desk: closer together, so all five still stand on one line; narrower yet, three and two */
+@media (min-width: 1024px) and (max-width: 1199px) {
+	.about:not(.narrow) .ab-link {
+		padding-inline: 10px;
+		margin-right: 6px;
+	}
+	.about:not(.narrow) .ab-link:last-child {
+		margin-right: 0;
+	}
+}
+@media (max-width: 1023px) {
+	.about:not(.narrow) .ab-link:nth-child(3) {
+		margin-right: var(--s8);
+	}
 }
 .ab-link:hover,
 .ab-link:active {
@@ -1296,7 +1317,7 @@ textarea.fc-in {
 	.about.narrow :is(.ab-top, .ab-name, .ab-role) {
 		position: absolute;
 		left: var(--pad-x);
-		top: var(--top);
+		top: var(--who, var(--top));
 	}
 	.about.narrow .ab-name {
 		margin-top: 100px;
